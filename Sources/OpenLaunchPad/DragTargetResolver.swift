@@ -31,8 +31,8 @@ enum DragTargetResolver {
     ) -> Result {
         let retaining: LauncherLayoutItemIdentifier?
         switch candidate {
-        case .application(let identity): retaining = .application(identity)
-        case .folder(let folderID): retaining = .folder(folderID)
+        case let .application(identity): retaining = .application(identity)
+        case let .folder(folderID): retaining = .folder(folderID)
         default: retaining = nil
         }
         // Only visible icons participate. Old snapshot slots remain exclusively
@@ -40,15 +40,16 @@ enum DragTargetResolver {
         let selected = FolderMergeGeometry.target(draggedIcon: motion.icon, targets: targets, retaining: retaining)
         let merge: LauncherDropTarget?
         switch selected {
-        case .application(let identity): merge = .application(identity)
-        case .folder(let folderID): merge = .folder(folderID)
+        case let .application(identity): merge = .application(identity)
+        case let .folder(folderID): merge = .folder(folderID)
         case nil: merge = nil
         }
         if merge == nil, FolderMergeGeometry.isApproachingTarget(draggedIcon: motion.icon, targets: targets) {
             return DragTargetResolver.Result(insertion: .outside, merge: nil)
         }
         let approaching = FolderMergeGeometry.isMovingTowardTarget(
-            draggedIcon: motion.icon, previousDraggedIcon: motion.previousIcon, targets: targets)
+            draggedIcon: motion.icon, previousDraggedIcon: motion.previousIcon, targets: targets
+        )
         return DragTargetResolver.Result(insertion: insertion, merge: merge, isMovingTowardMerge: approaching)
     }
 
@@ -57,19 +58,26 @@ enum DragTargetResolver {
         let countWithoutSource = context.pageIdentifiers.filter { $0 != context.source }.count
         guard let index = ResolvedLaunchpadInsertionIndex.resolve(
             visibleSlot: min(slot, countWithoutSource), pageIdentifiers: context.pageIdentifiers,
-            visibleIdentifiers: context.visibleIdentifiers, sourceIdentifier: context.source) else { return .outside }
+            visibleIdentifiers: context.visibleIdentifiers, sourceIdentifier: context.source
+        ) else {
+            return .outside
+        }
         return .pageInsertion(page: context.page, index: index)
     }
 
     private static func stabilizedSlot(_ rawSlot: Int, draggedIcon: CGRect, context: InsertionContext) -> Int {
         let metrics = context.metrics
         guard context.activeDragPage == context.page, let sourceCenter = context.sourceCenter,
-            let currentSlot = (0..<metrics.itemsPerPage).first(where: {
-                metrics.cellFrame(forItemAt: $0)?.contains(sourceCenter) == true
-            }), rawSlot != currentSlot,
-            let rawCell = metrics.cellFrame(forItemAt: rawSlot) else { return rawSlot }
+              let currentSlot = (0 ..< metrics.itemsPerPage).first(where: {
+                  metrics.cellFrame(forItemAt: $0)?.contains(sourceCenter) == true
+              }), rawSlot != currentSlot,
+              let rawCell = metrics.cellFrame(forItemAt: rawSlot)
+        else {
+            return rawSlot
+        }
         return GridReorderInsertion.resolve(
             rawSlot: rawSlot, currentSlot: currentSlot, draggedCenterX: draggedIcon.midX,
-            targetCell: rawCell, isRightToLeft: metrics.isRightToLeft)
+            targetCell: rawCell, isRightToLeft: metrics.isRightToLeft
+        )
     }
 }

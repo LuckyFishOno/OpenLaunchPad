@@ -1,0 +1,13 @@
+# OpenLaunchPad
+
+> OpenLaunchPad is a free, open-source (MIT) Launchpad alternative for Mac: a full-screen app grid with instant local search, folders and drag-and-drop arranging across pages. It requires macOS 15 or later on Apple silicon (M1 or newer). No account, no activation, no telemetry. It is an independent project, not affiliated with Apple.
+
+- Download: https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest/download/OpenLaunchPad.dmg
+- Source code: https://github.com/LuckyFishOno/OpenLaunchPad
+- Built with: Swift, AppKit, Core Animation
+
+## Pages
+
+- [OpenLaunchPad (English)](https://openlaunchpad.gloamkit.net/): features, installation and FAQ
+- [OpenLaunchPad（繁體中文）](https://openlaunchpad.gloamkit.net/zh/): 功能、安裝與常見問題
+- [Releases](https://github.com/LuckyFishOno/OpenLaunchPad/releases): version history and downloads

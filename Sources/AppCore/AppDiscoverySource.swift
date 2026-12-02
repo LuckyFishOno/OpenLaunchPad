@@ -79,13 +79,17 @@ public struct StandardApplicationDiscoverySource: AppDiscoverySource, Sendable {
                 }
             case let .complete(urls):
                 for url in urls {
-                    guard let application = metadataResolver.resolve(bundleURL: url) else { continue }
+                    guard let application = metadataResolver.resolve(bundleURL: url) else {
+                        continue
+                    }
                     applications.append(application)
                 }
             case let .partial(urls):
                 completeness = .partial
                 for url in urls {
-                    guard let application = metadataResolver.resolve(bundleURL: url) else { continue }
+                    guard let application = metadataResolver.resolve(bundleURL: url) else {
+                        continue
+                    }
                     applications.append(application)
                 }
             }
@@ -134,7 +138,9 @@ private struct FileManagerApplicationRootScanner: ApplicationRootScanning {
         resourceKeys: [URLResourceKey]
     ) -> ApplicationRootScanOutcome {
         let fileManager = FileManager.default
-        guard fileManager.fileExists(atPath: root.path) else { return .missing }
+        guard fileManager.fileExists(atPath: root.path) else {
+            return .missing
+        }
 
         let failureTracker = EnumerationFailureTracker()
         guard let enumerator = fileManager.enumerator(
@@ -161,7 +167,8 @@ private struct FileManagerApplicationRootScanner: ApplicationRootScanning {
                 guard values?.isSymbolicLink == true,
                       url.pathExtension.localizedCaseInsensitiveCompare("app") == .orderedSame,
                       targetValues?.isDirectory == true,
-                      targetValues?.isHidden == false else {
+                      targetValues?.isHidden == false
+                else {
                     enumerator.skipDescendants()
                     continue
                 }

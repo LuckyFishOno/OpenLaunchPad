@@ -1,7 +1,6 @@
+@testable import AppCore
 import Foundation
 import XCTest
-
-@testable import AppCore
 
 final class MissingApplicationTests: XCTestCase {
     private let alpha = application("alpha")
@@ -47,7 +46,9 @@ final class MissingApplicationTests: XCTestCase {
 
         XCTAssertEqual(after.document.pages.count, 2)
         XCTAssertEqual(after.document.pages[0], [reference(beta)])
-        guard case let .folder(folder) = after.document.pages[1].first else { return XCTFail("no folder") }
+        guard case let .folder(folder) = after.document.pages[1].first else {
+            return XCTFail("no folder")
+        }
         XCTAssertEqual(folder.customTitle, "Work")
         XCTAssertEqual(folder.applications.map(\.identity), [alpha.id, gamma.id])
         XCTAssertEqual(after.document.pages[1].count, 1)
@@ -146,7 +147,8 @@ final class MissingApplicationTests: XCTestCase {
         let store = try await storeWithFolder()
         let before = try await store.load()
         let incomplete = ApplicationRecord(
-            displayName: "alpha", bundleIdentifier: nil, bundleURL: alpha.bundleURL)
+            displayName: "alpha", bundleIdentifier: nil, bundleURL: alpha.bundleURL
+        )
 
         let during = try await store.reconcileAndCommit(applications: [incomplete, beta, gamma], now: 100)
         let after = try await store.reconcileAndCommit(applications: [alpha, beta, gamma], now: 110)
@@ -170,7 +172,8 @@ final class MissingApplicationTests: XCTestCase {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("missing-\(UUID().uuidString)")
         addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
         let store = LauncherLayoutStore(
-            fileURL: directory.appendingPathComponent("layout.json"), missingApplicationGrace: 60)
+            fileURL: directory.appendingPathComponent("layout.json"), missingApplicationGrace: 60
+        )
         _ = try await store.transact(expectedRevision: 0) { document in
             document.items = items
             return .commit
@@ -185,6 +188,7 @@ final class MissingApplicationTests: XCTestCase {
     private static func application(_ name: String) -> ApplicationRecord {
         ApplicationRecord(
             displayName: name, bundleIdentifier: "test.missing.\(name)",
-            bundleURL: URL(fileURLWithPath: "/Applications/\(name).app"))
+            bundleURL: URL(fileURLWithPath: "/Applications/\(name).app")
+        )
     }
 }

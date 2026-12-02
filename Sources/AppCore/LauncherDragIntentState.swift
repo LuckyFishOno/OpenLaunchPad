@@ -32,7 +32,9 @@ public struct LauncherDragIntentState: Equatable, Sendable {
     /// The monotonic time at which the current candidate becomes ready.
     /// Remains available after readiness until the candidate changes or resets.
     public var deadline: TimeInterval? {
-        guard let candidate, let beganAt else { return nil }
+        guard let candidate, let beganAt else {
+            return nil
+        }
         return beganAt + (candidate.isInsertion ? reorderDwell : mergeDwell)
     }
 

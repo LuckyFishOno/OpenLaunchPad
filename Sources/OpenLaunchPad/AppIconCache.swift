@@ -21,11 +21,14 @@ import AppKit
             self.pixelSize = pixelSize
         }
 
-        var cacheKey: NSString { Self.cacheKey(identity: identity, path: path, contentStamp: contentStamp) }
+        var cacheKey: NSString {
+            Self.cacheKey(identity: identity, path: path, contentStamp: contentStamp)
+        }
 
         static func cacheKey(for application: ApplicationRecord) -> NSString {
             cacheKey(
-                identity: application.id, path: application.bundleURL.path, contentStamp: application.contentStamp)
+                identity: application.id, path: application.bundleURL.path, contentStamp: application.contentStamp
+            )
         }
 
         private static func cacheKey(
@@ -97,24 +100,36 @@ import AppKit
     /// fallback; the normal HQ loader replaces it as soon as the exact image lands.
     func bestAvailableCGImage(for application: ApplicationRecord, pointSize: CGFloat, scale: CGFloat) -> CGImage? {
         let request = makeRequest(for: application, pointSize: pointSize, scale: scale)
-        if let exact = cachedImage(for: request) { return exact }
+        if let exact = cachedImage(for: request) {
+            return exact
+        }
 
-        if let pinned = pinnedFirstPageIcons[request.cacheKey] { return pinned.image }
-        if let miniature = pinnedFirstPageFolderMiniatures[request.cacheKey] { return miniature.image }
+        if let pinned = pinnedFirstPageIcons[request.cacheKey] {
+            return pinned.image
+        }
+        if let miniature = pinnedFirstPageFolderMiniatures[request.cacheKey] {
+            return miniature.image
+        }
         return cache.object(forKey: request.cacheKey)?.image
     }
 
     /// Loads and decodes an icon away from the main actor, sharing identical in-flight work.
     func loadCGImage(for application: ApplicationRecord, pointSize: CGFloat, scale: CGFloat) async -> CGImage? {
         let request = makeRequest(for: application, pointSize: pointSize, scale: scale)
-        if let cachedImage = cachedImage(for: request) { return cachedImage }
-        guard !Task.isCancelled else { return nil }
+        if let cachedImage = cachedImage(for: request) {
+            return cachedImage
+        }
+        guard !Task.isCancelled else {
+            return nil
+        }
 
         let load = inFlightLoad(for: request)
         let image = await load.task.value
         finish(load, for: request, image: image)
 
-        guard !Task.isCancelled else { return nil }
+        guard !Task.isCancelled else {
+            return nil
+        }
         return image
     }
 
@@ -123,13 +138,17 @@ import AppKit
         _ applications: [ApplicationRecord], pointSize: CGFloat, scale: CGFloat,
         maximumConcurrentLoads: Int = Metrics.defaultMaximumConcurrentLoads
     ) async {
-        guard !applications.isEmpty, !Task.isCancelled else { return }
+        guard !applications.isEmpty, !Task.isCancelled else {
+            return
+        }
 
         let workerCount = min(max(1, maximumConcurrentLoads), applications.count)
         await withTaskGroup(of: Void.self) { group in
-            for workerIndex in 0..<workerCount {
+            for workerIndex in 0 ..< workerCount {
                 group.addTask { [weak self] in
-                    guard let self else { return }
+                    guard let self else {
+                        return
+                    }
                     var applicationIndex = workerIndex
                     while applicationIndex < applications.count, !Task.isCancelled {
                         _ = await loadCGImage(for: applications[applicationIndex], pointSize: pointSize, scale: scale)
@@ -155,17 +174,22 @@ import AppKit
     func warmPinnedFirstPage(
         _ applications: [ApplicationRecord], pointSize: CGFloat, scale: CGFloat, maximumConcurrentLoads: Int = 2
     ) async {
-        guard !applications.isEmpty, !Task.isCancelled else { return }
+        guard !applications.isEmpty, !Task.isCancelled else {
+            return
+        }
 
         let workerCount = min(max(1, maximumConcurrentLoads), applications.count)
         await withTaskGroup(of: Void.self) { group in
-            for workerIndex in 0..<workerCount {
+            for workerIndex in 0 ..< workerCount {
                 group.addTask { [weak self] in
-                    guard let self else { return }
+                    guard let self else {
+                        return
+                    }
                     var applicationIndex = workerIndex
                     while applicationIndex < applications.count, !Task.isCancelled {
                         _ = await loadPinnedFirstPageCGImage(
-                            for: applications[applicationIndex], pointSize: pointSize, scale: scale)
+                            for: applications[applicationIndex], pointSize: pointSize, scale: scale
+                        )
                         applicationIndex += workerCount
                     }
                 }
@@ -187,17 +211,22 @@ import AppKit
     func warmPinnedFirstPageFolderMiniatures(
         _ applications: [ApplicationRecord], pixelSize: Int = 64, maximumConcurrentLoads: Int = 2
     ) async {
-        guard pixelSize > 0, !applications.isEmpty, !Task.isCancelled else { return }
+        guard pixelSize > 0, !applications.isEmpty, !Task.isCancelled else {
+            return
+        }
 
         let workerCount = min(max(1, maximumConcurrentLoads), applications.count)
         await withTaskGroup(of: Void.self) { group in
-            for workerIndex in 0..<workerCount {
+            for workerIndex in 0 ..< workerCount {
                 group.addTask { [weak self] in
-                    guard let self else { return }
+                    guard let self else {
+                        return
+                    }
                     var applicationIndex = workerIndex
                     while applicationIndex < applications.count, !Task.isCancelled {
                         _ = await loadPinnedFirstPageFolderMiniature(
-                            for: applications[applicationIndex], pixelSize: pixelSize)
+                            for: applications[applicationIndex], pixelSize: pixelSize
+                        )
                         applicationIndex += workerCount
                     }
                 }
@@ -209,7 +238,9 @@ import AppKit
     /// Drops visible-session icons while preserving the small first-page cache.
     func removeTransient() {
         cache.removeAllObjects()
-        for load in inFlightLoads.values { load.task.cancel() }
+        for load in inFlightLoads.values {
+            load.task.cancel()
+        }
         inFlightLoads.removeAll(keepingCapacity: true)
     }
 
@@ -228,7 +259,7 @@ extension AppIconCache {
             return pinned.image
         }
         if let miniature = pinnedFirstPageFolderMiniatures[request.cacheKey],
-            miniature.requestedPixelSize >= request.pixelSize {
+           miniature.requestedPixelSize >= request.pixelSize {
             return miniature.image
         }
 
@@ -242,7 +273,9 @@ extension AppIconCache {
         return cached.image
     }
 
-    private func cacheKey(for application: ApplicationRecord) -> NSString { Request.cacheKey(for: application) }
+    private func cacheKey(for application: ApplicationRecord) -> NSString {
+        Request.cacheKey(for: application)
+    }
 
     private func makeRequest(for application: ApplicationRecord, pointSize: CGFloat, scale: CGFloat) -> Request {
         let proposedPixelSize = pointSize * scale
@@ -256,7 +289,9 @@ extension AppIconCache {
         if let pinned = pinnedFirstPageIcons[request.cacheKey], pinned.requestedPixelSize >= request.pixelSize {
             return pinned.image
         }
-        guard !Task.isCancelled else { return nil }
+        guard !Task.isCancelled else {
+            return nil
+        }
 
         let decodeTask = Task.detached(priority: .utility) {
             AppIconDecoder.decodeExact(path: request.path, pixelSize: request.pixelSize)
@@ -266,7 +301,9 @@ extension AppIconCache {
         } onCancel: {
             decodeTask.cancel()
         }
-        guard !Task.isCancelled, let image else { return nil }
+        guard !Task.isCancelled, let image else {
+            return nil
+        }
 
         if let pinned = pinnedFirstPageIcons[request.cacheKey], pinned.requestedPixelSize >= request.pixelSize {
             return pinned.image
@@ -290,10 +327,12 @@ extension AppIconCache {
             return fullSize.image
         }
         if let miniature = pinnedFirstPageFolderMiniatures[request.cacheKey],
-            miniature.requestedPixelSize >= request.pixelSize {
+           miniature.requestedPixelSize >= request.pixelSize {
             return miniature.image
         }
-        guard !Task.isCancelled else { return nil }
+        guard !Task.isCancelled else {
+            return nil
+        }
 
         let decodeTask = Task.detached(priority: .utility) {
             AppIconDecoder.decodeExact(path: request.path, pixelSize: request.pixelSize)
@@ -303,35 +342,45 @@ extension AppIconCache {
         } onCancel: {
             decodeTask.cancel()
         }
-        guard !Task.isCancelled, let image else { return nil }
+        guard !Task.isCancelled, let image else {
+            return nil
+        }
 
         if let fullSize = pinnedFirstPageIcons[request.cacheKey], fullSize.requestedPixelSize >= request.pixelSize {
             return fullSize.image
         }
         if let miniature = pinnedFirstPageFolderMiniatures[request.cacheKey],
-            miniature.requestedPixelSize >= request.pixelSize {
+           miniature.requestedPixelSize >= request.pixelSize {
             return miniature.image
         }
 
         pinnedFirstPageFolderMiniatures[request.cacheKey] = CachedIcon(
-            requestedPixelSize: request.pixelSize, image: image)
+            requestedPixelSize: request.pixelSize, image: image
+        )
         cache.removeObject(forKey: request.cacheKey)
         return image
     }
 
     private func inFlightLoad(for request: Request) -> InFlightLoad {
-        if let existingLoad = inFlightLoads[request] { return existingLoad }
+        if let existingLoad = inFlightLoads[request] {
+            return existingLoad
+        }
 
         let load = InFlightLoad(
-            id: UUID(), task: Task.detached(priority: .utility) { [decode] in decode(request.path, request.pixelSize) })
+            id: UUID(), task: Task.detached(priority: .utility) { [decode] in decode(request.path, request.pixelSize) }
+        )
         inFlightLoads[request] = load
         return load
     }
 
     private func finish(_ load: InFlightLoad, for request: Request, image: CGImage?) {
-        guard inFlightLoads[request]?.id == load.id else { return }
+        guard inFlightLoads[request]?.id == load.id else {
+            return
+        }
         inFlightLoads[request] = nil
-        guard let image else { return }
+        guard let image else {
+            return
+        }
 
         // A slower small request must not replace a larger one which completed
         // first. Keep one original representation per app, with no resampling
@@ -342,45 +391,7 @@ extension AppIconCache {
 
         let cost = image.bytesPerRow * image.height
         cache.setObject(
-            CachedIcon(requestedPixelSize: request.pixelSize, image: image), forKey: request.cacheKey, cost: cost)
-    }
-}
-
-private enum AppIconDecoder {
-    static func decode(path: String, pixelSize: Int) -> CGImage? {
-        guard !Task.isCancelled else { return nil }
-
-        return autoreleasepool {
-            guard let image = NSWorkspace.shared.icon(forFile: path).copy() as? NSImage, !Task.isCancelled else {
-                return nil
-            }
-
-            var proposedRect = CGRect(x: 0, y: 0, width: pixelSize, height: pixelSize)
-            let decodedImage = image.cgImage(forProposedRect: &proposedRect, context: nil, hints: nil)
-            return Task.isCancelled ? nil : decodedImage
-        }
-    }
-
-    /// Returns a predictable RGBA8 bitmap whose dimensions are exactly what
-    /// the launcher will display. This is used only for the small pinned cache.
-    static func decodeExact(path: String, pixelSize: Int) -> CGImage? {
-        guard pixelSize > 0, !Task.isCancelled else { return nil }
-        guard let source = decode(path: path, pixelSize: pixelSize) else { return nil }
-        guard !Task.isCancelled else { return nil }
-
-        if source.width == pixelSize, source.height == pixelSize { return source }
-
-        let colorSpace = CGColorSpaceCreateDeviceRGB()
-        let bitmapInfo = CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
-        guard
-            let context = CGContext(
-                data: nil, width: pixelSize, height: pixelSize, bitsPerComponent: 8, bytesPerRow: pixelSize * 4,
-                space: colorSpace, bitmapInfo: bitmapInfo)
-        else { return source }
-
-        context.interpolationQuality = .high
-        context.setBlendMode(.copy)
-        context.draw(source, in: CGRect(x: 0, y: 0, width: pixelSize, height: pixelSize))
-        return Task.isCancelled ? nil : context.makeImage()
+            CachedIcon(requestedPixelSize: request.pixelSize, image: image), forKey: request.cacheKey, cost: cost
+        )
     }
 }

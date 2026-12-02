@@ -158,8 +158,11 @@ final class LauncherDragIntentStateTests: XCTestCase {
         state.update(candidate: first, at: 0.2)
 
         XCTAssertEqual(state.candidate, first)
-        XCTAssertNotEqual(state.generation, firstTimerGeneration,
-                          "Identity alone cannot distinguish the cancelled dwell from the new dwell.")
+        XCTAssertNotEqual(
+            state.generation,
+            firstTimerGeneration,
+            "Identity alone cannot distinguish the cancelled dwell from the new dwell."
+        )
         XCTAssertEqual(state.update(candidate: first, at: firstTimerDeadline), .hold)
         let validDeadline = try XCTUnwrap(state.deadline)
         XCTAssertEqual(validDeadline, 0.35, accuracy: 0.000_001)

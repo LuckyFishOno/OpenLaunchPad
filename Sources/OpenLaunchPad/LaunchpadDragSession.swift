@@ -8,7 +8,9 @@ enum DragSourceOrigin {
     case folder(UUID)
 
     var folderID: UUID? {
-        guard case .folder(let folderID) = self else { return nil }
+        guard case let .folder(folderID) = self else {
+            return nil
+        }
         return folderID
     }
 }
@@ -152,7 +154,9 @@ struct DragPageLocation: Equatable {
     var previewSurface: LaunchpadPageSurface?
     var previewState: LauncherDragPreviewState
 
-    var previewDestinationIdentifier: LauncherLayoutItemIdentifier { previewState.destination }
+    var previewDestinationIdentifier: LauncherLayoutItemIdentifier {
+        previewState.destination
+    }
 
     // OPENLAUNCHPAD_REORDER_RESPONSE_080_V4
     // The spatial gate prevents accidental swaps; keep the temporal confirmation
@@ -184,10 +188,12 @@ struct DragPageLocation: Equatable {
         lastPointerPoint = sourceEntry.frames.cell.center
 
         originalFramesByIdentifier = Dictionary(
-            uniqueKeysWithValues: originalSurface.entries.map { ($0.item.id, $0.frames) })
+            uniqueKeysWithValues: originalSurface.entries.map { ($0.item.id, $0.frames) }
+        )
 
         originalIndexByIdentifier = Dictionary(
-            uniqueKeysWithValues: originalSurface.entries.map { ($0.item.id, $0.absoluteIndex) })
+            uniqueKeysWithValues: originalSurface.entries.map { ($0.item.id, $0.absoluteIndex) }
+        )
         previewState = LauncherDragPreviewState(source: sourceEntry.item.id)
     }
 }
@@ -200,5 +206,7 @@ struct DragPageLocation: Equatable {
     // be an exact match. This covers both insertion and same-page folder merges.
     var didAdoptCommittedPreview = false
 
-    init(session: LaunchpadDragSession) { self.session = session }
+    init(session: LaunchpadDragSession) {
+        self.session = session
+    }
 }

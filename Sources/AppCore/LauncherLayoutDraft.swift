@@ -52,7 +52,9 @@ public struct LauncherLayoutDraft: Equatable, Sendable {
         guard document.items.indices.contains(destinationIndex) else {
             throw LauncherLayoutMutationError.invalidRootIndex(destinationIndex)
         }
-        guard sourceIndex != destinationIndex else { return }
+        guard sourceIndex != destinationIndex else {
+            return
+        }
 
         let source = document.items[sourceIndex].identifier
         let destination = document.items[destinationIndex].identifier
@@ -94,7 +96,9 @@ public struct LauncherLayoutDraft: Equatable, Sendable {
         }
         let source = try document.rootLocation(identifier: sourceIdentifier)
         var candidate = document
-        if page == candidate.pages.count { candidate.pages.append([]) }
+        if page == candidate.pages.count {
+            candidate.pages.append([])
+        }
         let item = candidate.pages[source.page].remove(at: source.index)
         guard index >= 0, index <= candidate.pages[page].count else {
             throw LauncherLayoutMutationError.invalidPageInsertionIndex(index)
@@ -170,7 +174,9 @@ public struct LauncherLayoutDraft: Equatable, Sendable {
         toPositionOf destinationIdentity: ApplicationIdentity
     ) throws {
         try requireActive()
-        guard sourceIdentity != destinationIdentity else { return }
+        guard sourceIdentity != destinationIdentity else {
+            return
+        }
 
         var candidate = document
         let folderLocation: (page: Int, index: Int)
@@ -235,79 +241,81 @@ public struct LauncherLayoutDraft: Equatable, Sendable {
         candidate.pages[folderLocation.page][folderLocation.index] = .folder(folder)
         try publish(candidate)
     }
+}
 
+extension LauncherLayoutDraft {
     /// Updates the persisted custom folder title without changing folder identity
-        /// or application order.
-        public mutating func renameFolder(_ folderID: UUID, to title: String?) throws {
-            try requireActive()
-            var candidate = document
-            let location: (page: Int, index: Int)
-            do {
-                location = try candidate.rootLocation(identifier: .folder(folderID))
-            } catch {
-                throw LauncherLayoutMutationError.folderNotFound(folderID)
-            }
-            guard case var .folder(folder) = candidate.pages[location.page][location.index] else {
-                throw LauncherLayoutMutationError.folderNotFound(folderID)
-            }
-            let normalized = title?.trimmingCharacters(in: .whitespacesAndNewlines)
-            folder.customTitle = (normalized?.isEmpty == false) ? normalized : nil
-            candidate.pages[location.page][location.index] = .folder(folder)
-            try publish(candidate)
+    /// or application order.
+    public mutating func renameFolder(_ folderID: UUID, to title: String?) throws {
+        try requireActive()
+        var candidate = document
+        let location: (page: Int, index: Int)
+        do {
+            location = try candidate.rootLocation(identifier: .folder(folderID))
+        } catch {
+            throw LauncherLayoutMutationError.folderNotFound(folderID)
+        }
+        guard case var .folder(folder) = candidate.pages[location.page][location.index] else {
+            throw LauncherLayoutMutationError.folderNotFound(folderID)
+        }
+        let normalized = title?.trimmingCharacters(in: .whitespacesAndNewlines)
+        folder.customTitle = (normalized?.isEmpty == false) ? normalized : nil
+        candidate.pages[location.page][location.index] = .folder(folder)
+        try publish(candidate)
+    }
+
+    /// Pulls one child out of a root folder and materializes it as a root app.
+    /// If two children become one, the folder dissolves and the remaining child
+    /// takes the folder's exact root slot, matching native Launchpad semantics.
+    public mutating func extractApplication(
+        _ applicationIdentity: ApplicationIdentity,
+        fromFolder folderID: UUID,
+        pageCapacity: Int
+    ) throws {
+        try requireActive()
+        guard pageCapacity > 0 else {
+            throw LauncherLayoutMutationError.invalidPageCapacity(pageCapacity)
         }
 
-        /// Pulls one child out of a root folder and materializes it as a root app.
-        /// If two children become one, the folder dissolves and the remaining child
-        /// takes the folder's exact root slot, matching native Launchpad semantics.
-        public mutating func extractApplication(
-            _ applicationIdentity: ApplicationIdentity,
-            fromFolder folderID: UUID,
-            pageCapacity: Int
-        ) throws {
-            try requireActive()
-            guard pageCapacity > 0 else {
-                throw LauncherLayoutMutationError.invalidPageCapacity(pageCapacity)
-            }
-
-            var candidate = document
-            let location: (page: Int, index: Int)
-            do {
-                location = try candidate.rootLocation(identifier: .folder(folderID))
-            } catch {
-                throw LauncherLayoutMutationError.folderNotFound(folderID)
-            }
-            guard case var .folder(folder) = candidate.pages[location.page][location.index] else {
-                throw LauncherLayoutMutationError.folderNotFound(folderID)
-            }
-            guard let childIndex = folder.applications.firstIndex(where: {
-                $0.identity == applicationIdentity
-            }) else {
-                throw LauncherLayoutMutationError.applicationIsNotInFolder(
-                    applicationIdentity,
-                    folderID
-                )
-            }
-
-            let extracted = folder.applications.remove(at: childIndex)
-            switch folder.applications.count {
-            case 2...:
-                candidate.pages[location.page][location.index] = .folder(folder)
-            case 1:
-                candidate.pages[location.page][location.index] = .application(folder.applications[0])
-            default:
-                candidate.pages[location.page].remove(at: location.index)
-            }
-
-            let insertionIndex = min(
-                location.index + 1,
-                candidate.pages[location.page].endIndex
+        var candidate = document
+        let location: (page: Int, index: Int)
+        do {
+            location = try candidate.rootLocation(identifier: .folder(folderID))
+        } catch {
+            throw LauncherLayoutMutationError.folderNotFound(folderID)
+        }
+        guard case var .folder(folder) = candidate.pages[location.page][location.index] else {
+            throw LauncherLayoutMutationError.folderNotFound(folderID)
+        }
+        guard let childIndex = folder.applications.firstIndex(where: {
+            $0.identity == applicationIdentity
+        }) else {
+            throw LauncherLayoutMutationError.applicationIsNotInFolder(
+                applicationIdentity,
+                folderID
             )
-            candidate.pages[location.page].insert(.application(extracted), at: insertionIndex)
-            try publish(candidate.normalizedForPageCapacity(pageCapacity))
         }
 
-        private func requireActive() throws {
-            guard state == .active else {
+        let extracted = folder.applications.remove(at: childIndex)
+        switch folder.applications.count {
+        case 2...:
+            candidate.pages[location.page][location.index] = .folder(folder)
+        case 1:
+            candidate.pages[location.page][location.index] = .application(folder.applications[0])
+        default:
+            candidate.pages[location.page].remove(at: location.index)
+        }
+
+        let insertionIndex = min(
+            location.index + 1,
+            candidate.pages[location.page].endIndex
+        )
+        candidate.pages[location.page].insert(.application(extracted), at: insertionIndex)
+        try publish(candidate.normalizedForPageCapacity(pageCapacity))
+    }
+
+    private func requireActive() throws {
+        guard state == .active else {
             throw LauncherLayoutMutationError.draftIsRolledBack
         }
     }
@@ -351,7 +359,9 @@ private extension LauncherLayoutDocument {
 private extension [LauncherLayoutItem] {
     func containsFolder(id: UUID) -> Bool {
         contains {
-            guard case let .folder(folder) = $0 else { return false }
+            guard case let .folder(folder) = $0 else {
+                return false
+            }
             return folder.id == id
         }
     }

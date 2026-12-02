@@ -19,7 +19,7 @@ enum AgentIdentity {
     /// make every click restart the agent instead of toggling it.
     static func isOutdated(running: RunningCode, embedded: Set<Data>) -> Bool {
         switch running {
-        case .hash(let hash): !embedded.isEmpty && !embedded.contains(hash)
+        case let .hash(hash): !embedded.isEmpty && !embedded.contains(hash)
         case .goneFromDisk: true
         case .unknown: false
         }
@@ -29,16 +29,24 @@ enum AgentIdentity {
         var code: SecCode?
         let attributes = [kSecGuestAttributePid: process] as CFDictionary
         let found = SecCodeCopyGuestWithAttributes(nil, attributes, [], &code)
-        guard found == errSecSuccess, let code else { return classify(found, process) }
+        guard found == errSecSuccess, let code else {
+            return classify(found, process)
+        }
         // A signature is read from the process's path, where a newer file may
         // be by now. Only this compares that file with the code in memory.
         let unchanged = SecCodeCheckValidity(code, [], nil)
-        if unchanged == errSecCSStaticCodeChanged { return classify(unchanged, process) }
+        if unchanged == errSecCSStaticCodeChanged {
+            return classify(unchanged, process)
+        }
         var staticCode: SecStaticCode?
         let located = SecCodeCopyStaticCode(code, [], &staticCode)
-        guard located == errSecSuccess, let staticCode else { return classify(located, process) }
+        guard located == errSecSuccess, let staticCode else {
+            return classify(located, process)
+        }
         let (status, hash) = codeHash(of: staticCode)
-        guard status == errSecSuccess else { return classify(status, process) }
+        guard status == errSecSuccess else {
+            return classify(status, process)
+        }
         return hash.map(RunningCode.hash) ?? .unknown
     }
 
@@ -48,8 +56,10 @@ enum AgentIdentity {
             let attributes = [kSecCodeAttributeArchitecture: architecture] as CFDictionary
             var code: SecStaticCode?
             guard SecStaticCodeCreateWithPathAndAttributes(url as CFURL, [], attributes, &code) == errSecSuccess,
-                let code
-            else { return nil }
+                  let code
+            else {
+                return nil
+            }
             return codeHash(of: code).hash
         })
     }

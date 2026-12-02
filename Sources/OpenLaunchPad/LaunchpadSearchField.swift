@@ -22,7 +22,8 @@ import QuartzCore
         attributes: [
             .font: NSFont.systemFont(ofSize: Metrics.fontSize, weight: .regular),
             .foregroundColor: NSColor.white.withAlphaComponent(Metrics.placeholderOpacity),
-        ])
+        ]
+    )
 
     var isEditing = false
     var contentMotionGeneration = 0
@@ -45,7 +46,9 @@ import QuartzCore
         get { textField.currentEditor()?.string ?? textField.stringValue }
         set {
             textField.stringValue = newValue
-            if let editor = textField.currentEditor(), editor.string != newValue { editor.string = newValue }
+            if let editor = textField.currentEditor(), editor.string != newValue {
+                editor.string = newValue
+            }
             updatePresentation()
         }
     }
@@ -62,10 +65,14 @@ import QuartzCore
         updatePresentation()
     }
 
-    @available(*, unavailable) required init?(coder _: NSCoder) { nil }
+    @available(*, unavailable) required init?(coder _: NSCoder) {
+        nil
+    }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
-        if newWindow == nil { stopFieldEditorObservation() }
+        if newWindow == nil {
+            stopFieldEditorObservation()
+        }
         super.viewWillMove(toWindow: newWindow)
     }
 
@@ -76,7 +83,8 @@ import QuartzCore
         let isRightToLeft = userInterfaceLayoutDirection == .rightToLeft
         let iconOriginY = verticallyCenteredOrigin(componentHeight: Metrics.iconSize)
         let textOriginY = verticallyCenteredOrigin(
-            componentHeight: Metrics.textFieldHeight, opticalOffset: Metrics.textOpticalCenterOffset)
+            componentHeight: Metrics.textFieldHeight, opticalOffset: Metrics.textOpticalCenterOffset
+        )
 
         layoutSearchContent(isRightToLeft: isRightToLeft, iconOriginY: iconOriginY, textOriginY: textOriginY)
         layoutSettingsButton(isRightToLeft: isRightToLeft)
@@ -84,14 +92,18 @@ import QuartzCore
         layoutTextField(isRightToLeft: isRightToLeft, textOriginY: textOriginY)
     }
 
-    override func mouseDown(with _: NSEvent) { focus(in: window) }
+    override func mouseDown(with _: NSEvent) {
+        focus(in: window)
+    }
 
     func focus(in window: NSWindow?) {
         beginEditingPresentation()
         window?.makeFirstResponder(textField)
     }
 
-    func insertText(_ text: String) { textField.currentEditor()?.insertText(text) }
+    func insertText(_ text: String) {
+        textField.currentEditor()?.insertText(text)
+    }
 
     /// A new launcher presentation is not a continuation of the old search.
     /// End the shared field editor too, including any unfinished IME input.
@@ -106,7 +118,8 @@ import QuartzCore
         textField.stringValue = ""
         isEditing = false
         NSObject.cancelPreviousPerformRequests(
-            withTarget: self, selector: #selector(reconcileEditingPresentation), object: nil)
+            withTarget: self, selector: #selector(reconcileEditingPresentation), object: nil
+        )
         cancelContentMotionAnimation()
         updatePresentation()
         layoutSubtreeIfNeeded()
@@ -134,15 +147,24 @@ import QuartzCore
         stopFieldEditorObservation()
 
         NSObject.cancelPreviousPerformRequests(
-            withTarget: self, selector: #selector(reconcileEditingPresentation), object: nil)
+            withTarget: self, selector: #selector(reconcileEditingPresentation), object: nil
+        )
         perform(#selector(reconcileEditingPresentation), with: nil, afterDelay: 0)
     }
 
     func control(_: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
-        guard commandSelector == #selector(NSResponder.cancelOperation(_:)) else { return false }
-        guard !textView.hasMarkedText() else { return false }
+        guard commandSelector == #selector(NSResponder.cancelOperation(_:)) else {
+            return false
+        }
+        guard !textView.hasMarkedText() else {
+            return false
+        }
 
-        if stringValue.isEmpty { onCancel?() } else { clearSearch() }
+        if stringValue.isEmpty {
+            onCancel?()
+        } else {
+            clearSearch()
+        }
         return true
     }
 }

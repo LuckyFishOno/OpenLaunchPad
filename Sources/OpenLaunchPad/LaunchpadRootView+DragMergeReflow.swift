@@ -16,8 +16,10 @@ extension LaunchpadRootView {
 
     func prepareFolderMergeReflowPreviewIfNeeded(_ session: LaunchpadDragSession) {
         guard session.folderCreationPreview == nil, let metrics = currentMetrics,
-            !session.hasCrossedPages || session.previewSurface != nil
-        else { return }
+              !session.hasCrossedPages || session.previewSurface != nil
+        else {
+            return
+        }
 
         switch session.target {
         case .application, .folder: break
@@ -25,12 +27,16 @@ extension LaunchpadRootView {
         }
 
         let projection = pageProjection(metrics: metrics, document: session.draft.document)
-        guard projection.pages.indices.contains(currentPage) else { return }
+        guard projection.pages.indices.contains(currentPage) else {
+            return
+        }
 
         let items = projection.items
         let scale = window?.backingScaleFactor ?? 1
         let oldSurface = session.previewSurface ?? session.originalSurface
-        guard oldSurface.pageIndex == currentPage else { return }
+        guard oldSurface.pageIndex == currentPage else {
+            return
+        }
 
         // Freeze the merge destination before the final layout starts moving.
         // The source app must finish shrinking into the folder at the folder's
@@ -38,14 +44,12 @@ extension LaunchpadRootView {
         freezeMergeLandingTarget(session, surface: oldSurface)
 
         let newSurface = makePageSurface(
-            pageIndex: currentPage, items: items, metrics: metrics, scale: scale, projection: projection)
+            pageIndex: currentPage, items: items, metrics: metrics, scale: scale, projection: projection
+        )
 
         let oldPositions = visibleTilePositions(in: oldSurface)
 
-        let applicationTargetPosition: CGPoint? = {
-            guard case .application(let identity) = session.target else { return nil }
-            return oldPositions[.application(identity)]
-        }()
+        let applicationTargetPosition = applicationMergeTargetPosition(session, positions: oldPositions)
 
         // OPENLAUNCHPAD_CROSS_PAGE_ENTERING_HANDOFF_V3
         // oldSurface is the live pre-merge projection after edge paging. Remember
@@ -71,27 +75,15 @@ extension LaunchpadRootView {
         let reflow = MergeReflowContext(
             oldPositions: oldPositions, applicationTargetPosition: applicationTargetPosition,
             pageByIdentifier: preMergePageByIdentifier, metrics: metrics, transition: transition,
-            enabled: shouldAnimate, startTime: reflowStartTime)
-        for entry in newSurface.entries { animateMergeReflowEntry(entry, session: session, reflow: reflow) }
+            enabled: shouldAnimate, startTime: reflowStartTime
+        )
+        for entry in newSurface.entries {
+            animateMergeReflowEntry(entry, session: session, reflow: reflow)
+        }
 
         restoreMergedFolderScale(session, surface: newSurface, animated: shouldAnimate)
 
-        // Swap render ownership atomically. Every surviving tile in the new
-        // surface starts at its current presentation position, then translates
-        // into the compacted slot using the same reflow animation as App swaps.
-        oldSurface.layer.removeAllAnimations()
-        oldSurface.layer.opacity = 0
-        oldSurface.layer.isHidden = true
-        oldSurface.layer.removeFromSuperlayer()
-
-        rootLayer.insertSublayer(newSurface.layer, below: fixedOverlayLayer)
-
-        CATransaction.commit()
-
-        session.previewSurface = newSurface
-        session.usesInPlacePreview = false
-        activeSurface = newSurface
-        pageContentLayer = newSurface.layer
+        replaceMergeReflowSurface(oldSurface, with: newSurface, session: session)
     }
 
     func restoreMergedFolderScale(
@@ -100,8 +92,8 @@ extension LaunchpadRootView {
         // App -> existing Folder leaves the same folder identifier in the final
         // document. Continue the merge-ready +30% presentation back to 1.0 on
         // the new surface instead of snapping smaller at mouse-up.
-        if case .folder(let folderID) = session.target,
-            let folderEntry = newSurface.entries.first(where: { $0.item.id == .folder(folderID) }), shouldAnimate {
+        if case let .folder(folderID) = session.target,
+           let folderEntry = newSurface.entries.first(where: { $0.item.id == .folder(folderID) }), shouldAnimate {
             let scaleDown = CABasicAnimation(keyPath: "transform")
             scaleDown.fromValue = CATransform3DMakeAffineTransform(
                 .init(scaleX: FolderMergeVisualMetrics.folderTargetScale, y: FolderMergeVisualMetrics.folderTargetScale)
@@ -111,7 +103,6 @@ extension LaunchpadRootView {
             scaleDown.timingFunction = CAMediaTimingFunction(name: .easeOut)
             folderEntry.iconLayer.add(scaleDown, forKey: "folderMergeCommitScale")
         }
-
     }
 
     func animateMergeReflowEntry(
@@ -131,9 +122,9 @@ extension LaunchpadRootView {
         // folder identifier. Start that new folder exactly where the target
         // app is visibly sitting so the replacement does not flash in from a
         // different slot while the rest of the page compacts.
-        if startPosition == nil, let applicationTargetPosition, case .folder(let folder) = entry.item,
-            case .application(let targetIdentity) = session.target,
-            folder.applications.contains(where: { $0.id == targetIdentity }) {
+        if startPosition == nil, let applicationTargetPosition, case let .folder(folder) = entry.item,
+           case let .application(targetIdentity) = session.target,
+           folder.applications.contains(where: { $0.id == targetIdentity }) {
             startPosition = applicationTargetPosition
         }
 
@@ -143,7 +134,7 @@ extension LaunchpadRootView {
         // Stage it in the adjacent-page direction and keep it invisible until the
         // outgoing tile has visibly vacated the slot.
         if startPosition == nil, let previousPage = preMergePageByIdentifier[entry.item.id],
-            previousPage != currentPage {
+           previousPage != currentPage {
             let logicalDirection: CGFloat = previousPage > currentPage ? 1 : -1
             let visualDirection = metrics.isRightToLeft ? -logicalDirection : logicalDirection
             let enteringOffset = abs(transition.enteringItemOffset) * visualDirection
@@ -165,7 +156,9 @@ extension LaunchpadRootView {
             }
         }
 
-        guard shouldAnimate, let startPosition, startPosition != targetPosition else { return }
+        guard shouldAnimate, let startPosition, startPosition != targetPosition else {
+            return
+        }
 
         let move = CABasicAnimation(keyPath: "position")
         move.fromValue = NSValue(point: startPosition)
@@ -175,5 +168,37 @@ extension LaunchpadRootView {
         move.beginTime = reflowStartTime
         move.fillMode = .backwards
         entry.tileLayer.add(move, forKey: "dragReflowPosition")
+    }
+}
+
+extension LaunchpadRootView {
+    private func replaceMergeReflowSurface(
+        _ oldSurface: LaunchpadPageSurface, with newSurface: LaunchpadPageSurface, session: LaunchpadDragSession
+    ) {
+        // Swap render ownership atomically. Every surviving tile in the new
+        // surface starts at its current presentation position, then translates
+        // into the compacted slot using the same reflow animation as App swaps.
+        oldSurface.layer.removeAllAnimations()
+        oldSurface.layer.opacity = 0
+        oldSurface.layer.isHidden = true
+        oldSurface.layer.removeFromSuperlayer()
+
+        rootLayer.insertSublayer(newSurface.layer, below: fixedOverlayLayer)
+
+        CATransaction.commit()
+
+        session.previewSurface = newSurface
+        session.usesInPlacePreview = false
+        activeSurface = newSurface
+        pageContentLayer = newSurface.layer
+    }
+
+    private func applicationMergeTargetPosition(
+        _ session: LaunchpadDragSession, positions: [LauncherLayoutItemIdentifier: CGPoint]
+    ) -> CGPoint? {
+        guard case let .application(identity) = session.target else {
+            return nil
+        }
+        return positions[.application(identity)]
     }
 }

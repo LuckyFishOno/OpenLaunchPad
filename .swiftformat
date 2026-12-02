@@ -1,6 +1,11 @@
 --swiftversion 6.0
+--minversion 0.63.0
 --indent 4
 --wraparguments before-first
 --wrapcollections before-first
 --self remove
+--enable wrapGuardStatementBodies
+# Keep control flow, await/try boundaries, and documentation intent explicit.
+--disable conditionalAssignment,hoistAwait,hoistTry,opaqueGenericParameters,docComments,wrapMultilineStatementBraces
+--exclude Vendor,.build,DerivedData,Builds,web
 

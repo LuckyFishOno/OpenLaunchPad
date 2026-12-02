@@ -149,12 +149,17 @@ final class FolderMergeGeometryTests: XCTestCase {
                 let previous = target.offsetBy(dx: direction.dx * size * 1.4, dy: direction.dy * size * 1.4)
                 let current = target.offsetBy(dx: direction.dx * size * 1.3, dy: direction.dy * size * 1.3)
                 XCTAssertTrue(FolderMergeGeometry.isMovingTowardTarget(
-                    draggedIcon: current, previousDraggedIcon: previous, targets: targets))
+                    draggedIcon: current, previousDraggedIcon: previous, targets: targets
+                ))
                 XCTAssertFalse(FolderMergeGeometry.isMovingTowardTarget(
-                    draggedIcon: current, previousDraggedIcon: current, targets: targets), "A hold must allow reorder")
-                XCTAssertFalse(FolderMergeGeometry.isMovingTowardTarget(
-                    draggedIcon: previous, previousDraggedIcon: current, targets: targets),
-                    "Leaving must allow reorder")
+                    draggedIcon: current, previousDraggedIcon: current, targets: targets
+                ), "A hold must allow reorder")
+                XCTAssertFalse(
+                    FolderMergeGeometry.isMovingTowardTarget(
+                        draggedIcon: previous, previousDraggedIcon: current, targets: targets
+                    ),
+                    "Leaving must allow reorder"
+                )
             }
         }
     }
@@ -163,12 +168,15 @@ final class FolderMergeGeometryTests: XCTestCase {
         let targets = [Target(id: "target", iconFrame: icon, cellFrame: icon.insetBy(dx: -100, dy: -100))]
         XCTAssertFalse(FolderMergeGeometry.isMovingTowardTarget(
             draggedIcon: icon.offsetBy(dx: 500, dy: 0),
-            previousDraggedIcon: icon.offsetBy(dx: 510, dy: 0), targets: targets))
+            previousDraggedIcon: icon.offsetBy(dx: 510, dy: 0), targets: targets
+        ))
         XCTAssertFalse(FolderMergeGeometry.isMovingTowardTarget(
             draggedIcon: icon.offsetBy(dx: 80, dy: 80),
-            previousDraggedIcon: icon.offsetBy(dx: 90, dy: 80), targets: targets))
+            previousDraggedIcon: icon.offsetBy(dx: 90, dy: 80), targets: targets
+        ))
         XCTAssertFalse(FolderMergeGeometry.isMovingTowardTarget(
-            draggedIcon: icon, previousDraggedIcon: nil, targets: targets))
+            draggedIcon: icon, previousDraggedIcon: nil, targets: targets
+        ))
     }
 
     private var directions: [CGVector] {

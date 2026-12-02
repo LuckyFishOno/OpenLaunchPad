@@ -22,7 +22,9 @@ final class UpdateCheckDelegate: NSObject, NSApplicationDelegate {
     private let previousApp = NSWorkspace.shared.frontmostApplication
 
     private var launcher: LaunchpadWindow {
-        guard let window = controller.window as? LaunchpadWindow else { fatalError("Expected the launcher window") }
+        guard let window = controller.window as? LaunchpadWindow else {
+            fatalError("Expected the launcher window")
+        }
         return window
     }
 
@@ -32,14 +34,18 @@ final class UpdateCheckDelegate: NSObject, NSApplicationDelegate {
 
     private var search: LaunchpadSearchField {
         guard let root = launcher.contentView,
-            let field = descendants(root).compactMap({ $0 as? LaunchpadSearchField }).first
-        else { fatalError("Expected the search field") }
+              let field = descendants(root).compactMap({ $0 as? LaunchpadSearchField }).first
+        else {
+            fatalError("Expected the search field")
+        }
         return field
     }
 
     private func check(_ condition: Bool, _ message: String) {
         print("\(condition ? "PASS" : "FAIL") \(message)")
-        if !condition { failures += 1 }
+        if !condition {
+            failures += 1
+        }
     }
 
     private func until(_ message: String, _ predicate: () -> Bool) async {
@@ -50,7 +56,9 @@ final class UpdateCheckDelegate: NSObject, NSApplicationDelegate {
         check(predicate(), message)
     }
 
-    private func chooseCheckForUpdates() { search.settingsMenu.performActionForItem(at: 0) }
+    private func chooseCheckForUpdates() {
+        search.settingsMenu.performActionForItem(at: 0)
+    }
 
     private func run() async {
         controller = LaunchpadWindowController()
@@ -62,7 +70,8 @@ final class UpdateCheckDelegate: NSObject, NSApplicationDelegate {
         search.refreshUpdateMenuItem()
         check(
             search.settingsMenu.items.filter { !$0.isHidden }.map(\.title) == ["Check for Updates", "Reset Launchpad"],
-            "both commands are listed with an updater")
+            "both commands are listed with an updater"
+        )
         updater.canCheckForUpdates = false
         search.refreshUpdateMenuItem()
         check(!search.updateMenuItem.isEnabled, "command is disabled during an update")

@@ -31,9 +31,11 @@ public enum GridSelectionNavigator {
     public static func nextIndex(
         from currentIndex: Int?, movement: GridNavigationMovement, context: GridNavigationContext
     ) -> Int? {
-        guard context.itemCount > 0, context.itemsPerPage > 0, context.columns > 0 else { return nil }
+        guard context.itemCount > 0, context.itemsPerPage > 0, context.columns > 0 else {
+            return nil
+        }
 
-        guard let currentIndex, (0..<context.itemCount).contains(currentIndex) else {
+        guard let currentIndex, (0 ..< context.itemCount).contains(currentIndex) else {
             return min(max(0, context.currentPage * context.itemsPerPage), context.itemCount - 1)
         }
 

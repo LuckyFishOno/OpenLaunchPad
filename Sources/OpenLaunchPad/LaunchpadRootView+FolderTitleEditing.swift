@@ -6,9 +6,11 @@ extension LaunchpadRootView {
 
     func startFolderTitleEditing() {
         guard folderPresentation.folderTitleEditor == nil, !isCommittingFolderTitle, let openFolderID,
-            let folder = resolvedFolder(id: openFolderID),
-            folderPresentation.folderTitleFrame.width > 0, folderPresentation.folderTitleFrame.height > 0
-        else { return }
+              let folder = resolvedFolder(id: openFolderID),
+              folderPresentation.folderTitleFrame.width > 0, folderPresentation.folderTitleFrame.height > 0
+        else {
+            return
+        }
 
         let editor = NSTextField(frame: folderPresentation.folderTitleFrame)
         editor.stringValue = folder.title
@@ -42,7 +44,10 @@ extension LaunchpadRootView {
 
     func finishFolderTitleEditing(commit: Bool) {
         guard !folderPresentation.isEndingFolderTitleEditing,
-            let editor = folderPresentation.folderTitleEditor else { return }
+              let editor = folderPresentation.folderTitleEditor
+        else {
+            return
+        }
         folderPresentation.isEndingFolderTitleEditing = true
 
         let folderID = openFolderID
@@ -60,7 +65,9 @@ extension LaunchpadRootView {
         window?.makeFirstResponder(self)
         folderPresentation.isEndingFolderTitleEditing = false
 
-        guard commit, let folderID else { return }
+        guard commit, let folderID else {
+            return
+        }
         persistFolderTitle(normalizedTitle, folderID: folderID)
     }
 
@@ -70,13 +77,17 @@ extension LaunchpadRootView {
     }
 
     private func persistFolderTitle(_ title: String, folderID: UUID) {
-        guard !isCommittingFolderTitle else { return }
+        guard !isCommittingFolderTitle else {
+            return
+        }
 
         let draft: LauncherLayoutDraft
         do {
             var candidate = try LauncherLayoutDraft(document: layoutDocument)
             try candidate.renameFolder(folderID, to: title)
-            guard candidate.hasChanges else { return }
+            guard candidate.hasChanges else {
+                return
+            }
             draft = candidate
         } catch {
             NSSound.beep()
@@ -85,20 +96,29 @@ extension LaunchpadRootView {
 
         isCommittingFolderTitle = true
         Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self else {
+                return
+            }
             defer { isCommittingFolderTitle = false }
             do {
                 layoutDocument = try await layoutStore.commit(draft)
                 invalidatePageSurfaceCache()
-                if openFolderID == folderID { renderFolderOverlay(animated: false) } else { needsLayout = true }
+                if openFolderID == folderID {
+                    renderFolderOverlay(animated: false)
+                } else {
+                    needsLayout = true
+                }
             } catch {
                 await restoreLayout(afterFailedSaveFrom: draft.snapshot)
                 NSSound.beep()
-                if openFolderID == folderID { renderFolderOverlay(animated: false) } else { needsLayout = true }
+                if openFolderID == folderID {
+                    renderFolderOverlay(animated: false)
+                } else {
+                    needsLayout = true
+                }
             }
         }
     }
-
 }
 
 // NSTextFieldDelegate is intentionally handled by the root view so editing can
@@ -107,14 +127,17 @@ extension LaunchpadRootView {
 extension LaunchpadRootView {
     func controlTextDidEndEditing(_ obj: Notification) {
         guard !folderPresentation.isEndingFolderTitleEditing,
-            let editor = folderPresentation.folderTitleEditor, obj.object as? NSTextField === editor else {
+              let editor = folderPresentation.folderTitleEditor, obj.object as? NSTextField === editor
+        else {
             return
         }
         finishFolderTitleEditing(commit: true)
     }
 
-    func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
-        guard let editor = folderPresentation.folderTitleEditor, control === editor else { return false }
+    func control(_ control: NSControl, textView _: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        guard let editor = folderPresentation.folderTitleEditor, control === editor else {
+            return false
+        }
         if commandSelector == NSSelectorFromString("insertNewline:") {
             finishFolderTitleEditing(commit: true)
             return true

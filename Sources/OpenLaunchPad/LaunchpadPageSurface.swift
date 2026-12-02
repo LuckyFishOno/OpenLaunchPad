@@ -107,36 +107,36 @@ struct PageSurfaceConfiguration: Equatable {
 
     var tileLayer: CALayer {
         switch self {
-        case .application(let presentation): presentation.tileLayer
-        case .folder(let presentation): presentation.tileLayer
+        case let .application(presentation): presentation.tileLayer
+        case let .folder(presentation): presentation.tileLayer
         }
     }
 
     var selectionLayer: CALayer {
         switch self {
-        case .application(let presentation): presentation.selectionLayer
-        case .folder(let presentation): presentation.selectionLayer
+        case let .application(presentation): presentation.selectionLayer
+        case let .folder(presentation): presentation.selectionLayer
         }
     }
 
     var iconLayer: CALayer {
         switch self {
-        case .application(let presentation): presentation.iconLayer
-        case .folder(let presentation): presentation.iconLayer
+        case let .application(presentation): presentation.iconLayer
+        case let .folder(presentation): presentation.iconLayer
         }
     }
 
     var labelLayer: CATextLayer {
         switch self {
-        case .application(let presentation): presentation.labelLayer
-        case .folder(let presentation): presentation.labelLayer
+        case let .application(presentation): presentation.labelLayer
+        case let .folder(presentation): presentation.labelLayer
         }
     }
 
     var button: PointerTrackingTileButton {
         switch self {
-        case .application(let presentation): presentation.button
-        case .folder(let presentation): presentation.button
+        case let .application(presentation): presentation.button
+        case let .folder(presentation): presentation.button
         }
     }
 }
@@ -147,11 +147,25 @@ struct PageSurfaceConfiguration: Equatable {
     var frames: GridItemFrames
     let presentation: LaunchpadTilePresentation
 
-    var tileLayer: CALayer { presentation.tileLayer }
-    var selectionLayer: CALayer { presentation.selectionLayer }
-    var iconLayer: CALayer { presentation.iconLayer }
-    var labelLayer: CATextLayer { presentation.labelLayer }
-    var button: PointerTrackingTileButton { presentation.button }
+    var tileLayer: CALayer {
+        presentation.tileLayer
+    }
+
+    var selectionLayer: CALayer {
+        presentation.selectionLayer
+    }
+
+    var iconLayer: CALayer {
+        presentation.iconLayer
+    }
+
+    var labelLayer: CATextLayer {
+        presentation.labelLayer
+    }
+
+    var button: PointerTrackingTileButton {
+        presentation.button
+    }
 
     init(
         item: ResolvedLaunchpadItem, absoluteIndex: Int, frames: GridItemFrames, presentation: LaunchpadTilePresentation

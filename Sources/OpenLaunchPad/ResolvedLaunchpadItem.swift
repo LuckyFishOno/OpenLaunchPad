@@ -30,12 +30,16 @@ enum ResolvedLaunchpadItem: Sendable {
     }
 
     var rootApplicationIdentity: ApplicationIdentity? {
-        guard case let .application(application) = self else { return nil }
+        guard case let .application(application) = self else {
+            return nil
+        }
         return application.id
     }
 
     var folderID: UUID? {
-        guard case let .folder(folder) = self else { return nil }
+        guard case let .folder(folder) = self else {
+            return nil
+        }
         return folder.id
     }
 }
@@ -46,11 +50,13 @@ struct ResolvedLaunchpadPages: Sendable {
     let items: [ResolvedLaunchpadItem]
     let ranges: [Range<Int>]
 
-    var pageCount: Int { pages.count }
+    var pageCount: Int {
+        pages.count
+    }
 
     init(pages: [[ResolvedLaunchpadItem]]) {
         self.pages = pages.isEmpty ? [[]] : pages
-        items = self.pages.flatMap { $0 }
+        items = self.pages.flatMap(\.self)
         var offset = 0
         ranges = self.pages.map { page in
             let range = offset ..< offset + page.count
@@ -68,12 +74,16 @@ struct ResolvedLaunchpadPages: Sendable {
     }
 
     func pageIndex(containing flatIndex: Int) -> Int? {
-        guard items.indices.contains(flatIndex) else { return nil }
+        guard items.indices.contains(flatIndex) else {
+            return nil
+        }
         return ranges.firstIndex { $0.contains(flatIndex) }
     }
 
     func localIndex(forFlatIndex flatIndex: Int) -> Int? {
-        guard let pageIndex = pageIndex(containing: flatIndex) else { return nil }
+        guard let pageIndex = pageIndex(containing: flatIndex) else {
+            return nil
+        }
         return flatIndex - ranges[pageIndex].lowerBound
     }
 }
@@ -87,11 +97,15 @@ enum ResolvedLaunchpadInsertionIndex {
         visibleIdentifiers: [LauncherLayoutItemIdentifier],
         sourceIdentifier: LauncherLayoutItemIdentifier
     ) -> Int? {
-        guard visibleSlot >= 0 else { return nil }
+        guard visibleSlot >= 0 else {
+            return nil
+        }
         let remaining = pageIdentifiers.filter { $0 != sourceIdentifier }
         let visible = visibleIdentifiers.filter { $0 != sourceIdentifier }
         let visibleSet = Set(visible)
-        guard remaining.filter({ visibleSet.contains($0) }) == visible else { return nil }
+        guard remaining.filter({ visibleSet.contains($0) }) == visible else {
+            return nil
+        }
         let slot = min(visibleSlot, visible.count)
 
         // Releasing on the original visible slot is a genuine no-op, including
@@ -201,7 +215,9 @@ enum ResolvedLaunchpadItemFactory {
                 }
                 // A saved folder has at least two references. While one of them
                 // is being replaced, the other must not vanish from the grid.
-                guard !applications.isEmpty else { return nil }
+                guard !applications.isEmpty else {
+                    return nil
+                }
                 return .folder(ResolvedLaunchpadFolder(
                     id: folder.id,
                     title: resolvedFolderTitle(folder.customTitle),

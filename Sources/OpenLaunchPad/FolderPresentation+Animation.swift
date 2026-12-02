@@ -7,7 +7,9 @@ extension FolderPresentation {
     }
 
     @discardableResult func finishOpening(generation: Int, contentLayer: CALayer) -> Bool {
-        guard isCurrentAnimation(generation, contentLayer: contentLayer) else { return false }
+        guard isCurrentAnimation(generation, contentLayer: contentLayer) else {
+            return false
+        }
         contentLayer.removeAllAnimations()
         contentLayer.shouldRasterize = false
         contentLayer.rasterizationScale = 1
@@ -42,7 +44,9 @@ extension FolderPresentation {
         CATransaction.begin()
         CATransaction.setCompletionBlock { [weak self] in
             Task { @MainActor [weak self] in
-                guard let self, self.isCurrentAnimation(generation, contentLayer: contentLayer) else { return }
+                guard let self, isCurrentAnimation(generation, contentLayer: contentLayer) else {
+                    return
+                }
                 completion()
             }
         }
@@ -92,7 +96,9 @@ extension FolderPresentation {
         CATransaction.begin()
         CATransaction.setCompletionBlock { [weak self] in
             Task { @MainActor [weak self] in
-                guard let self, self.isCurrentAnimation(generation, contentLayer: contentLayer) else { return }
+                guard let self, isCurrentAnimation(generation, contentLayer: contentLayer) else {
+                    return
+                }
                 completion()
             }
         }

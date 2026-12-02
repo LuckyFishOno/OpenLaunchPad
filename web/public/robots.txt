@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://openlaunchpad.gloamkit.net/sitemap.xml

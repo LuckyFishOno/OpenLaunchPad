@@ -24,13 +24,17 @@ public struct FolderGridMetrics: Equatable, Sendable {
     }
 
     public var pageCount: Int {
-        guard totalItemCount > 0 else { return 0 }
+        guard totalItemCount > 0 else {
+            return 0
+        }
         return Int(ceil(Double(totalItemCount) / Double(itemsPerPage)))
     }
 
     /// Returns a page-local cell. Partial rows stay aligned to the leading edge.
     public func cellFrame(forItemAt index: Int) -> CGRect? {
-        guard index >= 0, index < visibleItemCount else { return nil }
+        guard index >= 0, index < visibleItemCount else {
+            return nil
+        }
 
         let row = index / columns
         let logicalColumn = index % columns
@@ -48,17 +52,23 @@ public struct FolderGridMetrics: Equatable, Sendable {
     }
 
     public func iconFrame(forItemAt index: Int) -> CGRect? {
-        guard let cell = cellFrame(forItemAt: index) else { return nil }
+        guard let cell = cellFrame(forItemAt: index) else {
+            return nil
+        }
         return itemFrames(in: cell).icon
     }
 
     public func labelFrame(forItemAt index: Int) -> CGRect? {
-        guard let cell = cellFrame(forItemAt: index) else { return nil }
+        guard let cell = cellFrame(forItemAt: index) else {
+            return nil
+        }
         return itemFrames(in: cell).label
     }
 
     public func itemFrames(forItemAt index: Int) -> GridItemFrames? {
-        guard let cell = cellFrame(forItemAt: index) else { return nil }
+        guard let cell = cellFrame(forItemAt: index) else {
+            return nil
+        }
         return itemFrames(in: cell)
     }
 }

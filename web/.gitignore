@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Generated output and tool caches
+dist/
+build/
+coverage/
+.cache/
+.eslintcache
+playwright-report/
+test-results/
+
+# Local configuration; keep shareable examples
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local logs and deployment/Python caches
+*.log
+.deploy/
+__pycache__/
+*.py[cod]
+
+# Private hosting notes (LAN addresses and server paths).
+# They stay local; only the site, its lint tooling, and this file are tracked.
+/README.md
+/deploy/
+/scripts/

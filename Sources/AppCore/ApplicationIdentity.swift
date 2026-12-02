@@ -44,7 +44,9 @@ private extension ApplicationIdentity {
     }
 
     static func normalizedBundleIdentifier(_ value: String?) -> String? {
-        guard let value else { return nil }
+        guard let value else {
+            return nil
+        }
         let normalized = value
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .precomposedStringWithCanonicalMapping

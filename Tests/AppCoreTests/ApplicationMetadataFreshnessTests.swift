@@ -1,7 +1,6 @@
+@testable import AppCore
 import Foundation
 import XCTest
-
-@testable import AppCore
 
 final class ApplicationMetadataFreshnessTests: XCTestCase {
     func testNameAndStampFollowAnUpdateInPlace() throws {
@@ -34,7 +33,8 @@ final class ApplicationMetadataFreshnessTests: XCTestCase {
     func testApplicationFirstSeenWithoutInfoPlistGetsItsIdentifierLater() throws {
         let app = try makeDirectory().appendingPathComponent("Copying.app")
         try FileManager.default.createDirectory(
-            at: app.appendingPathComponent("Contents"), withIntermediateDirectories: true)
+            at: app.appendingPathComponent("Contents"), withIntermediateDirectories: true
+        )
         let resolver = AppMetadataResolver()
         let incomplete = try XCTUnwrap(resolver.resolve(bundleURL: app))
 
@@ -52,7 +52,8 @@ final class ApplicationMetadataFreshnessTests: XCTestCase {
         let project = app.appendingPathComponent("Contents/Resources/\(language).lproj")
         try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
         try "\"CFBundleDisplayName\" = \"Localized\";".write(
-            to: project.appendingPathComponent("InfoPlist.strings"), atomically: true, encoding: .utf16)
+            to: project.appendingPathComponent("InfoPlist.strings"), atomically: true, encoding: .utf16
+        )
 
         let reader = try XCTUnwrap(BundleInfoReader(bundleURL: app))
 
@@ -103,7 +104,8 @@ final class ApplicationMetadataFreshnessTests: XCTestCase {
     private func makeApplication(name: String, identifier: String) throws -> URL {
         let app = try makeDirectory().appendingPathComponent("Test.app")
         try FileManager.default.createDirectory(
-            at: app.appendingPathComponent("Contents"), withIntermediateDirectories: true)
+            at: app.appendingPathComponent("Contents"), withIntermediateDirectories: true
+        )
         try writeInfo(["CFBundleName": name, "CFBundleIdentifier": identifier], to: app)
         return app
     }

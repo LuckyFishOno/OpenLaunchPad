@@ -19,17 +19,28 @@ import Foundation
 
     public init() {}
 
-    public var isAvailable: Bool { updater != nil }
-    public var canCheck: Bool { updater?.canCheckForUpdates ?? false }
+    public var isAvailable: Bool {
+        updater != nil
+    }
 
-    public func connect(_ updater: Updater) { self.updater = updater }
+    public var canCheck: Bool {
+        updater?.canCheckForUpdates ?? false
+    }
+
+    public func connect(_ updater: Updater) {
+        self.updater = updater
+    }
 
     public func check() {
-        guard let updater, updater.canCheckForUpdates else { return }
+        guard let updater, updater.canCheckForUpdates else {
+            return
+        }
         updater.checkForUpdates()
     }
 
-    public func sessionFinished() { onSessionFinished?() }
+    public func sessionFinished() {
+        onSessionFinished?()
+    }
 }
 
 /// Finds the application that an update replaces. The agent runs the updater,
@@ -39,7 +50,9 @@ public enum UpdateHost {
     /// an agent that runs on its own.
     public static func applicationURL(embedding agentURL: URL) -> URL? {
         let parents = agentURL.standardizedFileURL.pathComponents.dropLast()
-        guard Array(parents.suffix(3)) == ["Contents", "Library", "LoginItems"] else { return nil }
+        guard Array(parents.suffix(3)) == ["Contents", "Library", "LoginItems"] else {
+            return nil
+        }
         let application = URL(fileURLWithPath: NSString.path(withComponents: Array(parents.dropLast(3))))
         return application.pathExtension == "app" ? application : nil
     }
@@ -47,8 +60,10 @@ public enum UpdateHost {
     /// Updates need a secure feed and the public key that verifies downloads.
     public static func isConfigured(infoDictionary: [String: Any]) -> Bool {
         guard let feed = infoDictionary["SUFeedURL"] as? String, URL(string: feed)?.host != nil,
-            let key = infoDictionary["SUPublicEDKey"] as? String
-        else { return false }
+              let key = infoDictionary["SUPublicEDKey"] as? String
+        else {
+            return false
+        }
         return Data(base64Encoded: key)?.count == 32
     }
 }

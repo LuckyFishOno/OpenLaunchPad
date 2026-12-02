@@ -6,7 +6,9 @@ import QuartzCore
 
 extension LaunchpadRootView {
     func openFolder(_ folderID: UUID, sourceFrame: CGRect? = nil) {
-        guard resolvedFolder(id: folderID) != nil else { return }
+        guard resolvedFolder(id: folderID) != nil else {
+            return
+        }
 
         // OPENLAUNCHPAD_FOLDER_OPEN_FPS_V13
         // Folder interaction owns the foreground. Stop opportunistic root/session
@@ -41,7 +43,9 @@ extension LaunchpadRootView {
         return ResolvedLaunchpadItemFactory.makeItems(document: document, applications: applications, query: "").first {
             $0.id == .folder(id)
         }.flatMap {
-            guard case .folder(let folder) = $0 else { return nil }
+            guard case let .folder(folder) = $0 else {
+                return nil
+            }
             return folder
         }
     }
@@ -68,7 +72,10 @@ extension LaunchpadRootView {
         let page: Int
         let generation: Int
 
-        var startIndex: Int { page * metrics.itemsPerPage }
+        var startIndex: Int {
+            page * metrics.itemsPerPage
+        }
+
         let visibleApplications: [ApplicationRecord]
 
         init(folder: ResolvedLaunchpadFolder, metrics: FolderGridMetrics, scale: CGFloat, page: Int, generation: Int) {
@@ -79,7 +86,7 @@ extension LaunchpadRootView {
             self.generation = generation
             let start = page * metrics.itemsPerPage
             let end = min(start + metrics.itemsPerPage, folder.applications.count)
-            visibleApplications = Array(folder.applications[start..<end])
+            visibleApplications = Array(folder.applications[start ..< end])
         }
     }
 
@@ -93,18 +100,22 @@ extension LaunchpadRootView {
         let scale = window?.backingScaleFactor ?? 1
         // Resolve one geometry for the whole folder so partial pages retain the same grid.
         let metrics = solver.solveFolder(
-            display: displayContext, requested: layoutPreferences, itemCount: folder.applications.count)
+            display: displayContext, requested: layoutPreferences, itemCount: folder.applications.count
+        )
         folderPaging.clampPage(pageCount: metrics.pageCount)
         folderPresentation.folderPanelFrame = metrics.panelFrame
         let context = FolderOverlayRenderContext(
             folder: folder, metrics: metrics, scale: scale, page: folderPaging.page,
-                generation: folderPresentation.folderAnimationGeneration)
+            generation: folderPresentation.folderAnimationGeneration
+        )
         let visualScale = max(1, metrics.iconSize / max(1, solver.tokens.preferredIconSize))
         let (contentLayer, dimLayer) = makeFolderOverlayContainer(
-            metrics: metrics, scale: scale, folderVisualScale: visualScale, animated: animated)
+            metrics: metrics, scale: scale, folderVisualScale: visualScale, animated: animated
+        )
         FolderOverlayPresentationFactory.addPanel(to: contentLayer, metrics: metrics, folderVisualScale: visualScale)
         let title = FolderOverlayPresentationFactory.addTitle(
-            to: contentLayer, folder: folder, metrics: metrics, scale: scale, folderVisualScale: visualScale)
+            to: contentLayer, folder: folder, metrics: metrics, scale: scale, folderVisualScale: visualScale
+        )
         folderPresentation.folderTitleLayer = title.layer
         folderPresentation.folderTitleFrame = metrics.titleFrame
         folderPresentation.folderTitleHitFrame = title.hitFrame
@@ -130,7 +141,6 @@ extension LaunchpadRootView {
         folderPresentation.folderOverlayLayer.sublayers?.forEach { $0.removeFromSuperlayer() }
         folderPresentation.folderOverlayLayer.opacity = 1
         folderPresentation.folderOverlayLayer.isHidden = false
-
     }
 
     func finishFolderOpening(context: FolderOverlayRenderContext, contentLayer: CALayer) {
@@ -139,9 +149,11 @@ extension LaunchpadRootView {
         let scale = context.scale
         let animationGeneration = context.generation
         let visibleApplications = context.visibleApplications
-        guard self.openFolderID == folder.id,
-            folderPresentation.finishOpening(generation: animationGeneration, contentLayer: contentLayer)
-        else { return }
+        guard openFolderID == folder.id,
+              folderPresentation.finishOpening(generation: animationGeneration, contentLayer: contentLayer)
+        else {
+            return
+        }
         // Retire the opening presentation before descendant pages ever
         // start moving. This guarantees paging never shares a frame with
         // the just-finished full-folder zoom presentation.
@@ -149,10 +161,10 @@ extension LaunchpadRootView {
         // V13 deliberately used one parent raster for the zoom. Once
         // that animation ends, hand caching back to individual tiles
         // exactly like root pages so horizontal motion stays GPU-cheap.
-        self.enableFolderTileRasterCaches(folderPresentation.folderPresentations, scale: scale)
+        enableFolderTileRasterCaches(folderPresentation.folderPresentations, scale: scale)
 
         for presentation in folderPresentation.folderPresentations {
-            let isDraggedSource = self.folderHiddenApplicationID == presentation.button.application.id
+            let isDraggedSource = folderHiddenApplicationID == presentation.button.application.id
             presentation.button.isHidden = isDraggedSource
         }
 
@@ -160,23 +172,28 @@ extension LaunchpadRootView {
         // Resume any missing HQ folder icons only after the zoom reaches
         // its final state. Existing cache/fallback images remain visible
         // during the transition, so frame pacing wins without blanks.
-        self.warmFolderIcons(visibleApplications, pointSize: metrics.iconSize, scale: scale)
+        warmFolderIcons(visibleApplications, pointSize: metrics.iconSize, scale: scale)
 
         // Build the adjacent page after the opening frame has settled.
         // This removes layer/text creation from the first swipe frame.
         Task { @MainActor [weak self] in
             await Task.yield()
-            guard let self, animationGeneration == self.folderPresentation.folderAnimationGeneration,
-                self.openFolderID == folder.id else {
+            guard let self, animationGeneration == folderPresentation.folderAnimationGeneration,
+                  openFolderID == folder.id
+            else {
                 return
             }
-            self.stageAdjacentFolderPageSurfaces(folder: folder, metrics: metrics, scale: scale)
+            stageAdjacentFolderPageSurfaces(folder: folder, metrics: metrics, scale: scale)
         }
     }
 
     func closeFolder(animated: Bool = true, preservingTrackedButton: AppTileButton? = nil) {
-        guard openFolderID != nil else { return }
-        if folderPresentation.folderTitleEditor != nil { finishFolderTitleEditing(commit: true) }
+        guard openFolderID != nil else {
+            return
+        }
+        if folderPresentation.folderTitleEditor != nil {
+            finishFolderTitleEditing(commit: true)
+        }
         folderPresentation.invalidateAnimation()
         let sourceFrame = folderPresentation.folderAnimationSourceFrame
         let panelFrame = folderPresentation.folderPanelFrame
@@ -194,7 +211,9 @@ extension LaunchpadRootView {
         // nested page animator before starting the folder collapse animation.
         folderPaging.resetTransition()
 
-        if let preservingTrackedButton { dragInteraction.preserve(preservingTrackedButton) }
+        if let preservingTrackedButton {
+            dragInteraction.preserve(preservingTrackedButton)
+        }
         removeFolderButtons(preserving: dragInteraction.preservedButton)
         folderHiddenApplicationID = nil
         searchField.isHidden = false
@@ -207,10 +226,12 @@ extension LaunchpadRootView {
             // ownership handoff.
             setPageHitTargetsEnabled(false, preserving: preservingTrackedButton)
         }
-        if renderedConfiguration == nil { needsLayout = true }
+        if renderedConfiguration == nil {
+            needsLayout = true
+        }
 
         guard animated, let contentLayer, let dimLayer,
-            let transition = LaunchpadVisualStyle.folderTransition(sourceFrame: sourceFrame, panelFrame: panelFrame)
+              let transition = LaunchpadVisualStyle.folderTransition(sourceFrame: sourceFrame, panelFrame: panelFrame)
         else {
             cleanupFolderOverlay()
             resumeRootIconPrewarmingAfterFolder()
@@ -218,11 +239,14 @@ extension LaunchpadRootView {
         }
 
         animateFolderClosing(
-            contentLayer: contentLayer, dimLayer: dimLayer, transition: transition)
+            contentLayer: contentLayer, dimLayer: dimLayer, transition: transition
+        )
     }
 
     func resumeRootIconPrewarmingAfterFolder() {
-        guard presentationResourcesActive, openFolderID == nil, let metrics = currentMetrics else { return }
+        guard presentationResourcesActive, openFolderID == nil, let metrics = currentMetrics else {
+            return
+        }
 
         let scale = window?.backingScaleFactor ?? displayContext.backingScaleFactor
         scheduleIconPrewarming(metrics: metrics, scale: scale)
@@ -252,8 +276,9 @@ extension LaunchpadRootView {
         let visibleApplications = context.visibleApplications
         let sourceFrame = folderPresentation.folderAnimationSourceFrame
         guard animated,
-            let transition = LaunchpadVisualStyle.folderTransition(
-                sourceFrame: sourceFrame, panelFrame: metrics.panelFrame)
+              let transition = LaunchpadVisualStyle.folderTransition(
+                  sourceFrame: sourceFrame, panelFrame: metrics.panelFrame
+              )
         else {
             contentLayer.shouldRasterize = false
             contentLayer.rasterizationScale = 1
@@ -289,7 +314,9 @@ extension LaunchpadRootView {
             contentLayer: contentLayer, dimLayer: dimLayer, transition: transition,
             scale: window?.backingScaleFactor ?? 1
         ) { [weak self] in
-            guard let self, openFolderID == nil else { return }
+            guard let self, openFolderID == nil else {
+                return
+            }
             cleanupFolderOverlay()
             resumeRootIconPrewarmingAfterFolder()
         }

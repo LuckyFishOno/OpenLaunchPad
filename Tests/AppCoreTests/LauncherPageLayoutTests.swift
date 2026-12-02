@@ -181,14 +181,22 @@ final class LauncherPageLayoutTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: backupURL), originalData)
     }
 
-    private func pages(_ letters: String...) -> [[LauncherLayoutItem]] { letters.map(page) }
-    private func page(_ letters: String) -> [LauncherLayoutItem] { letters.map { .application(reference(String($0))) } }
+    private func pages(_ letters: String...) -> [[LauncherLayoutItem]] {
+        letters.map(page)
+    }
+
+    private func page(_ letters: String) -> [LauncherLayoutItem] {
+        letters.map { .application(reference(String($0))) }
+    }
+
     private func identifier(_ letter: String) -> LauncherLayoutItemIdentifier {
         .application(reference(letter).identity)
     }
+
     private func reference(_ letter: String) -> LauncherApplicationReference {
         LauncherApplicationReference(application: application(letter))
     }
+
     private func application(_ letter: String) -> ApplicationRecord {
         ApplicationRecord(
             displayName: letter, bundleIdentifier: "org.test.\(letter)",

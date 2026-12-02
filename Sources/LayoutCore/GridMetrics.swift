@@ -7,7 +7,9 @@ public enum GridReorderInsertion {
         rawSlot: Int, currentSlot: Int, draggedCenterX: CGFloat,
         targetCell: CGRect, isRightToLeft: Bool
     ) -> Int {
-        guard rawSlot != currentSlot else { return currentSlot }
+        guard rawSlot != currentSlot else {
+            return currentSlot
+        }
         let logicalOffset = (draggedCenterX - targetCell.midX) * (isRightToLeft ? -1 : 1)
         if rawSlot > currentSlot {
             return logicalOffset > 0 ? rawSlot : max(currentSlot, rawSlot - 1)
@@ -44,12 +46,16 @@ public struct GridMetrics: Equatable, Sendable {
     }
 
     public func pageCount(for itemCount: Int) -> Int {
-        guard itemCount > 0 else { return 0 }
+        guard itemCount > 0 else {
+            return 0
+        }
         return Int(ceil(Double(itemCount) / Double(itemsPerPage)))
     }
 
     public func cellFrame(forItemAt index: Int) -> CGRect? {
-        guard index >= 0, index < itemsPerPage else { return nil }
+        guard index >= 0, index < itemsPerPage else {
+            return nil
+        }
 
         let logicalColumn = index % columns
         let column = isRightToLeft ? columns - logicalColumn - 1 : logicalColumn
@@ -69,7 +75,9 @@ public struct GridMetrics: Equatable, Sendable {
         visibleItemCount: Int
     ) -> CGRect? {
         let visibleItemCount = min(max(visibleItemCount, 0), itemsPerPage)
-        guard index >= 0, index < visibleItemCount else { return nil }
+        guard index >= 0, index < visibleItemCount else {
+            return nil
+        }
 
         let row = index / columns
         let rowStartIndex = row * columns
@@ -89,7 +97,9 @@ public struct GridMetrics: Equatable, Sendable {
     }
 
     public func iconFrame(forItemAt index: Int) -> CGRect? {
-        guard let cell = cellFrame(forItemAt: index) else { return nil }
+        guard let cell = cellFrame(forItemAt: index) else {
+            return nil
+        }
         return iconFrame(in: cell)
     }
 
@@ -100,12 +110,16 @@ public struct GridMetrics: Equatable, Sendable {
         guard let cell = centeredCellFrame(
             forItemAt: index,
             visibleItemCount: visibleItemCount
-        ) else { return nil }
+        ) else {
+            return nil
+        }
         return iconFrame(in: cell)
     }
 
     public func labelFrame(forItemAt index: Int) -> CGRect? {
-        guard let cell = cellFrame(forItemAt: index) else { return nil }
+        guard let cell = cellFrame(forItemAt: index) else {
+            return nil
+        }
         return labelFrame(in: cell)
     }
 
@@ -116,12 +130,16 @@ public struct GridMetrics: Equatable, Sendable {
         guard let cell = centeredCellFrame(
             forItemAt: index,
             visibleItemCount: visibleItemCount
-        ) else { return nil }
+        ) else {
+            return nil
+        }
         return labelFrame(in: cell)
     }
 
     public func itemFrames(forItemAt index: Int) -> GridItemFrames? {
-        guard let cell = cellFrame(forItemAt: index) else { return nil }
+        guard let cell = cellFrame(forItemAt: index) else {
+            return nil
+        }
         return itemFrames(in: cell)
     }
 
@@ -132,7 +150,9 @@ public struct GridMetrics: Equatable, Sendable {
         guard let cell = centeredCellFrame(
             forItemAt: index,
             visibleItemCount: visibleItemCount
-        ) else { return nil }
+        ) else {
+            return nil
+        }
         return itemFrames(in: cell)
     }
 }

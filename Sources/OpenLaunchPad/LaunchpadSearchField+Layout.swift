@@ -27,9 +27,13 @@ extension LaunchpadSearchField {
         static let focusSlideAnimationKey = "searchFocusContentPosition"
     }
 
-    var hasActiveEditor: Bool { isEditing || textField.currentEditor() != nil || window?.firstResponder === textField }
+    var hasActiveEditor: Bool {
+        isEditing || textField.currentEditor() != nil || window?.firstResponder === textField
+    }
 
-    var usesLeadingContentLayout: Bool { !stringValue.isEmpty || hasActiveEditor }
+    var usesLeadingContentLayout: Bool {
+        !stringValue.isEmpty || hasActiveEditor
+    }
 
     struct SearchContentMetrics {
         let visualWidth: CGFloat
@@ -42,14 +46,16 @@ extension LaunchpadSearchField {
         let visualWidth = Metrics.iconSize + Metrics.iconTextSpacing + inkWidth
         let cellWidth = ceil(inkWidth + Metrics.placeholderCellHorizontalPadding * 2)
         return SearchContentMetrics(
-            visualWidth: visualWidth, placeholderInkWidth: inkWidth, placeholderCellWidth: cellWidth)
+            visualWidth: visualWidth, placeholderInkWidth: inkWidth, placeholderCellWidth: cellWidth
+        )
     }
 
     func centeredContentTranslationX(isRightToLeft: Bool, visualWidth: CGFloat) -> CGFloat {
         let centeredOrigin = alignedToBackingScale((bounds.width - visualWidth) / 2)
 
         let leadingOrigin = alignedToBackingScale(
-            isRightToLeft ? bounds.width - Metrics.horizontalInset - visualWidth : Metrics.horizontalInset)
+            isRightToLeft ? bounds.width - Metrics.horizontalInset - visualWidth : Metrics.horizontalInset
+        )
 
         return alignedToBackingScale(centeredOrigin - leadingOrigin)
     }
@@ -68,22 +74,25 @@ extension LaunchpadSearchField {
             isRightToLeft ? bounds.width - Metrics.horizontalInset - Metrics.iconSize : Metrics.horizontalInset
 
         iconView.frame = NSRect(
-            x: alignedToBackingScale(iconOriginX), y: iconOriginY, width: Metrics.iconSize, height: Metrics.iconSize)
+            x: alignedToBackingScale(iconOriginX), y: iconOriginY, width: Metrics.iconSize, height: Metrics.iconSize
+        )
 
         let placeholderOriginX =
             isRightToLeft
-            ? iconView.frame.minX - Metrics.iconTextSpacing + Metrics.placeholderCellHorizontalPadding
+                ? iconView.frame.minX - Metrics.iconTextSpacing + Metrics.placeholderCellHorizontalPadding
                 - content.placeholderCellWidth
-            : iconView.frame.maxX + Metrics.iconTextSpacing - Metrics.placeholderCellHorizontalPadding
+                : iconView.frame.maxX + Metrics.iconTextSpacing - Metrics.placeholderCellHorizontalPadding
 
         centeredPlaceholderLabel.frame = NSRect(
             x: alignedToBackingScale(placeholderOriginX), y: textOriginY, width: content.placeholderCellWidth,
-            height: Metrics.textFieldHeight)
+            height: Metrics.textFieldHeight
+        )
         centeredPlaceholderLabel.alignment = isRightToLeft ? .right : .left
         textField.alignment = isRightToLeft ? .right : .left
 
         let centeredTranslation = centeredContentTranslationX(
-            isRightToLeft: isRightToLeft, visualWidth: content.visualWidth)
+            isRightToLeft: isRightToLeft, visualWidth: content.visualWidth
+        )
 
         setContentTranslationModel(usesLeadingContentLayout ? 0 : centeredTranslation)
     }
@@ -91,20 +100,22 @@ extension LaunchpadSearchField {
     func layoutClearButton(isRightToLeft: Bool) {
         let clearButtonOrigin =
             isRightToLeft
-            ? settingsButton.frame.maxX + Metrics.accessorySpacing
-            : settingsButton.frame.minX - Metrics.accessorySpacing - Metrics.clearButtonSize
+                ? settingsButton.frame.maxX + Metrics.accessorySpacing
+                : settingsButton.frame.minX - Metrics.accessorySpacing - Metrics.clearButtonSize
         clearButton.frame = NSRect(
             x: alignedToBackingScale(clearButtonOrigin), y: floor((bounds.height - Metrics.clearButtonSize) / 2),
-            width: Metrics.clearButtonSize, height: Metrics.clearButtonSize)
+            width: Metrics.clearButtonSize, height: Metrics.clearButtonSize
+        )
     }
 
     func layoutSettingsButton(isRightToLeft: Bool) {
         let originX =
             isRightToLeft
-            ? Metrics.horizontalInset : bounds.width - Metrics.horizontalInset - Metrics.settingsButtonSize
+                ? Metrics.horizontalInset : bounds.width - Metrics.horizontalInset - Metrics.settingsButtonSize
         settingsButton.frame = NSRect(
             x: alignedToBackingScale(originX), y: floor((bounds.height - Metrics.settingsButtonSize) / 2),
-            width: Metrics.settingsButtonSize, height: Metrics.settingsButtonSize)
+            width: Metrics.settingsButtonSize, height: Metrics.settingsButtonSize
+        )
     }
 
     func layoutTextField(isRightToLeft: Bool, textOriginY: CGFloat) {
@@ -112,21 +123,26 @@ extension LaunchpadSearchField {
             isRightToLeft ? bounds.width - Metrics.horizontalInset - Metrics.iconSize : Metrics.horizontalInset
         let textFieldOrigin =
             isRightToLeft
-            ? clearButton.frame.maxX + Metrics.textClearButtonSpacing
-            : activeIconOrigin + Metrics.iconSize + Metrics.iconTextSpacing
+                ? clearButton.frame.maxX + Metrics.textClearButtonSpacing
+                : activeIconOrigin + Metrics.iconSize + Metrics.iconTextSpacing
         let textFieldMaximumX =
             isRightToLeft
-            ? activeIconOrigin - Metrics.iconTextSpacing : clearButton.frame.minX - Metrics.textClearButtonSpacing
+                ? activeIconOrigin - Metrics.iconTextSpacing : clearButton.frame.minX - Metrics.textClearButtonSpacing
 
         textField.frame = NSRect(
             x: alignedToBackingScale(textFieldOrigin), y: textOriginY,
-            width: max(0, alignedToBackingScale(textFieldMaximumX - textFieldOrigin)), height: Metrics.textFieldHeight)
+            width: max(0, alignedToBackingScale(textFieldMaximumX - textFieldOrigin)), height: Metrics.textFieldHeight
+        )
     }
 
-    func contentTransform(translationX: CGFloat) -> CATransform3D { CATransform3DMakeTranslation(translationX, 0, 0) }
+    func contentTransform(translationX: CGFloat) -> CATransform3D {
+        CATransform3DMakeTranslation(translationX, 0, 0)
+    }
 
     func setContentTranslationModel(_ translationX: CGFloat) {
-        guard let layer = searchContentView.layer else { return }
+        guard let layer = searchContentView.layer else {
+            return
+        }
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -134,7 +150,9 @@ extension LaunchpadSearchField {
         CATransaction.commit()
     }
 
-    func modelContentTranslationX() -> CGFloat { searchContentView.layer?.sublayerTransform.m41 ?? 0 }
+    func modelContentTranslationX() -> CGFloat {
+        searchContentView.layer?.sublayerTransform.m41 ?? 0
+    }
 
     func visibleContentTranslationX() -> CGFloat {
         searchContentView.layer?.presentation()?.sublayerTransform.m41 ?? searchContentView.layer?.sublayerTransform.m41
@@ -217,7 +235,8 @@ extension LaunchpadSearchField {
 
     func configureSettingsButton() {
         settingsButton.image = NSImage(
-            systemSymbolName: "ellipsis.circle", accessibilityDescription: "Launchpad settings")
+            systemSymbolName: "ellipsis.circle", accessibilityDescription: "Launchpad settings"
+        )
         settingsButton.contentTintColor = NSColor.white.withAlphaComponent(0.86)
         settingsButton.isBordered = false
         settingsButton.imageScaling = .scaleProportionallyDown
@@ -233,16 +252,18 @@ extension LaunchpadSearchField {
         settingsMenu.addItem(updateMenuItem)
         refreshUpdateMenuItem()
         let resetItem = NSMenuItem(
-            title: "Reset Launchpad", action: #selector(resetLaunchpadMenuItemPressed), keyEquivalent: "")
+            title: "Reset Launchpad", action: #selector(resetLaunchpadMenuItemPressed), keyEquivalent: ""
+        )
         resetItem.target = self
         settingsMenu.addItem(resetItem)
         settingsButton.menu = settingsMenu
         addSubview(settingsButton)
     }
-
 }
 
 /// This view is presentation-only. Returning nil from hitTest lets the parent
 /// search field / real text field own pointer interaction while the visual group
 /// can move freely above them.
-final class SearchContentMotionView: NSView { override func hitTest(_: NSPoint) -> NSView? { nil } }
+final class SearchContentMotionView: NSView { override func hitTest(_: NSPoint) -> NSView? {
+    nil
+} }

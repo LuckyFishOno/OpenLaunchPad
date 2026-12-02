@@ -12,22 +12,30 @@ import AppCore
     }
 
     func markVisualsFinished(_ context: Context) {
-        guard active === context else { return }
+        guard active === context else {
+            return
+        }
         completion.markVisualsFinished()
     }
 
     func markPersistenceFinished(_ context: Context) {
-        guard active === context else { return }
+        guard active === context else {
+            return
+        }
         completion.markPersistenceFinished()
     }
 
     func finishImmediately(_ context: Context) {
-        guard active === context else { return }
+        guard active === context else {
+            return
+        }
         completion.finishImmediately()
     }
 
     func consumeIfReady(_ context: Context) -> Bool {
-        guard active === context, completion.isReadyToFinalize else { return false }
+        guard active === context, completion.isReadyToFinalize else {
+            return false
+        }
         active = nil
         return true
     }

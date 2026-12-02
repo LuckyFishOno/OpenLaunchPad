@@ -180,7 +180,7 @@ enum LaunchpadVisualStyle {
         profile: PageMotionProfile,
         displayWidth: CGFloat
     ) -> PageTransition {
-        return PageTransition(
+        PageTransition(
             duration: profile.duration,
             timingFunction: CAMediaTimingFunction(
                 controlPoints: Float(profile.firstControlPoint.time),
@@ -336,7 +336,9 @@ final class PageTransitionAnimator {
     }
 
     private func finish(outgoingLayer: CALayer?, generation: Int) {
-        guard generation == self.generation else { return }
+        guard generation == self.generation else {
+            return
+        }
 
         outgoingLayer?.removeAllAnimations()
         // The controller retains adjacent pages for the next gesture. Leave the

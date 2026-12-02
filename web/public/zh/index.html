@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenLaunchPad：Mac Launchpad 替代工具｜免費開源 App 啟動器</title>
+<meta name="description" content="OpenLaunchPad 是免費開源的 Mac Launchpad 替代工具，提供全螢幕 App 網格、即時搜尋、資料夾與拖曳排列。支援 macOS 15 以上的 Apple silicon Mac，無帳號、無遙測。">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://openlaunchpad.gloamkit.net/zh/">
+<link rel="alternate" hreflang="en" href="https://openlaunchpad.gloamkit.net/">
+<link rel="alternate" hreflang="zh-Hant" href="https://openlaunchpad.gloamkit.net/zh/">
+<link rel="alternate" hreflang="x-default" href="https://openlaunchpad.gloamkit.net/">
+<meta name="theme-color" content="#0d0f14">
+<meta name="color-scheme" content="light dark">
+<meta property="og:site_name" content="OpenLaunchPad">
+<meta property="og:title" content="OpenLaunchPad：Mac Launchpad 替代工具｜免費開源 App 啟動器">
+<meta property="og:description" content="OpenLaunchPad 是免費開源的 Mac Launchpad 替代工具，提供全螢幕 App 網格、即時搜尋、資料夾與拖曳排列。支援 macOS 15 以上的 Apple silicon Mac，無帳號、無遙測。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://openlaunchpad.gloamkit.net/zh/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://openlaunchpad.gloamkit.net/assets/openlaunchpad-preview-20261018.png">
+<meta property="og:image:width" content="2200">
+<meta property="og:image:height" content="1431">
+<meta property="og:image:alt" content="OpenLaunchPad 在 macOS 上的全螢幕 App 網格">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  root.classList.add('js');
+  function readPreference(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+  root.dataset.theme = readPreference('olp-theme')
+    || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+</script>
+<link rel="stylesheet" href="/style.css?v=20261125-launch14">
+<script src="/app.js?v=20261202-style1" defer></script>
+<script src="/launch.js?v=20261202-style1" defer></script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://openlaunchpad.gloamkit.net/#website",
+      "name": "OpenLaunchPad",
+      "url": "https://openlaunchpad.gloamkit.net/",
+      "inLanguage": ["en", "zh-Hant"]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://openlaunchpad.gloamkit.net/zh/#webpage",
+      "url": "https://openlaunchpad.gloamkit.net/zh/",
+      "name": "OpenLaunchPad：Mac Launchpad 替代工具｜免費開源 App 啟動器",
+      "description": "OpenLaunchPad 是免費開源的 Mac Launchpad 替代工具，提供全螢幕 App 網格、即時搜尋、資料夾與拖曳排列。支援 macOS 15 以上的 Apple silicon Mac，無帳號、無遙測。",
+      "inLanguage": "zh-Hant",
+      "isPartOf": { "@id": "https://openlaunchpad.gloamkit.net/#website" },
+      "about": { "@id": "https://openlaunchpad.gloamkit.net/#app" },
+      "primaryImageOfPage": "https://openlaunchpad.gloamkit.net/assets/openlaunchpad-preview-20261018.png"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://openlaunchpad.gloamkit.net/#app",
+      "name": "OpenLaunchPad",
+      "url": "https://openlaunchpad.gloamkit.net/",
+      "description": "OpenLaunchPad 是免費開源的 Mac App 啟動器，提供 Launchpad 風格的全螢幕 App 網格、即時搜尋、資料夾與跨頁拖曳排列，讓你以視覺方式尋找和開啟已安裝的 App。",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS 15 or later (Apple silicon)",
+      "isAccessibleForFree": true,
+      "featureList": ["全螢幕 App 網格", "支援輸入法的本機即時搜尋", "資料夾與拖曳排列", "觸控板、滑鼠與鍵盤換頁", "多顯示器、鍵盤導覽與減少動態效果", "無帳號、無遙測"],
+      "downloadUrl": "https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest/download/OpenLaunchPad.dmg",
+      "releaseNotes": "https://github.com/LuckyFishOno/OpenLaunchPad/releases",
+      "screenshot": "https://openlaunchpad.gloamkit.net/assets/openlaunchpad-preview-20261018.png",
+      "image": "https://openlaunchpad.gloamkit.net/assets/app-icon.png",
+      "sameAs": ["https://github.com/LuckyFishOno/OpenLaunchPad"],
+      "license": "https://github.com/LuckyFishOno/OpenLaunchPad/blob/main/LICENSE",
+      "author": { "@type": "Person", "name": "luckyfishono", "url": "https://github.com/LuckyFishOno" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "url": "https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://openlaunchpad.gloamkit.net/zh/#faq",
+      "inLanguage": "zh-Hant",
+      "isPartOf": { "@id": "https://openlaunchpad.gloamkit.net/zh/#webpage" },
+      "mainEntity": [
+        { "@type": "Question", "name": "OpenLaunchPad 是什麼？", "acceptedAnswer": { "@type": "Answer", "text": "OpenLaunchPad 是免費開源的 Mac App 啟動器，提供 Launchpad 風格的全螢幕 App 網格、即時搜尋、資料夾與跨頁拖曳排列，讓你以視覺方式尋找和開啟已安裝的 App。" } },
+        { "@type": "Question", "name": "OpenLaunchPad 可以當作 Launchpad 替代工具嗎？", "acceptedAnswer": { "@type": "Answer", "text": "可以。OpenLaunchPad 適合想使用全螢幕 App 網格、搜尋與資料夾整理的 Mac 使用者。它是獨立開源專案，不是 Apple 官方 Launchpad，也不與 Apple 隸屬或合作。" } },
+        { "@type": "Question", "name": "OpenLaunchPad 支援哪些 macOS 版本？", "acceptedAnswer": { "@type": "Answer", "text": "OpenLaunchPad 需要 macOS 15 或以上版本，以及 Apple silicon（M1 或更新）Mac。目前不支援 Intel Mac。" } },
+        { "@type": "Question", "name": "OpenLaunchPad 是免費的嗎？", "acceptedAnswer": { "@type": "Answer", "text": "是。OpenLaunchPad 採用 MIT 授權，原始碼公開於 GitHub，可免費下載與使用，不需要登入、啟用或訂閱。" } },
+        { "@type": "Question", "name": "如何在 OpenLaunchPad 建立資料夾與排列 App？", "acceptedAnswer": { "@type": "Answer", "text": "將一個 App 拖到另一個 App 上即可建立資料夾。拖曳可以重新排列 App，拖到頁面左側或右側邊緣可以跨頁移動；排列結果會儲存在 Mac 本機。" } },
+        { "@type": "Question", "name": "OpenLaunchPad 能搜尋新安裝的 App 嗎？", "acceptedAnswer": { "@type": "Answer", "text": "可以。開啟網格後直接輸入即可即時搜尋，並支援輸入法。OpenLaunchPad 會自動偵測 /Applications、/System/Applications 與使用者 Applications 資料夾中的 App 變化。" } },
+        { "@type": "Question", "name": "OpenLaunchPad 需要網路嗎？會上傳 App 清單嗎？", "acceptedAnswer": { "@type": "Answer", "text": "日常啟動、搜尋與整理不需要持續連網。OpenLaunchPad 不要求帳號，也不傳送分析或遙測；排列資料儲存在 Mac 本機。下載 App 或查看 GitHub 更新則需要網路。" } },
+        { "@type": "Question", "name": "如何安裝 OpenLaunchPad？首次打不開怎麼辦？", "acceptedAnswer": { "@type": "Answer", "text": "下載 OpenLaunchPad.dmg，開啟後把 App 拖到「應用程式」，也可以保留在 Dock 方便開啟。目前下載版本尚未經 Apple 公證；首次遭 macOS 阻擋時，可在「系統設定 → 隱私權與安全性」確認來源後選擇「強制打開」。" } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></symbol>
+</svg>
+<a class="skip" href="#main">跳到主要內容</a>
+<div class="backdrop" aria-hidden="true"><i></i></div>
+
+<header class="site-header">
+<nav class="nav" aria-label="主要導覽">
+<a class="brand" href="/zh/"><img src="/assets/app-icon.png" alt="" width="34" height="34">OpenLaunchPad</a>
+<div class="navlinks"><a href="#demo">示範</a><a href="#install">安裝</a><a href="#faq">常見問題</a><a href="https://github.com/LuckyFishOno/OpenLaunchPad">GitHub</a></div>
+<div class="controls">
+<a class="pill" href="/" hreflang="en" lang="en" data-lang-switch="en" aria-label="English version"><svg class="icon"><use href="#i-globe"/></svg>EN</a>
+<button class="icon-btn theme-toggle" type="button" data-label-dark="切換為深色模式" data-label-light="切換為淺色模式" aria-label="切換主題"><svg class="icon moon"><use href="#i-moon"/></svg><svg class="icon sun"><use href="#i-sun"/></svg></button>
+</div>
+</nav>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+<div class="hero-copy">
+<picture class="hero-icon rise" style="--i:0"><img src="/assets/app-icon-360.png" alt="" width="112" height="112" fetchpriority="high"></picture>
+<a class="badge rise" style="--i:0" href="https://github.com/LuckyFishOno/OpenLaunchPad/releases"><b>免費</b>開放原始碼，MIT 授權<svg class="icon"><use href="#i-arrow"/></svg></a>
+<h1 id="hero-title" class="rise" style="--i:1">Mac 的 Launchpad<br><span class="grad">免費開源替代工具</span></h1>
+<p class="intro rise" style="--i:2">OpenLaunchPad 是免費開源的 Mac App 啟動器，提供 Launchpad 風格的全螢幕 App 網格、即時搜尋、資料夾與跨頁拖曳排列，讓你以視覺方式尋找和開啟已安裝的 App。</p>
+<div class="actions rise" style="--i:3"><a class="button" href="https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest/download/OpenLaunchPad.dmg"><svg class="icon down"><use href="#i-download"/></svg>下載 OpenLaunchPad</a><a class="button secondary" href="https://github.com/LuckyFishOno/OpenLaunchPad"><svg class="icon"><use href="#i-code"/></svg>查看原始碼</a></div>
+<ul class="chips rise" style="--i:4" aria-label="重點"><li><svg class="icon"><use href="#i-check"/></svg>macOS 15+</li><li><svg class="icon"><use href="#i-check"/></svg>Apple silicon</li><li><svg class="icon"><use href="#i-check"/></svg>MIT 授權</li><li><svg class="icon"><use href="#i-check"/></svg>無遙測</li></ul>
+</div>
+</section>
+
+<section class="stage" id="demo" aria-label="OpenLaunchPad App 網格">
+<div class="mac"><div class="mac-screen" data-launchpad role="img" aria-label="範例 App 網格，含搜尋欄、資料夾與頁面指示點"><noscript><img src="/assets/openlaunchpad-preview-20261018-1200.jpg" srcset="/assets/openlaunchpad-preview-20261018-1200.jpg 1200w, /assets/openlaunchpad-preview-20261018-2200.jpg 2200w" sizes="(max-width: 1240px) 92vw, 1144px" alt="OpenLaunchPad 在 macOS 上的全螢幕 App 網格，含搜尋欄、資料夾與頁面指示點" width="2200" height="1431"></noscript></div></div>
+</section>
+
+<section class="reel" aria-label="實機短片">
+<div class="deck" data-deck><div class="deck-pin">
+<figure class="slab"><figcaption><h3>搜尋</h3><p>輸入幾個字，網格即時篩選。</p></figcaption><div class="slab-media"><video controls muted playsinline preload="none" poster="/assets/clip-search-20261125.jpg" width="1440" height="936" aria-label="搜尋"><source src="/assets/clip-search-20261125.mp4" type="video/mp4"></video></div></figure>
+<figure class="slab"><figcaption><h3>資料夾</h3><p>在原處展開資料夾，點一下外側就返回。</p></figcaption><div class="slab-media"><video controls muted playsinline preload="none" poster="/assets/clip-folder-20261125.jpg" width="1440" height="936" aria-label="資料夾"><source src="/assets/clip-folder-20261125.mp4" type="video/mp4"></video></div></figure>
+<figure class="slab"><figcaption><h3>排列</h3><p>拿起圖示，其他圖示會自動讓位。</p></figcaption><div class="slab-media"><video controls muted playsinline preload="none" poster="/assets/clip-drag-20261125.jpg" width="1440" height="936" aria-label="排列"><source src="/assets/clip-drag-20261125.mp4" type="video/mp4"></video></div></figure>
+<figure class="slab"><figcaption><h3>換頁</h3><p>用觸控板、滑鼠或鍵盤翻頁。</p></figcaption><div class="slab-media"><video controls muted playsinline preload="none" poster="/assets/clip-pages-20261125.jpg" width="1440" height="936" aria-label="換頁"><source src="/assets/clip-pages-20261125.mp4" type="video/mp4"></video></div></figure>
+<figure class="slab"><figcaption><h3>更新</h3><p>從搜尋欄的選單檢查更新。</p></figcaption><div class="slab-media"><video controls muted playsinline preload="none" poster="/assets/clip-updates-20261125.jpg" width="1440" height="936" aria-label="更新"><source src="/assets/clip-updates-20261125.mp4" type="video/mp4"></video></div></figure>
+<div class="deck-bar"><div class="deck-rail"></div><button class="icon-btn deck-toggle" type="button" hidden data-pause="暫停短片" data-play="播放短片" aria-label="暫停短片"><svg class="icon" viewBox="0 0 24 24"><path class="pa" d="M9 5v14M15 5v14"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button></div>
+</div></div>
+</section>
+
+<section id="overview" aria-labelledby="overview-title">
+<div class="sectionhead" data-reveal>
+<div><span class="eyebrow">軟體資訊</span><h2 id="overview-title">OpenLaunchPad 軟體資訊</h2></div>
+<p>OpenLaunchPad 是免費開源的 Mac Launchpad 替代工具，提供全螢幕 App 網格、即時搜尋、資料夾與拖曳排列。支援 macOS 15 以上的 Apple silicon Mac，無帳號、無遙測。</p>
+</div>
+<dl class="facts">
+<div class="card" data-reveal style="--d:0s"><dt>軟體類型</dt><dd>Launchpad 風格的 macOS App 啟動器</dd></div>
+<div class="card" data-reveal style="--d:.06s"><dt>系統需求</dt><dd>macOS 15 以上，Apple silicon M1 或更新</dd></div>
+<div class="card" data-reveal style="--d:.12s"><dt>主要功能</dt><dd>全螢幕網格、即時搜尋、資料夾、跨頁拖曳、多顯示器、鍵盤導覽</dd></div>
+<div class="card" data-reveal style="--d:.18s"><dt>下載與授權</dt><dd>免費開源，MIT 授權，不需要帳號</dd></div>
+<div class="card" data-reveal style="--d:.24s"><dt>開發技術</dt><dd>Swift、AppKit、Core Animation</dd></div>
+</dl>
+<p class="source-links" data-reveal>資料來源：<a href="https://github.com/LuckyFishOno/OpenLaunchPad#readme">官方 GitHub 說明</a> · <a href="https://github.com/LuckyFishOno/OpenLaunchPad/releases">版本與下載紀錄</a></p>
+</section>
+
+<section id="install" aria-labelledby="install-title">
+<div class="sectionhead" data-reveal>
+<div><span class="eyebrow">下載與安裝</span><h2 id="install-title">安裝方式</h2></div>
+<p>macOS 15+ · Apple silicon。目前不支援 Intel Mac。</p>
+</div>
+<ol class="steps">
+<li class="card" data-reveal style="--d:0s"><span class="num" aria-hidden="true">1</span>下載最新的 <a href="https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest/download/OpenLaunchPad.dmg">OpenLaunchPad.dmg</a>。</li>
+<li class="card" data-reveal style="--d:.08s"><span class="num" aria-hidden="true">2</span>開啟磁碟映像檔，將 App 拖進「應用程式」。</li>
+<li class="card" data-reveal style="--d:.16s"><span class="num" aria-hidden="true">3</span>從「應用程式」開啟 OpenLaunchPad。</li>
+</ol>
+<div class="callout card" data-reveal><svg class="icon"><use href="#i-info"/></svg><div><h3>在哪裡查看版本更新或回報問題？</h3><p><a href="https://github.com/LuckyFishOno/OpenLaunchPad/releases">GitHub Releases</a> 提供各版本與下載檔案。遇到問題時，請到 <a href="https://github.com/LuckyFishOno/OpenLaunchPad/issues">GitHub Issues</a> 留下 macOS 版本、Mac 型號與重現步驟。</p></div></div>
+</section>
+
+<section id="faq" class="faq" aria-labelledby="faq-title">
+<div class="sectionhead" data-reveal>
+<span class="eyebrow">常見問題</span>
+<h2 id="faq-title">OpenLaunchPad 常見問題（FAQ）</h2>
+<p>下載前想確認的系統需求、功能、費用與安裝方式。</p>
+</div>
+<div class="faq-list">
+<article class="faq-item card" data-reveal><h3>OpenLaunchPad 是什麼？</h3><p>OpenLaunchPad 是免費開源的 Mac App 啟動器，提供 Launchpad 風格的全螢幕 App 網格、即時搜尋、資料夾與跨頁拖曳排列，讓你以視覺方式尋找和開啟已安裝的 App。</p></article>
+<article class="faq-item card" data-reveal><h3>OpenLaunchPad 可以當作 Launchpad 替代工具嗎？</h3><p>可以。OpenLaunchPad 適合想使用全螢幕 App 網格、搜尋與資料夾整理的 Mac 使用者。它是獨立開源專案，不是 Apple 官方 Launchpad，也不與 Apple 隸屬或合作。</p></article>
+<article class="faq-item card" data-reveal><h3>OpenLaunchPad 支援哪些 macOS 版本？</h3><p>OpenLaunchPad 需要 macOS 15 或以上版本，以及 Apple silicon（M1 或更新）Mac。目前不支援 Intel Mac。</p></article>
+<article class="faq-item card" data-reveal><h3>OpenLaunchPad 是免費的嗎？</h3><p>是。OpenLaunchPad 採用 MIT 授權，原始碼公開於 GitHub，可免費下載與使用，不需要登入、啟用或訂閱。</p></article>
+<article class="faq-item card" data-reveal><h3>如何在 OpenLaunchPad 建立資料夾與排列 App？</h3><p>將一個 App 拖到另一個 App 上即可建立資料夾。拖曳可以重新排列 App，拖到頁面左側或右側邊緣可以跨頁移動；排列結果會儲存在 Mac 本機。</p></article>
+<article class="faq-item card" data-reveal><h3>OpenLaunchPad 能搜尋新安裝的 App 嗎？</h3><p>可以。開啟網格後直接輸入即可即時搜尋，並支援輸入法。OpenLaunchPad 會自動偵測 /Applications、/System/Applications 與使用者 Applications 資料夾中的 App 變化。</p></article>
+<article class="faq-item card" data-reveal><h3>OpenLaunchPad 需要網路嗎？會上傳 App 清單嗎？</h3><p>日常啟動、搜尋與整理不需要持續連網。OpenLaunchPad 不要求帳號，也不傳送分析或遙測；排列資料儲存在 Mac 本機。下載 App 或查看 GitHub 更新則需要網路。</p></article>
+<article class="faq-item card" data-reveal><h3>如何安裝 OpenLaunchPad？首次打不開怎麼辦？</h3><p>下載 OpenLaunchPad.dmg，開啟後把 App 拖到「應用程式」，也可以保留在 Dock 方便開啟。目前下載版本尚未經 Apple 公證；首次遭 macOS 阻擋時，可在「系統設定 → 隱私權與安全性」確認來源後選擇「強制打開」。</p></article>
+</div>
+</section>
+
+<section class="closing card" aria-labelledby="closing-title" data-reveal>
+<picture><img src="/assets/app-icon-360.png" alt="" width="84" height="84" loading="lazy"></picture>
+<span class="eyebrow">下載</span>
+<h2 id="closing-title">下載 OpenLaunchPad</h2>
+<p>免費開源，支援 macOS 15 以上的 Apple silicon Mac。</p>
+<div class="actions"><a class="button" href="https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest/download/OpenLaunchPad.dmg"><svg class="icon down"><use href="#i-download"/></svg>下載 OpenLaunchPad</a><a class="button secondary" href="https://github.com/LuckyFishOno/OpenLaunchPad/releases">版本紀錄<svg class="icon right"><use href="#i-arrow"/></svg></a></div>
+</section>
+</main>
+
+<footer>
+<div class="footer-inner">
+<span>© 2026 luckyfishono. All rights reserved.</span>
+<div class="footerlinks"><a href="/" hreflang="en" lang="en" data-lang-switch="en">English</a><a href="https://gloamux.gloamkit.net/">Gloamux</a><a href="https://github.com/LuckyFishOno/OpenLaunchPad">GitHub</a></div>
+</div>
+</footer>
+</body>
+</html>

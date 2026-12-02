@@ -24,10 +24,12 @@ extension LaunchpadRootView {
         incomingSurface.layer.isHidden = false
         CATransaction.commit()
 
-        self.attachFolderButtons(to: incomingSurface, hidden: false)
-        self.warmFolderIcons(incomingSurface.applications, pointSize: metrics.iconSize, scale: scale)
-        self.stageAdjacentFolderPageSurfaces(folder: folder, metrics: metrics, scale: scale)
-        if queuedDirection != 0 { self.changeFolderPage(by: queuedDirection) }
+        attachFolderButtons(to: incomingSurface, hidden: false)
+        warmFolderIcons(incomingSurface.applications, pointSize: metrics.iconSize, scale: scale)
+        stageAdjacentFolderPageSurfaces(folder: folder, metrics: metrics, scale: scale)
+        if queuedDirection != 0 {
+            changeFolderPage(by: queuedDirection)
+        }
     }
 
     func presentFolderPageWithoutMotion(
@@ -45,79 +47,78 @@ extension LaunchpadRootView {
 
     func transitionFolderPage(to nextPage: Int, direction: Int, selectedIndex: Int?) {
         guard direction != 0, folderPaging.swipe == nil, let openFolderID,
-            let folder = resolvedFolder(id: openFolderID)
-        else { return }
+              let folder = resolvedFolder(id: openFolderID)
+        else {
+            return
+        }
 
         if folderPaging.animator.isAnimating {
-            if selectedIndex == nil { _ = folderPaging.animator.queueLatestIfAnimating(direction: direction) }
+            if selectedIndex == nil {
+                _ = folderPaging.animator.queueLatestIfAnimating(direction: direction)
+            }
             return
         }
 
         let metrics = solver.solveFolder(
-            display: displayContext, requested: layoutPreferences, itemCount: folder.applications.count)
+            display: displayContext, requested: layoutPreferences, itemCount: folder.applications.count
+        )
         guard nextPage >= 0, nextPage < metrics.pageCount, nextPage != folderPaging.page,
-            let viewportLayer = folderPaging.viewportLayer,
-            let outgoingSurface = folderPaging.surfaces[folderPaging.page]
-        else { return }
+              let viewportLayer = folderPaging.viewportLayer,
+              let outgoingSurface = folderPaging.surfaces[folderPaging.page]
+        else {
+            return
+        }
 
         let scale = window?.backingScaleFactor ?? displayContext.backingScaleFactor
         stageAdjacentFolderPageSurfaces(folder: folder, metrics: metrics, scale: scale)
         guard
             let incomingSurface = folderPageSurface(folder: folder, metrics: metrics, pageIndex: nextPage, scale: scale)
-        else { return }
+        else {
+            return
+        }
 
-        folderPresentation.cancelIconLoading()
-        detachFolderButtons(from: outgoingSurface)
-
-        folderPaging.selectPage(nextPage, selectedIndex: selectedIndex ?? -1)
-        folderPaging.contentLayer = incomingSurface.layer
-        folderPresentation.folderPresentations = incomingSurface.presentations
-        updateFolderPageIndicator(pageCount: metrics.pageCount)
-
-        if incomingSurface.layer.superlayer == nil { viewportLayer.addSublayer(incomingSurface.layer) }
-
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        outgoingSurface.layer.isHidden = false
-        incomingSurface.layer.isHidden = false
-        CATransaction.commit()
+        prepareFolderPageTransition(
+            outgoing: outgoingSurface, incoming: incomingSurface, selectedIndex: selectedIndex,
+            metrics: metrics, viewportLayer: viewportLayer
+        )
 
         guard
             let style = LaunchpadVisualStyle.pageTransition(
-                direction: direction, displayWidth: metrics.panelFrame.width)
+                direction: direction, displayWidth: metrics.panelFrame.width
+            )
         else {
             presentFolderPageWithoutMotion(incomingSurface, folder: folder, metrics: metrics, scale: scale)
             return
         }
 
-        let request = PageTransitionAnimator.Request(
-            outgoingLayer: outgoingSurface.layer, incomingLayer: incomingSurface.layer, direction: direction,
-            style: style, canvasBounds: metrics.panelFrame)
-
-        let context = FolderPageTransitionContext(folder: folder, metrics: metrics, scale: scale)
-        folderPaging.animator.start(request) { [weak self] queuedDirection in
-            guard let self else { return }
-
-            self.finishFolderPageTransition(
-                outgoing: outgoingSurface, incoming: incomingSurface, context: context,
-                queuedDirection: queuedDirection)
-        }
+        animateFolderPageTransition(
+            outgoing: outgoingSurface, incoming: incomingSurface, direction: direction, style: style,
+            context: FolderPageTransitionContext(folder: folder, metrics: metrics, scale: scale)
+        )
     }
 
     func changeFolderPage(by offset: Int) {
-        guard let openFolderID, let folder = resolvedFolder(id: openFolderID) else { return }
+        guard let openFolderID, let folder = resolvedFolder(id: openFolderID) else {
+            return
+        }
         let metrics = solver.solveFolder(
-            display: displayContext, requested: layoutPreferences, itemCount: folder.applications.count)
+            display: displayContext, requested: layoutPreferences, itemCount: folder.applications.count
+        )
         let nextPage = min(max(folderPaging.page + offset, 0), max(0, metrics.pageCount - 1))
-        guard nextPage != folderPaging.page else { return }
+        guard nextPage != folderPaging.page else {
+            return
+        }
 
         transitionFolderPage(to: nextPage, direction: nextPage - folderPaging.page, selectedIndex: nil)
     }
 
     func moveFolderSelection(_ movement: GridNavigationMovement) {
-        guard let openFolderID, let folder = resolvedFolder(id: openFolderID) else { return }
+        guard let openFolderID, let folder = resolvedFolder(id: openFolderID) else {
+            return
+        }
         let metrics = solver.solveFolder(
-            display: displayContext, requested: layoutPreferences, itemCount: folder.applications.count)
+            display: displayContext, requested: layoutPreferences, itemCount: folder.applications.count
+        )
         let currentSelection = folder.applications.indices.contains(folderPaging.selectedIndex)
             ? folderPaging.selectedIndex : nil
         guard
@@ -125,8 +126,12 @@ extension LaunchpadRootView {
                 from: currentSelection, movement: movement,
                 context: GridNavigationContext(
                     currentPage: folderPaging.page, itemsPerPage: metrics.itemsPerPage, columns: metrics.columns,
-                    itemCount: folder.applications.count, isRightToLeft: metrics.isRightToLeft))
-        else { return }
+                    itemCount: folder.applications.count, isRightToLeft: metrics.isRightToLeft
+                )
+            )
+        else {
+            return
+        }
 
         let previousPage = folderPaging.page
         let nextPage = nextIndex / metrics.itemsPerPage
@@ -150,9 +155,57 @@ extension LaunchpadRootView {
 
     func activateSelectedFolderItem() {
         guard !folderPaging.animator.isAnimating, folderPaging.swipe == nil, let openFolderID,
-            let folder = resolvedFolder(id: openFolderID),
-            folder.applications.indices.contains(folderPaging.selectedIndex)
-        else { return }
+              let folder = resolvedFolder(id: openFolderID),
+              folder.applications.indices.contains(folderPaging.selectedIndex)
+        else {
+            return
+        }
         launch(folder.applications[folderPaging.selectedIndex])
+    }
+}
+
+extension LaunchpadRootView {
+    private func prepareFolderPageTransition(
+        outgoing outgoingSurface: FolderPageSurface, incoming incomingSurface: FolderPageSurface,
+        selectedIndex: Int?, metrics: FolderGridMetrics, viewportLayer: CALayer
+    ) {
+        folderPresentation.cancelIconLoading()
+        detachFolderButtons(from: outgoingSurface)
+
+        folderPaging.selectPage(incomingSurface.pageIndex, selectedIndex: selectedIndex ?? -1)
+        folderPaging.contentLayer = incomingSurface.layer
+        folderPresentation.folderPresentations = incomingSurface.presentations
+        updateFolderPageIndicator(pageCount: metrics.pageCount)
+
+        if incomingSurface.layer.superlayer == nil {
+            viewportLayer.addSublayer(incomingSurface.layer)
+        }
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        outgoingSurface.layer.isHidden = false
+        incomingSurface.layer.isHidden = false
+        CATransaction.commit()
+    }
+
+    private func animateFolderPageTransition(
+        outgoing outgoingSurface: FolderPageSurface, incoming incomingSurface: FolderPageSurface,
+        direction: Int, style: LaunchpadVisualStyle.PageTransition, context: FolderPageTransitionContext
+    ) {
+        let request = PageTransitionAnimator.Request(
+            outgoingLayer: outgoingSurface.layer, incomingLayer: incomingSurface.layer, direction: direction,
+            style: style, canvasBounds: context.metrics.panelFrame
+        )
+
+        folderPaging.animator.start(request) { [weak self] queuedDirection in
+            guard let self else {
+                return
+            }
+
+            finishFolderPageTransition(
+                outgoing: outgoingSurface, incoming: incomingSurface, context: context,
+                queuedDirection: queuedDirection
+            )
+        }
     }
 }

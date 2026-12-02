@@ -67,8 +67,8 @@ private final class DockLauncherDelegate:
             NSRunningApplication
                 .runningApplications(
                     withBundleIdentifier:
-                        DockLauncherIPC
-                            .agentBundleIdentifier
+                    DockLauncherIPC
+                        .agentBundleIdentifier
                 )
                 .filter {
                     !$0.isTerminated
@@ -132,7 +132,9 @@ private final class DockLauncherDelegate:
         in runningAgents: [NSRunningApplication],
         embeddedAgentURL: URL
     ) -> [NSRunningApplication] {
-        guard !runningAgents.isEmpty else { return [] }
+        guard !runningAgents.isEmpty else {
+            return []
+        }
 
         let embeddedHashes =
             AgentIdentity.embeddedHashes(

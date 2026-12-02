@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenLaunchPad: Free, Open-Source Launchpad Alternative for Mac</title>
+<meta name="description" content="OpenLaunchPad is a free, open-source Launchpad alternative for Mac with a full-screen app grid, instant search, folders and drag-and-drop arranging. For Apple silicon Macs on macOS 15 or later. No account, no telemetry.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://openlaunchpad.gloamkit.net/">
+<link rel="alternate" hreflang="en" href="https://openlaunchpad.gloamkit.net/">
+<link rel="alternate" hreflang="zh-Hant" href="https://openlaunchpad.gloamkit.net/zh/">
+<link rel="alternate" hreflang="x-default" href="https://openlaunchpad.gloamkit.net/">
+<meta name="theme-color" content="#0d0f14">
+<meta name="color-scheme" content="light dark">
+<meta property="og:site_name" content="OpenLaunchPad">
+<meta property="og:title" content="OpenLaunchPad: Free, Open-Source Launchpad Alternative for Mac">
+<meta property="og:description" content="A free, open-source Mac app launcher with a full-screen app grid, instant search, folders and drag-and-drop arranging. macOS 15+, Apple silicon. No account, no telemetry.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://openlaunchpad.gloamkit.net/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:image" content="https://openlaunchpad.gloamkit.net/assets/openlaunchpad-preview-20261018.png">
+<meta property="og:image:width" content="2200">
+<meta property="og:image:height" content="1431">
+<meta property="og:image:alt" content="OpenLaunchPad full-screen app grid on macOS">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  root.classList.add('js');
+  function readPreference(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+  if (readPreference('olp-lang') === 'zh') {
+    window.location.replace(`/zh/${window.location.hash}`);
+    return;
+  }
+  root.dataset.theme = readPreference('olp-theme')
+    || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+</script>
+<link rel="stylesheet" href="/style.css?v=20261125-launch14">
+<script src="/app.js?v=20261202-style1" defer></script>
+<script src="/launch.js?v=20261202-style1" defer></script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://openlaunchpad.gloamkit.net/#website",
+      "name": "OpenLaunchPad",
+      "url": "https://openlaunchpad.gloamkit.net/",
+      "inLanguage": ["en", "zh-Hant"]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://openlaunchpad.gloamkit.net/#webpage",
+      "url": "https://openlaunchpad.gloamkit.net/",
+      "name": "OpenLaunchPad: Free, Open-Source Launchpad Alternative for Mac",
+      "description": "OpenLaunchPad is a free, open-source Launchpad alternative for Mac with a full-screen app grid, instant search, folders and drag-and-drop arranging. For Apple silicon Macs on macOS 15 or later. No account, no telemetry.",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://openlaunchpad.gloamkit.net/#website" },
+      "about": { "@id": "https://openlaunchpad.gloamkit.net/#app" },
+      "primaryImageOfPage": "https://openlaunchpad.gloamkit.net/assets/openlaunchpad-preview-20261018.png"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://openlaunchpad.gloamkit.net/#app",
+      "name": "OpenLaunchPad",
+      "url": "https://openlaunchpad.gloamkit.net/",
+      "description": "OpenLaunchPad is a free, open-source app launcher for Mac. It offers a Launchpad-style full-screen app grid, instant search, folders and drag-and-drop arranging across pages, so you can find and open installed apps visually.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS 15 or later (Apple silicon)",
+      "isAccessibleForFree": true,
+      "featureList": ["Full-screen app grid", "Instant local search with input method support", "Folders and drag-and-drop arranging", "Paging with trackpad, mouse and keyboard", "Multiple displays, keyboard navigation and Reduce Motion", "No account, no telemetry"],
+      "downloadUrl": "https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest/download/OpenLaunchPad.dmg",
+      "releaseNotes": "https://github.com/LuckyFishOno/OpenLaunchPad/releases",
+      "screenshot": "https://openlaunchpad.gloamkit.net/assets/openlaunchpad-preview-20261018.png",
+      "image": "https://openlaunchpad.gloamkit.net/assets/app-icon.png",
+      "sameAs": ["https://github.com/LuckyFishOno/OpenLaunchPad"],
+      "license": "https://github.com/LuckyFishOno/OpenLaunchPad/blob/main/LICENSE",
+      "author": { "@type": "Person", "name": "luckyfishono", "url": "https://github.com/LuckyFishOno" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "url": "https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://openlaunchpad.gloamkit.net/#faq",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://openlaunchpad.gloamkit.net/#webpage" },
+      "mainEntity": [
+        { "@type": "Question", "name": "What is OpenLaunchPad?", "acceptedAnswer": { "@type": "Answer", "text": "OpenLaunchPad is a free, open-source app launcher for Mac. It offers a Launchpad-style full-screen app grid, instant search, folders and drag-and-drop arranging across pages, so you can find and open installed apps visually." } },
+        { "@type": "Question", "name": "Can OpenLaunchPad replace Launchpad?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. OpenLaunchPad suits Mac users who want a full-screen app grid with search and folders. It is an independent open-source project. It is not Apple's Launchpad and is not affiliated with or endorsed by Apple." } },
+        { "@type": "Question", "name": "Which macOS versions does OpenLaunchPad support?", "acceptedAnswer": { "@type": "Answer", "text": "OpenLaunchPad requires macOS 15 or later on an Apple silicon Mac (M1 or newer). Intel Macs are not supported at this time." } },
+        { "@type": "Question", "name": "Is OpenLaunchPad free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. OpenLaunchPad is released under the MIT license with its source code on GitHub. You can download and use it for free, with no sign-in, activation or subscription." } },
+        { "@type": "Question", "name": "How do I create folders and arrange apps in OpenLaunchPad?", "acceptedAnswer": { "@type": "Answer", "text": "Drag one app onto another to create a folder. Drag apps to rearrange them, or drag an app to the left or right edge of the screen to move it to another page. Your arrangement is saved locally on your Mac." } },
+        { "@type": "Question", "name": "Does OpenLaunchPad find newly installed apps?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open the grid and start typing to search instantly, with input method support. OpenLaunchPad watches /Applications, /System/Applications and your user Applications folder for changes." } },
+        { "@type": "Question", "name": "Does OpenLaunchPad need the internet or upload my app list?", "acceptedAnswer": { "@type": "Answer", "text": "Launching, searching and organizing apps do not need an internet connection. OpenLaunchPad requires no account and sends no analytics or telemetry; your layout is stored on your Mac. You only need the internet to download the app or check GitHub for updates." } },
+        { "@type": "Question", "name": "How do I install OpenLaunchPad, and what if it won't open the first time?", "acceptedAnswer": { "@type": "Answer", "text": "Download OpenLaunchPad.dmg, open it and drag the app into Applications. You can also keep it in the Dock. The current download is not yet notarized by Apple. If macOS blocks the first launch, go to System Settings → Privacy & Security, confirm the source and choose Open Anyway." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<div class="backdrop" aria-hidden="true"><i></i></div>
+
+<header class="site-header">
+<nav class="nav" aria-label="Main">
+<a class="brand" href="/"><img src="/assets/app-icon.png" alt="" width="34" height="34">OpenLaunchPad</a>
+<div class="navlinks"><a href="#demo">Demo</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="https://github.com/LuckyFishOno/OpenLaunchPad">GitHub</a></div>
+<div class="controls">
+<a class="pill" href="/zh/" hreflang="zh-Hant" lang="zh-Hant" data-lang-switch="zh" aria-label="中文版本"><svg class="icon"><use href="#i-globe"/></svg>中文</a>
+<button class="icon-btn theme-toggle" type="button" data-label-dark="Switch to dark theme" data-label-light="Switch to light theme" aria-label="Switch theme"><svg class="icon moon"><use href="#i-moon"/></svg><svg class="icon sun"><use href="#i-sun"/></svg></button>
+</div>
+</nav>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+<div class="hero-copy">
+<picture class="hero-icon rise" style="--i:0"><img src="/assets/app-icon-360.png" alt="" width="112" height="112" fetchpriority="high"></picture>
+<a class="badge rise" style="--i:0" href="https://github.com/LuckyFishOno/OpenLaunchPad/releases"><b>Free</b>Open source, MIT license<svg class="icon"><use href="#i-arrow"/></svg></a>
+<h1 id="hero-title" class="rise" style="--i:1">The free, <span class="nowrap">open-source</span> <span class="grad">Launchpad alternative</span> for Mac</h1>
+<p class="intro rise" style="--i:2">OpenLaunchPad is a free, open-source app launcher for Mac. It offers a Launchpad-style full-screen app grid, instant search, folders and drag-and-drop arranging across pages, so you can find and open installed apps visually.</p>
+<div class="actions rise" style="--i:3"><a class="button" href="https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest/download/OpenLaunchPad.dmg"><svg class="icon down"><use href="#i-download"/></svg>Download for Mac</a><a class="button secondary" href="https://github.com/LuckyFishOno/OpenLaunchPad"><svg class="icon"><use href="#i-code"/></svg>View source</a></div>
+<ul class="chips rise" style="--i:4" aria-label="Highlights"><li><svg class="icon"><use href="#i-check"/></svg>macOS 15+</li><li><svg class="icon"><use href="#i-check"/></svg>Apple silicon</li><li><svg class="icon"><use href="#i-check"/></svg>MIT license</li><li><svg class="icon"><use href="#i-check"/></svg>No telemetry</li></ul>
+</div>
+</section>
+
+<section class="stage" id="demo" aria-label="OpenLaunchPad app grid">
+<div class="mac"><div class="mac-screen" data-launchpad role="img" aria-label="Sample app grid with a search field, a folder and page indicators"><noscript><img src="/assets/openlaunchpad-preview-20261018-1200.jpg" srcset="/assets/openlaunchpad-preview-20261018-1200.jpg 1200w, /assets/openlaunchpad-preview-20261018-2200.jpg 2200w" sizes="(max-width: 1240px) 92vw, 1144px" alt="OpenLaunchPad full-screen app grid on macOS with a search field, app folders and page indicators" width="2200" height="1431"></noscript></div></div>
+</section>
+
+<section class="reel" aria-label="Clips from the app">
+<div class="deck" data-deck><div class="deck-pin">
+<figure class="slab"><figcaption><h3>Search</h3><p>Type a few letters. The grid narrows as you type.</p></figcaption><div class="slab-media"><video controls muted playsinline preload="none" poster="/assets/clip-search-20261125.jpg" width="1440" height="936" aria-label="Search"><source src="/assets/clip-search-20261125.mp4" type="video/mp4"></video></div></figure>
+<figure class="slab"><figcaption><h3>Folders</h3><p>Open a folder in place, then click outside to return.</p></figcaption><div class="slab-media"><video controls muted playsinline preload="none" poster="/assets/clip-folder-20261125.jpg" width="1440" height="936" aria-label="Folders"><source src="/assets/clip-folder-20261125.mp4" type="video/mp4"></video></div></figure>
+<figure class="slab"><figcaption><h3>Arrange</h3><p>Pick up an icon and the others make room.</p></figcaption><div class="slab-media"><video controls muted playsinline preload="none" poster="/assets/clip-drag-20261125.jpg" width="1440" height="936" aria-label="Arrange"><source src="/assets/clip-drag-20261125.mp4" type="video/mp4"></video></div></figure>
+<figure class="slab"><figcaption><h3>Pages</h3><p>Flip through pages with a trackpad, mouse or keyboard.</p></figcaption><div class="slab-media"><video controls muted playsinline preload="none" poster="/assets/clip-pages-20261125.jpg" width="1440" height="936" aria-label="Pages"><source src="/assets/clip-pages-20261125.mp4" type="video/mp4"></video></div></figure>
+<figure class="slab"><figcaption><h3>Update</h3><p>Check for updates from the menu in the search field.</p></figcaption><div class="slab-media"><video controls muted playsinline preload="none" poster="/assets/clip-updates-20261125.jpg" width="1440" height="936" aria-label="Update"><source src="/assets/clip-updates-20261125.mp4" type="video/mp4"></video></div></figure>
+<div class="deck-bar"><div class="deck-rail"></div><button class="icon-btn deck-toggle" type="button" hidden data-pause="Pause clips" data-play="Play clips" aria-label="Pause clips"><svg class="icon" viewBox="0 0 24 24"><path class="pa" d="M9 5v14M15 5v14"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button></div>
+</div></div>
+</section>
+
+<section id="overview" aria-labelledby="overview-title">
+<div class="sectionhead" data-reveal>
+<div><span class="eyebrow">At a glance</span><h2 id="overview-title">About OpenLaunchPad</h2></div>
+<p>OpenLaunchPad is a free, open-source Launchpad alternative for Mac with a full-screen app grid, instant search, folders and drag-and-drop arranging. It runs on Apple silicon Macs with macOS 15 or later, with no account and no telemetry.</p>
+</div>
+<dl class="facts">
+<div class="card" data-reveal style="--d:0s"><dt>Type</dt><dd>Launchpad-style app launcher for macOS</dd></div>
+<div class="card" data-reveal style="--d:.06s"><dt>Requirements</dt><dd>macOS 15 or later, Apple silicon (M1 or newer)</dd></div>
+<div class="card" data-reveal style="--d:.12s"><dt>Key features</dt><dd>Full-screen grid, instant search, folders, cross-page dragging, multiple displays, keyboard navigation</dd></div>
+<div class="card" data-reveal style="--d:.18s"><dt>Price &amp; license</dt><dd>Free and open source, MIT license, no account</dd></div>
+<div class="card" data-reveal style="--d:.24s"><dt>Built with</dt><dd>Swift, AppKit, Core Animation</dd></div>
+</dl>
+<p class="source-links" data-reveal>Sources: <a href="https://github.com/LuckyFishOno/OpenLaunchPad#readme">official GitHub README</a> · <a href="https://github.com/LuckyFishOno/OpenLaunchPad/releases">releases and downloads</a></p>
+</section>
+
+<section id="install" aria-labelledby="install-title">
+<div class="sectionhead" data-reveal>
+<div><span class="eyebrow">Download &amp; install</span><h2 id="install-title">Install in three steps</h2></div>
+<p>Requires macOS 15 or later on Apple silicon. Intel Macs are not supported yet.</p>
+</div>
+<ol class="steps">
+<li class="card" data-reveal style="--d:0s"><span class="num" aria-hidden="true">1</span>Download the latest <a href="https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest/download/OpenLaunchPad.dmg">OpenLaunchPad.dmg</a>.</li>
+<li class="card" data-reveal style="--d:.08s"><span class="num" aria-hidden="true">2</span>Open the disk image and drag the app into Applications.</li>
+<li class="card" data-reveal style="--d:.16s"><span class="num" aria-hidden="true">3</span>Open OpenLaunchPad from Applications.</li>
+</ol>
+<div class="callout card" data-reveal><svg class="icon"><use href="#i-info"/></svg><div><h3>Updates and bug reports</h3><p><a href="https://github.com/LuckyFishOno/OpenLaunchPad/releases">GitHub Releases</a> lists every version and download. If something goes wrong, open a <a href="https://github.com/LuckyFishOno/OpenLaunchPad/issues">GitHub Issue</a> with your macOS version, Mac model and steps to reproduce.</p></div></div>
+</section>
+
+<section id="faq" class="faq" aria-labelledby="faq-title">
+<div class="sectionhead" data-reveal>
+<span class="eyebrow">FAQ</span>
+<h2 id="faq-title">OpenLaunchPad frequently asked questions</h2>
+<p>System requirements, features, pricing and installation: what to check before you download.</p>
+</div>
+<div class="faq-list">
+<article class="faq-item card" data-reveal><h3>What is OpenLaunchPad?</h3><p>OpenLaunchPad is a free, open-source app launcher for Mac. It offers a Launchpad-style full-screen app grid, instant search, folders and drag-and-drop arranging across pages, so you can find and open installed apps visually.</p></article>
+<article class="faq-item card" data-reveal><h3>Can OpenLaunchPad replace Launchpad?</h3><p>Yes. OpenLaunchPad suits Mac users who want a full-screen app grid with search and folders. It is an independent open-source project. It is not Apple's Launchpad and is not affiliated with or endorsed by Apple.</p></article>
+<article class="faq-item card" data-reveal><h3>Which macOS versions does OpenLaunchPad support?</h3><p>OpenLaunchPad requires macOS 15 or later on an Apple silicon Mac (M1 or newer). Intel Macs are not supported at this time.</p></article>
+<article class="faq-item card" data-reveal><h3>Is OpenLaunchPad free?</h3><p>Yes. OpenLaunchPad is released under the MIT license with its source code on GitHub. You can download and use it for free, with no sign-in, activation or subscription.</p></article>
+<article class="faq-item card" data-reveal><h3>How do I create folders and arrange apps in OpenLaunchPad?</h3><p>Drag one app onto another to create a folder. Drag apps to rearrange them, or drag an app to the left or right edge of the screen to move it to another page. Your arrangement is saved locally on your Mac.</p></article>
+<article class="faq-item card" data-reveal><h3>Does OpenLaunchPad find newly installed apps?</h3><p>Yes. Open the grid and start typing to search instantly, with input method support. OpenLaunchPad watches /Applications, /System/Applications and your user Applications folder for changes.</p></article>
+<article class="faq-item card" data-reveal><h3>Does OpenLaunchPad need the internet or upload my app list?</h3><p>Launching, searching and organizing apps do not need an internet connection. OpenLaunchPad requires no account and sends no analytics or telemetry; your layout is stored on your Mac. You only need the internet to download the app or check GitHub for updates.</p></article>
+<article class="faq-item card" data-reveal><h3>How do I install OpenLaunchPad, and what if it won't open the first time?</h3><p>Download OpenLaunchPad.dmg, open it and drag the app into Applications. You can also keep it in the Dock. The current download is not yet notarized by Apple. If macOS blocks the first launch, go to System Settings → Privacy &amp; Security, confirm the source and choose Open Anyway.</p></article>
+</div>
+</section>
+
+<section class="closing card" aria-labelledby="closing-title" data-reveal>
+<picture><img src="/assets/app-icon-360.png" alt="" width="84" height="84" loading="lazy"></picture>
+<span class="eyebrow">Download</span>
+<h2 id="closing-title">Download OpenLaunchPad</h2>
+<p>Free and open source. Runs on Apple silicon Macs with macOS 15 or later.</p>
+<div class="actions"><a class="button" href="https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest/download/OpenLaunchPad.dmg"><svg class="icon down"><use href="#i-download"/></svg>Download for Mac</a><a class="button secondary" href="https://github.com/LuckyFishOno/OpenLaunchPad/releases">Release notes<svg class="icon right"><use href="#i-arrow"/></svg></a></div>
+</section>
+</main>
+
+<footer>
+<div class="footer-inner">
+<span>© 2026 luckyfishono. All rights reserved.</span>
+<div class="footerlinks"><a href="/zh/" hreflang="zh-Hant" lang="zh-Hant" data-lang-switch="zh">繁體中文</a><a href="https://gloamux.gloamkit.net/">Gloamux</a><a href="https://github.com/LuckyFishOno/OpenLaunchPad">GitHub</a></div>
+</div>
+</footer>
+</body>
+</html>

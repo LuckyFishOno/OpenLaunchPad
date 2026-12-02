@@ -13,7 +13,9 @@ public struct PageSwipeInputGate: Equatable, Sendable {
         momentum: PageScrollMomentum,
         isAnimating: Bool
     ) -> Bool {
-        guard momentum == .none else { return true }
+        guard momentum == .none else {
+            return true
+        }
 
         switch phase {
         case .none:

@@ -8,7 +8,9 @@ import QuartzCore
 // OPENLAUNCHPAD_AGENT_LOW_MEMORY_V1
 // swiftlint:disable file_length
 @MainActor private final class LaunchpadCanvasView: NSView {
-    override func acceptsFirstMouse(for _: NSEvent?) -> Bool { true }
+    override func acceptsFirstMouse(for _: NSEvent?) -> Bool {
+        true
+    }
 }
 
 // swiftlint:disable:next type_body_length
@@ -95,7 +97,8 @@ import QuartzCore
 
     var suppressesResignActiveDismissal: Bool {
         dragInteraction.suppressesDismissal(
-            hasFolderDrag: folderItemDragSession != nil, hasFolderCommit: openFolderID != nil && isCommittingLayout)
+            hasFolderDrag: folderItemDragSession != nil, hasFolderCommit: openFolderID != nil && isCommittingLayout
+        )
     }
 
     var onUpdateCheckRequested: (() -> Void)?
@@ -108,9 +111,13 @@ import QuartzCore
     // while hidden, but does not retain Retina render trees or decoded icons.
     var presentationResourcesActive = false
 
-    override var acceptsFirstResponder: Bool { true }
+    override var acceptsFirstResponder: Bool {
+        true
+    }
 
-    override func acceptsFirstMouse(for _: NSEvent?) -> Bool { true }
+    override func acceptsFirstMouse(for _: NSEvent?) -> Bool {
+        true
+    }
 
     // Both window levels display this exact, already-composited desktop image.
     // Independent visual-effect backdrops cannot agree at their shared edge.
@@ -120,7 +127,9 @@ import QuartzCore
     /// The window transition scales the complete foreground around the display
     /// center. Counter-scaling this full-screen wallpaper keeps the desktop
     /// spatially fixed while icons and controls converge or disperse.
-    var presentationBackgroundLayer: CALayer? { wallpaperView.layer }
+    var presentationBackgroundLayer: CALayer? {
+        wallpaperView.layer
+    }
 
     func resetForNewPresentation() {
         searchField.resetForPresentation()
@@ -134,14 +143,20 @@ import QuartzCore
         // keeping the background agent independent of 1x/2x display cost.
         presentationResourcesActive = true
 
-        if self.displayContext != displayContext { update(displayContext: displayContext) } else { updateWallpaper() }
+        if self.displayContext != displayContext {
+            update(displayContext: displayContext)
+        } else {
+            updateWallpaper()
+        }
 
         needsLayout = true
         layoutSubtreeIfNeeded()
     }
 
     func releasePresentationResourcesForIdle() {
-        guard presentationResourcesActive else { return }
+        guard presentationResourcesActive else {
+            return
+        }
         presentationResourcesActive = false
 
         // Stop work which could repopulate decoded icons after the cache is
@@ -216,7 +231,6 @@ import QuartzCore
         pageScrollGesture = PageScrollGesture()
         pageSwipeInputGate = PageSwipeInputGate()
         pageTransitionAnimator.reset(contentLayer: pageContentLayer, canvasBounds: bounds)
-
     }
 
     private func discardIdleInteractionState() {
@@ -232,7 +246,9 @@ import QuartzCore
         folderReorderCommit.discard()
         pendingPress = nil
         pendingFolderPress = nil
-        if let folderItemDragSession { cancelFolderItemDragEdgePaging(folderItemDragSession) }
+        if let folderItemDragSession {
+            cancelFolderItemDragEdgePaging(folderItemDragSession)
+        }
 
         // A presentation can disappear while a drag is still active (display
         // change, launcher dismissal, termination). End the tracking state
@@ -244,10 +260,11 @@ import QuartzCore
         isCommittingLayout = false
         isFinishingDragVisuals = false
 
-        if openFolderID != nil { closeFolder(animated: false) }
+        if openFolderID != nil {
+            closeFolder(animated: false)
+        }
         removeFolderButtons()
         cleanupFolderOverlay()
-
     }
 
     init(frame frameRect: NSRect, displayContext: DisplayContext) {
@@ -264,7 +281,9 @@ import QuartzCore
         addSubview(searchField)
     }
 
-    @available(*, unavailable) required init?(coder _: NSCoder) { nil }
+    @available(*, unavailable) required init?(coder _: NSCoder) {
+        nil
+    }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
@@ -276,13 +295,17 @@ import QuartzCore
             configurePagingDisplayLink()
         }
 
-        guard window != nil, !hasLoadedApplications else { return }
+        guard window != nil, !hasLoadedApplications else {
+            return
+        }
         hasLoadedApplications = true
         window?.makeFirstResponder(self)
         applicationDirectoryMonitor.start()
 
         Task { [weak self] in
-            guard let self else { return }
+            guard let self else {
+                return
+            }
             await refreshApplicationsFromDisk()
             isLoadingApplications = false
             selectedIndex = -1
@@ -299,7 +322,9 @@ import QuartzCore
 
     override func layout() {
         super.layout()
-        guard presentationResourcesActive else { return }
+        guard presentationResourcesActive else {
+            return
+        }
         render()
     }
 
@@ -319,7 +344,9 @@ import QuartzCore
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard !isPageTransitionActive, dragSession == nil, !isFinishingDragVisuals, !isResettingLayout else { return }
+        guard !isPageTransitionActive, dragSession == nil, !isFinishingDragVisuals, !isResettingLayout else {
+            return
+        }
         let point = convert(event.locationInWindow, from: nil)
         if openFolderID != nil {
             // The native title sits above the translucent panel. Treat it as an
@@ -331,7 +358,9 @@ import QuartzCore
                 return
             }
 
-            if !folderPresentation.folderPanelFrame.contains(point) { closeFolder() }
+            if !folderPresentation.folderPanelFrame.contains(point) {
+                closeFolder()
+            }
             return
         }
 
@@ -339,7 +368,7 @@ import QuartzCore
             // Normally an AppTileButton/FolderTileButton receives this event.
             // Reaching the root means a transient hit-target lifecycle gap. Never
             // interpret a geometrically valid tile click as a background dismiss.
-            if case .folder(let folder) = fallbackEntry.item {
+            if case let .folder(folder) = fallbackEntry.item {
                 openFolder(folder.id, sourceFrame: visibleIconFrame(for: fallbackEntry))
             }
             return
@@ -350,7 +379,9 @@ import QuartzCore
 
     // OPENLAUNCHPAD_VISIBLE_ROOT_ENTRY_ACCESS_REPAIR_V1
     fileprivate func visibleRootEntry(at point: CGPoint) -> LaunchpadPageEntry? {
-        guard openFolderID == nil, let activeSurface else { return nil }
+        guard openFolderID == nil, let activeSurface else {
+            return nil
+        }
         return activeSurface.entries.first { entry in
             let frame = visibleIconFrame(for: entry).insetBy(dx: -4, dy: -4)
             return frame.contains(point)
@@ -358,7 +389,9 @@ import QuartzCore
     }
 
     override func keyDown(with event: NSEvent) {
-        guard !isFinishingDragVisuals, !isResettingLayout else { return }
+        guard !isFinishingDragVisuals, !isResettingLayout else {
+            return
+        }
 
         if event.keyCode == 53, dragInteraction.state != .idle {
             cancelDragInteraction()
@@ -408,14 +441,19 @@ import QuartzCore
                 if folderPaging.inputGate.consumes(
                     phase: PageScrollPhase(event.phase), momentum: PageScrollMomentum(event.momentumPhase),
                     isAnimating: folderPaging.animator.isAnimating
-                        || folderPaging.swipe?.phase == .settling) {
+                        || folderPaging.swipe?.phase == .settling
+                ) {
                     return
                 }
             }
 
-            if handleInteractiveFolderPageSwipe(event) { return }
+            if handleInteractiveFolderPageSwipe(event) {
+                return
+            }
 
-            if let direction = folderPaging.scrollGesture.consume(event) { changeFolderPage(by: direction) }
+            if let direction = folderPaging.scrollGesture.consume(event) {
+                changeFolderPage(by: direction)
+            }
             return
         }
 
@@ -426,17 +464,22 @@ import QuartzCore
         if !event.phase.isEmpty || !event.momentumPhase.isEmpty {
             if pageSwipeInputGate.consumes(
                 phase: PageScrollPhase(event.phase), momentum: PageScrollMomentum(event.momentumPhase),
-                isAnimating: pageTransitionAnimator.isAnimating || interactivePageSwipe?.phase == .settling) {
+                isAnimating: pageTransitionAnimator.isAnimating || interactivePageSwipe?.phase == .settling
+            ) {
                 return
             }
         }
 
         // Precise trackpad gestures use direct manipulation:
         // the page follows the fingers, then settles after release.
-        if handleInteractivePageSwipe(event) { return }
+        if handleInteractivePageSwipe(event) {
+            return
+        }
 
         // Mouse wheels / phase-less events keep the discrete fallback.
-        if let direction = pageScrollGesture.consume(event) { changePage(by: direction, queuesDuringTransition: false) }
+        if let direction = pageScrollGesture.consume(event) {
+            changePage(by: direction, queuesDuringTransition: false)
+        }
     }
 }
 
@@ -447,14 +490,15 @@ extension LaunchpadRootView {
 
     var resolvedItems: [ResolvedLaunchpadItem] {
         ResolvedLaunchpadItemFactory.makeItems(
-            document: layoutDocument, applications: applications, query: searchField.stringValue)
+            document: layoutDocument, applications: applications, query: searchField.stringValue
+        )
     }
 
-    fileprivate var isSearchActive: Bool {
+    private var isSearchActive: Bool {
         !searchField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    fileprivate func configureCanvas() {
+    private func configureCanvas() {
         // Host the provider's cached material pixels directly. NSImageView
         // draws the same image into an additional full-screen backing store.
         // Set the layer BEFORE wantsLayer to opt into AppKit layer hosting.
@@ -487,7 +531,7 @@ extension LaunchpadRootView {
         folderPresentation.folderOverlayLayer.isHidden = true
     }
 
-    fileprivate func updateWallpaper() {
+    private func updateWallpaper() {
         let images = DesktopWallpaperProvider.images(for: displayContext.displayID)
         desktopImage = images?.desktop
         desktopBackdropImage = images?.frosted
@@ -503,13 +547,16 @@ extension LaunchpadRootView {
         -> ResolvedLaunchpadPages {
         ResolvedLaunchpadItemFactory.makePages(
             document: document ?? layoutDocument, applications: applications, query: searchField.stringValue,
-            pageCapacity: metrics.itemsPerPage)
+            pageCapacity: metrics.itemsPerPage
+        )
     }
 
     func render() {
         guard !isPageTransitionActive, dragSession == nil, !isCommittingLayout, !isFinishingDragVisuals,
-            !isResettingLayout
-        else { return }
+              !isResettingLayout
+        else {
+            return
+        }
 
         let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
 
@@ -521,7 +568,8 @@ extension LaunchpadRootView {
         positionSearchField(in: metrics.searchReservedFrame)
 
         let configuration = PageSurfaceConfiguration(
-            bounds: bounds, scale: scale, contentRevision: contentRevision, metrics: metrics)
+            bounds: bounds, scale: scale, contentRevision: contentRevision, metrics: metrics
+        )
         if configuration != renderedConfiguration {
             rebuildPageSurfaces(items: items, metrics: metrics, scale: scale, configuration: configuration)
         }
@@ -542,7 +590,7 @@ extension LaunchpadRootView {
         }
     }
 
-    fileprivate func updateCanvasGeometry(scale: CGFloat) {
+    private func updateCanvasGeometry(scale: CGFloat) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         wallpaperView.frame = bounds
@@ -553,7 +601,8 @@ extension LaunchpadRootView {
             wallpaperLayer.bounds = wallpaperView.bounds
             wallpaperLayer.position = CGPoint(
                 x: wallpaperView.frame.minX + wallpaperView.frame.width * wallpaperLayer.anchorPoint.x,
-                y: wallpaperView.frame.minY + wallpaperView.frame.height * wallpaperLayer.anchorPoint.y)
+                y: wallpaperView.frame.minY + wallpaperView.frame.height * wallpaperLayer.anchorPoint.y
+            )
             wallpaperLayer.contentsScale = displayContext.backingScaleFactor
         }
         canvasView.frame = bounds
@@ -587,7 +636,9 @@ extension LaunchpadRootView {
         }
 
         for surface in pageSurfaces.values {
-            guard retired.insert(ObjectIdentifier(surface)).inserted else { continue }
+            guard retired.insert(ObjectIdentifier(surface)).inserted else {
+                continue
+            }
             detachButtons(from: surface)
             surface.layer.removeAllAnimations()
             surface.layer.opacity = 0
@@ -601,9 +652,10 @@ extension LaunchpadRootView {
         activeSurface = nil
 
         let pageCount = pageProjection(metrics: metrics).pageCount
-        for pageIndex in 0..<pageCount {
+        for pageIndex in 0 ..< pageCount {
             pageSurfaces[pageIndex] = makePageSurface(
-                pageIndex: pageIndex, items: items, metrics: metrics, scale: scale)
+                pageIndex: pageIndex, items: items, metrics: metrics, scale: scale
+            )
         }
         renderedConfiguration = configuration
     }
@@ -619,7 +671,8 @@ extension LaunchpadRootView {
 
         guard !items.isEmpty else {
             addStatusText(
-                isLoadingApplications ? "Loading applications…" : "No matching applications", to: layer, scale: scale)
+                isLoadingApplications ? "Loading applications…" : "No matching applications", to: layer, scale: scale
+            )
             return surface
         }
 
@@ -627,39 +680,48 @@ extension LaunchpadRootView {
         let range = projection.range(forPage: pageIndex)
         let startIndex = range.lowerBound
         let endIndex = range.upperBound
-        guard startIndex < endIndex else { return surface }
+        guard startIndex < endIndex else {
+            return surface
+        }
         let visibleCount = endIndex - startIndex
         let centersSearchResults = isSearchActive
 
-        for (localIndex, item) in items[startIndex..<endIndex].enumerated() {
+        for (localIndex, item) in items[startIndex ..< endIndex].enumerated() {
             let frames =
                 centersSearchResults
-                ? metrics.centeredItemFrames(forItemAt: localIndex, visibleItemCount: visibleCount)
-                : metrics.itemFrames(forItemAt: localIndex)
-            guard let frames else { continue }
+                    ? metrics.centeredItemFrames(forItemAt: localIndex, visibleItemCount: visibleCount)
+                    : metrics.itemFrames(forItemAt: localIndex)
+            guard let frames else {
+                continue
+            }
             let entry = makePageEntry(
-                item: item, absoluteIndex: startIndex + localIndex, frames: frames, metrics: metrics, scale: scale)
+                item: item, absoluteIndex: startIndex + localIndex, frames: frames, metrics: metrics, scale: scale
+            )
             layer.addSublayer(entry.tileLayer)
             surface.entries.append(entry)
         }
         return surface
     }
 
-    fileprivate func makePageEntry(
+    private func makePageEntry(
         item: ResolvedLaunchpadItem, absoluteIndex: Int, frames: GridItemFrames, metrics: GridMetrics, scale: CGFloat
     ) -> LaunchpadPageEntry {
         let presentation: LaunchpadTilePresentation
         switch item {
-        case .application(let application):
+        case let .application(application):
             presentation = .application(
                 AppTilePresentationFactory.make(
                     AppTileRenderInput(
                         application: application, cellFrame: frames.cell, iconFrame: frames.icon,
                         labelFrame: frames.label, scale: scale, selected: absoluteIndex == selectedIndex,
-                        icon: iconCache.cgImage(for: application, pointSize: metrics.iconSize, scale: scale))))
-        case .folder(let folder):
+                        icon: iconCache.cgImage(for: application, pointSize: metrics.iconSize, scale: scale)
+                    )
+                )
+            )
+        case let .folder(folder):
             let miniaturePointSize = AppTilePresentationFactory.folderMiniatureIconPointSize(
-                forRootIconSize: metrics.iconSize)
+                forRootIconSize: metrics.iconSize
+            )
             let childIcons = folder.applications.prefix(AppTilePresentationFactory.folderMaximumVisibleChildren)
                 .compactMap { iconCache.cgImage(for: $0, pointSize: miniaturePointSize, scale: scale) }
             presentation = .folder(
@@ -667,16 +729,20 @@ extension LaunchpadRootView {
                     FolderTileRenderInput(
                         folderID: folder.id, title: folder.title, cellFrame: frames.cell, iconFrame: frames.icon,
                         labelFrame: frames.label, scale: scale, selected: absoluteIndex == selectedIndex,
-                        childIcons: childIcons, layoutDirection: userInterfaceLayoutDirection)))
+                        childIcons: childIcons, layoutDirection: userInterfaceLayoutDirection
+                    )
+                )
+            )
         }
 
         let entry = LaunchpadPageEntry(
-            item: item, absoluteIndex: absoluteIndex, frames: frames, presentation: presentation)
+            item: item, absoluteIndex: absoluteIndex, frames: frames, presentation: presentation
+        )
         configurePageEntry(entry)
         return entry
     }
 
-    fileprivate func configurePageEntry(_ entry: LaunchpadPageEntry) {
+    private func configurePageEntry(_ entry: LaunchpadPageEntry) {
         let button = entry.button
         button.frame = entry.frames.icon
         button.target = self
@@ -695,8 +761,10 @@ extension LaunchpadRootView {
         button.onPointerCancelled = { [weak self] in self?.tilePointerCancelled() }
     }
 
-    fileprivate func activatePageSurface(at pageIndex: Int, direction: Int, scale: CGFloat) {
-        guard let incomingSurface = pageSurfaces[pageIndex] else { return }
+    private func activatePageSurface(at pageIndex: Int, direction: Int, scale: CGFloat) {
+        guard let incomingSurface = pageSurfaces[pageIndex] else {
+            return
+        }
         let outgoingSurface = activeSurface
 
         if outgoingSurface === incomingSurface {
@@ -704,7 +772,9 @@ extension LaunchpadRootView {
             return
         }
 
-        if let outgoingSurface { attachButtons(to: outgoingSurface, hidden: true) }
+        if let outgoingSurface {
+            attachButtons(to: outgoingSurface, hidden: true)
+        }
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -731,7 +801,8 @@ extension LaunchpadRootView {
         }
 
         beginPageTransition(
-            from: outgoingSurface.layer, to: incomingSurface.layer, direction: direction, style: transition)
+            from: outgoingSurface.layer, to: incomingSurface.layer, direction: direction, style: transition
+        )
     }
 
     // OPENLAUNCHPAD_ULTRA_SMOOTH_PAGING_V1
@@ -750,7 +821,9 @@ extension LaunchpadRootView {
         // Previously every visited adjacent page's hidden buttons stayed in the
         // NSView hierarchy. Because each tile owns an NSTrackingArea, repeated
         // paging steadily increased AppKit hit-testing / tracking bookkeeping.
-        guard interactivePageSwipe == nil, !pageTransitionAnimator.isAnimating else { return }
+        guard interactivePageSwipe == nil, !pageTransitionAnimator.isAnimating else {
+            return
+        }
 
         let restingPosition = CGPoint(x: bounds.midX, y: bounds.midY)
         let width = max(1, bounds.width)
@@ -768,11 +841,14 @@ extension LaunchpadRootView {
                 surface.layer.frame = bounds
                 surface.layer.contentsScale = scale
                 surface.layer.position = CGPoint(
-                    x: restingPosition.x + CGFloat(pageDistance) * width, y: restingPosition.y)
+                    x: restingPosition.x + CGFloat(pageDistance) * width, y: restingPosition.y
+                )
                 surface.layer.opacity = 1
                 surface.layer.isHidden = false
 
-                if surface.layer.superlayer == nil { rootLayer.insertSublayer(surface.layer, below: fixedOverlayLayer) }
+                if surface.layer.superlayer == nil {
+                    rootLayer.insertSublayer(surface.layer, below: fixedOverlayLayer)
+                }
             } else {
                 surface.layer.removeAllAnimations()
                 surface.layer.removeFromSuperlayer()
@@ -792,38 +868,15 @@ extension LaunchpadRootView {
             }
         }
 
-        #if DEBUG
-            if ProcessInfo.processInfo.environment["OPENLAUNCHPAD_PAGING_DIAGNOSTICS"] == "1" {
-                let attachedTileButtons = pageSurfaces.values.reduce(into: 0) { total, surface in
-                    total += surface.entries.reduce(into: 0) { pageTotal, entry in
-                        if entry.button.superview != nil { pageTotal += 1 }
-                    }
-                }
-
-                let stagedPageLayers = pageSurfaces.values.reduce(into: 0) { total, surface in
-                    if surface.layer.superlayer != nil { total += 1 }
-                }
-
-                // Count from the actual compositor tree as well as the cache. A
-                // dropped cache entry must not hide an attached, retired page tree.
-                let trackedPageLayers = Set(pageSurfaces.values.map { ObjectIdentifier($0.layer) })
-                let orphanPageTrees = (rootLayer.sublayers ?? []).filter {
-                    $0 !== fixedBackgroundLayer && $0 !== fixedOverlayLayer
-                        && !trackedPageLayers.contains(ObjectIdentifier($0)) && !($0.sublayers?.isEmpty ?? true)
-                }.count
-
-                print(
-                    "[PagingPerf] current=\(currentPage) " + "buttons=\(attachedTileButtons) "
-                        + "stagedLayers=\(stagedPageLayers) " + "orphanPageTrees=\(orphanPageTrees) "
-                        + "pages=\(pageSurfaces.count)")
-            }
-        #endif
+        logStagedPageDiagnostics()
     }
 
     func attachButtons(to surface: LaunchpadPageSurface, hidden: Bool) {
         for entry in surface.entries {
             let button = entry.button
-            if button.superview == nil { addSubview(button, positioned: .below, relativeTo: searchField) }
+            if button.superview == nil {
+                addSubview(button, positioned: .below, relativeTo: searchField)
+            }
             button.frame = entry.frames.icon
             button.isEnabled = !hidden
             button.isHidden = hidden || openFolderID != nil
@@ -831,19 +884,21 @@ extension LaunchpadRootView {
     }
 
     func detachButtons(from surface: LaunchpadPageSurface) {
-        for entry in surface.entries { entry.button.removeFromSuperview() }
+        for entry in surface.entries {
+            entry.button.removeFromSuperview()
+        }
     }
 
     func updatePageIndicator(pageCount: Int, metrics: GridMetrics, scale: CGFloat) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         pageIndicatorLayer.frame = metrics.pageIndicatorReservedFrame
-        pageIndicatorLayer.string = (0..<pageCount).map { $0 == currentPage ? "●" : "○" }.joined(separator: "  ")
+        pageIndicatorLayer.string = (0 ..< pageCount).map { $0 == currentPage ? "●" : "○" }.joined(separator: "  ")
         pageIndicatorLayer.contentsScale = scale
         CATransaction.commit()
     }
 
-    fileprivate func addStatusText(_ text: String, to layer: CALayer, scale: CGFloat) {
+    private func addStatusText(_ text: String, to layer: CALayer, scale: CGFloat) {
         let statusLayer = CATextLayer()
         statusLayer.frame = CGRect(x: 0, y: bounds.midY - 12, width: bounds.width, height: 24)
         statusLayer.string = text
@@ -854,15 +909,18 @@ extension LaunchpadRootView {
         layer.addSublayer(statusLayer)
     }
 
-    fileprivate func positionSearchField(in reservedFrame: CGRect) {
+    private func positionSearchField(in reservedFrame: CGRect) {
         let size = LaunchpadVisualStyle.searchFieldSize(forDisplayWidth: bounds.width)
         searchField.frame = CGRect(
             x: bounds.midX - size.width / 2, y: reservedFrame.midY - size.height / 2, width: size.width,
-            height: size.height)
+            height: size.height
+        )
     }
 
-    fileprivate func animatePressed(on iconLayer: CALayer?, isPressed: Bool) {
-        guard let iconLayer else { return }
+    private func animatePressed(on iconLayer: CALayer?, isPressed: Bool) {
+        guard let iconLayer else {
+            return
+        }
 
         let targetOpacity: Float = isPressed ? 0.78 : 1.0
 
@@ -886,7 +944,9 @@ extension LaunchpadRootView {
     }
 
     func animateHover(on iconLayer: CALayer?, isHovering: Bool) {
-        guard let iconLayer else { return }
+        guard let iconLayer else {
+            return
+        }
         CATransaction.begin()
         CATransaction.setAnimationDuration(0.14)
         CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeOut))
@@ -902,28 +962,34 @@ extension LaunchpadRootView {
         // Clearing this cache here would abandon the staged adjacent pages in
         // rootLayer, accumulating stale layers after search or layout changes.
     }
-}
 
-extension LaunchpadRootView {
-    fileprivate func moveSelection(_ movement: GridNavigationMovement) {
-        guard !isPageTransitionActive, let metrics = currentMetrics else { return }
+    private func moveSelection(_ movement: GridNavigationMovement) {
+        guard !isPageTransitionActive, let metrics = currentMetrics else {
+            return
+        }
         let items = resolvedItems
         let currentSelection =
             items.indices.contains(selectedIndex)
-            ? selectedIndex : pageProjection(metrics: metrics).range(forPage: currentPage).first
+                ? selectedIndex : pageProjection(metrics: metrics).range(forPage: currentPage).first
         guard
             let index = GridSelectionNavigator.nextIndex(
                 from: currentSelection, movement: movement,
                 context: GridNavigationContext(
                     currentPage: currentPage, itemsPerPage: metrics.itemsPerPage, columns: metrics.columns,
-                    itemCount: items.count, isRightToLeft: metrics.isRightToLeft))
-        else { return }
+                    itemCount: items.count, isRightToLeft: metrics.isRightToLeft
+                )
+            )
+        else {
+            return
+        }
         select(index: index, itemsPerPage: metrics.itemsPerPage)
     }
 
-    fileprivate func select(index: Int, itemsPerPage: Int) {
+    private func select(index: Int, itemsPerPage _: Int) {
         let items = resolvedItems
-        guard !items.isEmpty else { return }
+        guard !items.isEmpty else {
+            return
+        }
         let previousPage = currentPage
         selectedIndex = min(max(index, 0), items.count - 1)
         currentPage = currentMetrics.flatMap { pageProjection(metrics: $0).pageIndex(containing: selectedIndex) } ?? 0
@@ -934,60 +1000,82 @@ extension LaunchpadRootView {
 
     func updateSelectionAppearance() {
         for surface in pageSurfaces.values {
-            for entry in surface.entries { entry.selectionLayer.opacity = entry.absoluteIndex == selectedIndex ? 1 : 0 }
+            for entry in surface.entries {
+                entry.selectionLayer.opacity = entry.absoluteIndex == selectedIndex ? 1 : 0
+            }
         }
     }
 
     func changePage(by offset: Int, queuesDuringTransition: Bool = true) {
-        guard interactivePageSwipe == nil else { return }
-        if pageTransitionAnimator.isAnimating {
-            if queuesDuringTransition { _ = pageTransitionAnimator.queueLatestIfAnimating(direction: offset) }
+        guard interactivePageSwipe == nil else {
             return
         }
-        guard let metrics = currentMetrics else { return }
+        if pageTransitionAnimator.isAnimating {
+            if queuesDuringTransition {
+                _ = pageTransitionAnimator.queueLatestIfAnimating(direction: offset)
+            }
+            return
+        }
+        guard let metrics = currentMetrics else {
+            return
+        }
         let count = pageProjection(metrics: metrics).pageCount
-        guard count > 0 else { return }
+        guard count > 0 else {
+            return
+        }
         let nextPage = min(max(currentPage + offset, 0), count - 1)
-        guard nextPage != currentPage else { return }
+        guard nextPage != currentPage else {
+            return
+        }
         pendingPageDirection = nextPage - currentPage
         currentPage = nextPage
         selectedIndex = -1
         needsLayout = true
     }
 
-    fileprivate func activateSelectedItem() {
-        guard !isPageTransitionActive else { return }
+    private func activateSelectedItem() {
+        guard !isPageTransitionActive else {
+            return
+        }
         let items = resolvedItems
-        guard items.indices.contains(selectedIndex) else { return }
+        guard items.indices.contains(selectedIndex) else {
+            return
+        }
         activate(items[selectedIndex])
     }
 
-    fileprivate func activate(_ item: ResolvedLaunchpadItem) {
+    private func activate(_ item: ResolvedLaunchpadItem) {
         switch item {
-        case .application(let application): launch(application)
-        case .folder(let folder): openFolder(folder.id, sourceFrame: folderSourceFrame(for: folder.id))
+        case let .application(application): launch(application)
+        case let .folder(folder): openFolder(folder.id, sourceFrame: folderSourceFrame(for: folder.id))
         }
     }
 
     func launch(_ application: ApplicationRecord) {
-        if NSWorkspace.shared.open(application.bundleURL) { requestClose() }
+        if NSWorkspace.shared.open(application.bundleURL) {
+            requestClose()
+        }
     }
 
     @objc func applicationButtonPressed(_ sender: AppTileButton) {
         guard !isPageTransitionActive, dragSession == nil, !isFinishingDragVisuals, !suppressesResignActiveDismissal
-        else { return }
+        else {
+            return
+        }
         launch(sender.application)
     }
 
-    @objc fileprivate func folderButtonPressed(_ sender: FolderTileButton) {
-        guard !isPageTransitionActive, dragSession == nil, !isFinishingDragVisuals else { return }
+    @objc private func folderButtonPressed(_ sender: FolderTileButton) {
+        guard !isPageTransitionActive, dragSession == nil, !isFinishingDragVisuals else {
+            return
+        }
         openFolder(sender.folderID, sourceFrame: sender.frame)
     }
 
-    fileprivate func focusSearch(with event: NSEvent) {
+    private func focusSearch(with event: NSEvent) {
         let commandModifiers: NSEvent.ModifierFlags = [.command, .control, .option]
         guard event.modifierFlags.isDisjoint(with: commandModifiers), let characters = event.characters,
-            !characters.isEmpty, characters.rangeOfCharacter(from: .controlCharacters) == nil
+              !characters.isEmpty, characters.rangeOfCharacter(from: .controlCharacters) == nil
         else {
             super.keyDown(with: event)
             return
@@ -997,7 +1085,7 @@ extension LaunchpadRootView {
         searchField.insertText(characters)
     }
 
-    fileprivate func searchDidChange() {
+    private func searchDidChange() {
         cancelDragInteraction(animated: false)
         closeFolder(animated: false)
         resetPageTransition()
@@ -1008,18 +1096,20 @@ extension LaunchpadRootView {
         needsLayout = true
     }
 
-    fileprivate func requestClose() {
+    private func requestClose() {
         // The Folder -> root ownership handoff is not a user dismissal gesture.
         // Ignore any transient click-through/activation side effect until the
         // committed root surface owns both visuals and AppKit hit targets.
-        guard !suppressesResignActiveDismissal else { return }
+        guard !suppressesResignActiveDismissal else {
+            return
+        }
         cancelDragInteraction(animated: false)
         (window as? LaunchpadWindow)?.dismiss()
     }
 
-    fileprivate func requestUpdateCheck() {
+    private func requestUpdateCheck() {
         guard !isResettingLayout, dragSession == nil, !isCommittingLayout, !isFinishingDragVisuals,
-            !suppressesResignActiveDismissal
+              !suppressesResignActiveDismissal
         else {
             NSSound.beep()
             return
@@ -1027,9 +1117,9 @@ extension LaunchpadRootView {
         onUpdateCheckRequested?()
     }
 
-    fileprivate func confirmResetLaunchpad() {
+    private func confirmResetLaunchpad() {
         guard !isResettingLayout, !isPageTransitionActive, dragSession == nil, !isCommittingLayout,
-            !isFinishingDragVisuals, let window
+              !isFinishingDragVisuals, let window
         else {
             NSSound.beep()
             return
@@ -1045,7 +1135,9 @@ extension LaunchpadRootView {
         alert.buttons.first?.hasDestructiveAction = true
         alert.beginSheetModal(for: window) { [weak self] response in
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self else {
+                    return
+                }
                 guard response == .alertFirstButtonReturn else {
                     isResettingLayout = false
                     return
@@ -1055,7 +1147,7 @@ extension LaunchpadRootView {
         }
     }
 
-    fileprivate func resetLaunchpad() async {
+    private func resetLaunchpad() async {
         cancelDragInteraction(animated: false)
         closeFolder(animated: false)
         searchField.resetForPresentation()
@@ -1064,7 +1156,8 @@ extension LaunchpadRootView {
         let discovery = await catalog.refreshOutcome()
         do {
             let resetDocument = try await layoutStore.reset(
-                applications: discovery.applications, completeness: discovery.completeness)
+                applications: discovery.applications, completeness: discovery.completeness
+            )
             applications = discovery.applications
             layoutDocument = resetDocument
             currentPage = 0
@@ -1083,45 +1176,53 @@ extension LaunchpadRootView {
         }
     }
 
-    fileprivate func presentResetFailure(_ error: Error) {
-        guard let window else { return }
+    private func presentResetFailure(_ error: Error) {
+        guard let window else {
+            return
+        }
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = "Launchpad Couldn’t Be Reset"
         if error as? LauncherLayoutStoreError == .incompleteCatalogForReset {
             alert.informativeText =
                 "The application scan was incomplete, so your current layout was kept unchanged. "
-                + "Try again in a moment."
+                    + "Try again in a moment."
         } else {
             alert.informativeText = "Your current layout was kept unchanged."
         }
         alert.addButton(withTitle: "OK")
         alert.beginSheetModal(for: window)
     }
-}
 
-extension LaunchpadRootView {
-    fileprivate func tilePointerDown(entry: LaunchpadPageEntry?, event: NSEvent) {
+    private func tilePointerDown(entry: LaunchpadPageEntry?, event: NSEvent) {
         guard let entry, !isSearchActive, openFolderID == nil, !isPageTransitionActive, !isCommittingLayout,
-            !isFinishingDragVisuals, dragInteraction.pointerDown(on: entry.item.id)
-        else { return }
+              !isFinishingDragVisuals, dragInteraction.pointerDown(on: entry.item.id)
+        else {
+            return
+        }
 
         pendingPress = PendingTilePress(entry: entry, point: convert(event.locationInWindow, from: nil))
 
         animatePressed(on: entry.iconLayer, isPressed: true)
     }
 
-    fileprivate func tilePointerDragged(_ update: TilePointerDragUpdate) {
-        guard update.hasExceededActivationDistance else { return }
+    private func tilePointerDragged(_ update: TilePointerDragUpdate) {
+        guard update.hasExceededActivationDistance else {
+            return
+        }
         let point = convert(update.event.locationInWindow, from: nil)
-        if dragSession == nil { beginDragInteraction(at: point) }
+        if dragSession == nil {
+            beginDragInteraction(at: point)
+        }
         updateDragInteraction(at: point)
     }
 
-    fileprivate func tilePointerUp(_ release: TilePointerRelease) {
+    private func tilePointerUp(_ release: TilePointerRelease) {
         defer { pendingPress = nil }
         guard release.wasDrag else {
-            if let pendingPress { animatePressed(on: pendingPress.entry.iconLayer, isPressed: false) }
+            if let pendingPress {
+                animatePressed(on: pendingPress.entry.iconLayer, isPressed: false)
+            }
 
             dragInteraction.finish()
             return
@@ -1129,34 +1230,41 @@ extension LaunchpadRootView {
         completeDragInteraction(at: convert(release.event.locationInWindow, from: nil))
     }
 
-    fileprivate func tilePointerCancelled() {
+    private func tilePointerCancelled() {
         if dragSession != nil {
             cancelDragInteraction()
         } else {
-            if let pendingPress { animatePressed(on: pendingPress.entry.iconLayer, isPressed: false) }
+            if let pendingPress {
+                animatePressed(on: pendingPress.entry.iconLayer, isPressed: false)
+            }
 
             pendingPress = nil
             dragInteraction.finish()
         }
     }
 
-    fileprivate func beginDragInteraction(at point: CGPoint) {
+    private func beginDragInteraction(at point: CGPoint) {
         guard let pendingPress, let originalSurface = activeSurface, dragInteraction.beginDragging(),
-            let draft = try? LauncherLayoutDraft(
-                document: layoutDocument.normalizedForPageCapacity(currentMetrics?.itemsPerPage ?? 1))
-        else { return }
+              let draft = try? LauncherLayoutDraft(
+                  document: layoutDocument.normalizedForPageCapacity(currentMetrics?.itemsPerPage ?? 1)
+              )
+        else {
+            return
+        }
 
         cancelIconPrewarming()
 
         let pointerOffset = CGVector(
             dx: pendingPress.point.x - pendingPress.entry.frames.cell.midX,
-            dy: pendingPress.point.y - pendingPress.entry.frames.cell.midY)
+            dy: pendingPress.point.y - pendingPress.entry.frames.cell.midY
+        )
 
         let proxyLayer = makeDragProxy(for: pendingPress.entry, initialPoint: pendingPress.point)
 
         let session = LaunchpadDragSession(
             sourceEntry: pendingPress.entry, draft: draft, proxyLayer: proxyLayer, pointerOffset: pointerOffset,
-            originalSurface: originalSurface, sourcePage: currentPage)
+            originalSurface: originalSurface, sourcePage: currentPage
+        )
 
         dragSession = session
 
@@ -1171,30 +1279,42 @@ extension LaunchpadRootView {
         // tree; it will be reattached atomically when the landing completes.
         pendingPress.entry.tileLayer.removeFromSuperlayer()
         DragProxyPresentation.animateDragLift(
-            proxyLayer, from: pendingPress.entry.frames.cell.center, to: point, offset: pointerOffset)
+            proxyLayer, from: pendingPress.entry.frames.cell.center, to: point, offset: pointerOffset
+        )
         CATransaction.commit()
     }
 
-    fileprivate func updateDragInteraction(at point: CGPoint, allowsEdgePaging: Bool = true) {
-        guard let session = dragSession else { return }
+    private func updateDragInteraction(at point: CGPoint, allowsEdgePaging: Bool = true) {
+        guard let session = dragSession else {
+            return
+        }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         session.proxyLayer.position = CGPoint(
-            x: point.x - session.pointerOffset.dx, y: point.y - session.pointerOffset.dy)
+            x: point.x - session.pointerOffset.dx, y: point.y - session.pointerOffset.dy
+        )
         CATransaction.commit()
         session.lastPointerPoint = point
-        guard !session.isEdgePageTransitionActive else { return }
+        guard !session.isEdgePageTransitionActive else {
+            return
+        }
 
         // Once native-style folder creation has opened the provisional folder,
         // root-page reorder/edge logic is suspended. The drag proxy remains the
         // only moving visual and continues to follow the original pointer owner.
-        if session.folderCreationPreview != nil { return }
+        if session.folderCreationPreview != nil {
+            return
+        }
 
-        if allowsEdgePaging && !session.hasReleased { updateDragEdgePaging(at: point, session: session) }
+        if allowsEdgePaging, !session.hasReleased {
+            updateDragEdgePaging(at: point, session: session)
+        }
         // An edge is outside the icon grid, but a page already reached by this
         // drag has a valid landing slot. Keep it valid even on the first/last page.
-        if session.hasCrossedPages, let metrics = currentMetrics, dragEdgeDirection(at: point,
-            metrics: metrics) != nil {
+        if session.hasCrossedPages, let metrics = currentMetrics, dragEdgeDirection(
+            at: point,
+            metrics: metrics
+        ) != nil {
             clearDragIntent(session)
             if let location = session.previewLocation {
                 setDragTarget(.pageInsertion(page: location.page, index: location.index), session: session)
@@ -1210,7 +1330,7 @@ extension LaunchpadRootView {
         updateDragIntent(session)
     }
 
-    fileprivate func updateDragIntent(_ session: LaunchpadDragSession) {
+    private func updateDragIntent(_ session: LaunchpadDragSession) {
         let hits = dragHitTargets(session)
         let candidate = hits.merge ?? (hits.insertion == .outside ? nil : hits.insertion)
         let generation = session.intentState.generation
@@ -1219,7 +1339,8 @@ extension LaunchpadRootView {
             // Movement toward an icon must reach its merge zone before a
             // gutter insertion can displace it. Stationary timer samples do not
             // restart the dwell, preserving deliberate reorder holds.
-            restartDwell: candidate?.isInsertion == true && hits.isMovingTowardMerge)
+            restartDwell: candidate?.isInsertion == true && hits.isMovingTowardMerge
+        )
         session.previousIntentIconFrame = draggedIconFrame(for: session)
         if generation != session.intentState.generation {
             session.intentTask?.cancel()
@@ -1232,7 +1353,11 @@ extension LaunchpadRootView {
             // A quick drop still means insertion. Waiting for merge never
             // moves the target, but must not turn an early release into a no-op.
             let target: LauncherDropTarget
-            if case .ready(let ready) = decision, !ready.isInsertion { target = ready } else { target = hits.insertion }
+            if case let .ready(ready) = decision, !ready.isInsertion {
+                target = ready
+            } else {
+                target = hits.insertion
+            }
             applyDragPreviewTarget(target, session: session)
             return
         }
@@ -1245,7 +1370,7 @@ extension LaunchpadRootView {
                 session.previewLocation.map { .pageInsertion(page: $0.page, index: $0.index) } ?? .outside
             setDragTarget(candidate == nil ? .outside : heldTarget, session: session)
             scheduleDragIntent(session)
-        case .ready(let target):
+        case let .ready(target):
             session.intentTask?.cancel()
             session.intentTask = nil
             switch target {
@@ -1265,19 +1390,23 @@ extension LaunchpadRootView {
     }
 
     // OPENLAUNCHPAD_NATIVE_FOLDER_CREATION_V2
-    @discardableResult fileprivate func beginFolderCreationPreview(
+    @discardableResult private func beginFolderCreationPreview(
         _ target: LauncherDropTarget, session: LaunchpadDragSession
     ) -> Bool {
-        guard session.folderCreationPreview == nil, case .application(let sourceIdentity) = session.sourceEntry.item.id
-        else { return false }
+        guard session.folderCreationPreview == nil, case let .application(sourceIdentity) = session.sourceEntry.item.id
+        else {
+            return false
+        }
 
         let surface = session.previewSurface ?? activeSurface
         let targetFrame: CGRect? = {
-            guard let surface else { return nil }
+            guard let surface else {
+                return nil
+            }
             return surface.entries.first { entry in
                 switch target {
-                case .application(let identity): return entry.item.id == .application(identity)
-                case .folder(let folderID): return entry.item.id == .folder(folderID)
+                case let .application(identity): return entry.item.id == .application(identity)
+                case let .folder(folderID): return entry.item.id == .folder(folderID)
                 case .insertion, .pageInsertion, .outside: return false
                 }
             }.map { visibleIconFrame(for: $0) }
@@ -1286,11 +1415,12 @@ extension LaunchpadRootView {
         let folderID: UUID
         do {
             switch target {
-            case .application(let targetIdentity):
+            case let .application(targetIdentity):
                 folderID = UUID()
                 try session.draft.mergeApplications(
-                    source: sourceIdentity, target: targetIdentity, folderID: folderID, customTitle: "Untitled")
-            case .folder(let existingFolderID):
+                    source: sourceIdentity, target: targetIdentity, folderID: folderID, customTitle: "Untitled"
+                )
+            case let .folder(existingFolderID):
                 folderID = existingFolderID
                 try session.draft.addApplication(sourceIdentity, toFolder: existingFolderID)
             case .insertion, .pageInsertion, .outside: return false
@@ -1303,7 +1433,8 @@ extension LaunchpadRootView {
         session.folderSpringOpenTask = nil
         setDragTarget(target, session: session)
         session.folderCreationPreview = FolderCreationPreview(
-            folderID: folderID, target: target, sourceIdentity: sourceIdentity)
+            folderID: folderID, target: target, sourceIdentity: sourceIdentity
+        )
         folderHiddenApplicationID = sourceIdentity
 
         folderPresentation.folderAnimationSourceFrame = targetFrame
@@ -1317,21 +1448,22 @@ extension LaunchpadRootView {
         return true
     }
 
-    fileprivate func applyDragPreviewTarget(_ target: LauncherDropTarget, session: LaunchpadDragSession) {
-        if case .pageInsertion(let page, let index) = target, let metrics = currentMetrics {
+    private func applyDragPreviewTarget(_ target: LauncherDropTarget, session: LaunchpadDragSession) {
+        if case let .pageInsertion(page, index) = target, let metrics = currentMetrics {
             updateDragPreviewLayout(
-                session, location: DragPageLocation(page: page, index: index), animated: true, metrics: metrics)
+                session, location: DragPageLocation(page: page, index: index), animated: true, metrics: metrics
+            )
         }
         setDragTarget(target, session: session)
     }
 
-    fileprivate func setDragTarget(_ target: LauncherDropTarget, session: LaunchpadDragSession) {
+    private func setDragTarget(_ target: LauncherDropTarget, session: LaunchpadDragSession) {
         session.target = target
         _ = dragInteraction.update(target: target)
         updateDropHighlight(target)
     }
 
-    fileprivate func clearDragIntent(_ session: LaunchpadDragSession) {
+    private func clearDragIntent(_ session: LaunchpadDragSession) {
         session.intentTask?.cancel()
         session.intentTask = nil
         session.folderSpringOpenTask?.cancel()
@@ -1339,42 +1471,48 @@ extension LaunchpadRootView {
         session.intentState.reset()
     }
 
-    fileprivate func scheduleDragIntent(_ session: LaunchpadDragSession) {
+    private func scheduleDragIntent(_ session: LaunchpadDragSession) {
         guard session.intentTask == nil, let deadline = session.intentState.deadline, !session.hasReleased else {
             return
         }
         let generation = session.intentState.generation
         session.intentTask = Task { @MainActor [weak self, weak session] in
             try? await Task.sleep(for: .seconds(max(0, deadline - CACurrentMediaTime())))
-            guard !Task.isCancelled, let self, let session, self.dragSession === session, !session.hasReleased,
-                !session.isEdgePageTransitionActive, session.intentState.generation == generation
-            else { return }
+            guard !Task.isCancelled, let self, let session, dragSession === session, !session.hasReleased,
+                  !session.isEdgePageTransitionActive, session.intentState.generation == generation
+            else {
+                return
+            }
 
             session.intentTask = nil
             // Re-sample visible target geometry: an in-flight reflow may have
             // moved it since the last pointer event. Time alone cannot arm it.
-            self.updateDragInteraction(at: session.lastPointerPoint)
+            updateDragInteraction(at: session.lastPointerPoint)
         }
     }
 
-    fileprivate func scheduleFolderSpringOpen(_ target: LauncherDropTarget, session: LaunchpadDragSession) {
+    private func scheduleFolderSpringOpen(_ target: LauncherDropTarget, session: LaunchpadDragSession) {
         guard session.folderCreationPreview == nil, session.folderSpringOpenTask == nil, !session.hasReleased,
-            !session.isEdgePageTransitionActive, session.intentState.isReady, session.intentState.candidate == target,
-            let beganAt = session.intentState.beganAt, !target.isInsertion, target != .outside
-        else { return }
+              !session.isEdgePageTransitionActive, session.intentState.isReady, session.intentState.candidate == target,
+              let beganAt = session.intentState.beganAt, !target.isInsertion, target != .outside
+        else {
+            return
+        }
 
         let generation = session.intentState.generation
         let deadline = beganAt + FolderSpringOpenMetrics.dwell
         session.folderSpringOpenTask = Task { @MainActor [weak self, weak session] in
             try? await Task.sleep(for: .seconds(max(0, deadline - CACurrentMediaTime())))
-            guard !Task.isCancelled, let self, let session, self.dragSession === session, !session.hasReleased,
-                !session.isEdgePageTransitionActive, session.folderCreationPreview == nil,
-                session.intentState.generation == generation, session.intentState.isReady,
-                session.intentState.candidate == target, self.dragHitTargets(session).merge == target
-            else { return }
+            guard !Task.isCancelled, let self, let session, dragSession === session, !session.hasReleased,
+                  !session.isEdgePageTransitionActive, session.folderCreationPreview == nil,
+                  session.intentState.generation == generation, session.intentState.isReady,
+                  session.intentState.candidate == target, dragHitTargets(session).merge == target
+            else {
+                return
+            }
 
             session.folderSpringOpenTask = nil
-            _ = self.beginFolderCreationPreview(target, session: session)
+            _ = beginFolderCreationPreview(target, session: session)
         }
     }
 
@@ -1423,103 +1561,126 @@ extension LaunchpadRootView {
         static let dwell: TimeInterval = 1.0
     }
 
-    fileprivate func dragEdgeDirection(at point: CGPoint, metrics: GridMetrics) -> Int? {
+    private func dragEdgeDirection(at point: CGPoint, metrics: GridMetrics) -> Int? {
         let edgeWidth = min(
             DragEdgeMetrics.maximumWidth,
-            max(DragEdgeMetrics.minimumWidth, bounds.width * DragEdgeMetrics.widthFraction))
+            max(DragEdgeMetrics.minimumWidth, bounds.width * DragEdgeMetrics.widthFraction)
+        )
         guard point.y >= metrics.contentFrame.minY, point.y <= metrics.contentFrame.maxY, point.x >= bounds.minX,
-            point.x <= bounds.maxX
-        else { return nil }
-        if point.x <= bounds.minX + edgeWidth { return metrics.isRightToLeft ? 1 : -1 }
-        if point.x >= bounds.maxX - edgeWidth { return metrics.isRightToLeft ? -1 : 1 }
+              point.x <= bounds.maxX
+        else {
+            return nil
+        }
+        if point.x <= bounds.minX + edgeWidth {
+            return metrics.isRightToLeft ? 1 : -1
+        }
+        if point.x >= bounds.maxX - edgeWidth {
+            return metrics.isRightToLeft ? -1 : 1
+        }
         return nil
     }
 
-    fileprivate func updateDragEdgePaging(at point: CGPoint, session: LaunchpadDragSession) {
-        guard let metrics = currentMetrics, !session.isEdgePageTransitionActive, !session.hasReleased else { return }
+    private func updateDragEdgePaging(at point: CGPoint, session: LaunchpadDragSession) {
+        guard let metrics = currentMetrics, !session.isEdgePageTransitionActive, !session.hasReleased else {
+            return
+        }
         let direction = dragEdgeDirection(at: point, metrics: metrics)
         // Existing pages may be traversed freely. Offer one temporary trailing
         // page, not an unbounded train of empty pages while the pointer rests.
         let existingCount = session.projectionBaselineDocument.normalizedForPageCapacity(metrics.itemsPerPage).pages
             .count
-        guard let direction, (0...existingCount).contains(currentPage + direction) else {
+        guard let direction, (0 ... existingCount).contains(currentPage + direction) else {
             session.edgePagingTask?.cancel()
             session.edgePagingTask = nil
             session.edgePagingDirection = nil
             return
         }
-        guard session.edgePagingDirection != direction || session.edgePagingTask == nil else { return }
+        guard session.edgePagingDirection != direction || session.edgePagingTask == nil else {
+            return
+        }
         session.edgePagingTask?.cancel()
         session.edgePagingDirection = direction
         session.edgePagingTask = Task { @MainActor [weak self, weak session] in
             try? await Task.sleep(for: DragEdgeMetrics.dwell)
-            guard !Task.isCancelled, let self, let session, self.dragSession === session, !session.hasReleased,
-                !session.isEdgePageTransitionActive, session.edgePagingDirection == direction,
-                let metrics = self.currentMetrics,
-                self.dragEdgeDirection(at: session.lastPointerPoint, metrics: metrics) == direction
-            else { return }
+            guard !Task.isCancelled, let self, let session, dragSession === session, !session.hasReleased,
+                  !session.isEdgePageTransitionActive, session.edgePagingDirection == direction,
+                  let metrics = currentMetrics,
+                  dragEdgeDirection(at: session.lastPointerPoint, metrics: metrics) == direction
+            else {
+                return
+            }
             session.edgePagingTask = nil
-            self.performDragEdgePageTurn(direction: direction, session: session)
+            performDragEdgePageTurn(direction: direction, session: session)
         }
     }
 
     func projectedDocument(
         _ session: LaunchpadDragSession, location: DragPageLocation, metrics: GridMetrics
     ) -> LauncherLayoutDocument? {
-        guard var draft = try? LauncherLayoutDraft(document: session.projectionBaselineDocument) else { return nil }
+        guard var draft = try? LauncherLayoutDraft(document: session.projectionBaselineDocument) else {
+            return nil
+        }
         do {
             try draft.moveRootItem(
                 session.sourceEntry.item.id, toPage: location.page, at: location.index,
-                pageCapacity: metrics.itemsPerPage)
+                pageCapacity: metrics.itemsPerPage
+            )
             return draft.document
         } catch { return nil }
     }
 
-    fileprivate func performDragEdgePageTurn(direction: Int, session: LaunchpadDragSession) {
+    private func performDragEdgePageTurn(direction: Int, session: LaunchpadDragSession) {
         guard dragSession === session, !session.hasReleased, !session.isEdgePageTransitionActive,
-            let metrics = currentMetrics, let outgoing = session.previewSurface ?? activeSurface
-        else { return }
+              let metrics = currentMetrics, let outgoing = session.previewSurface ?? activeSurface
+        else {
+            return
+        }
         let baseline = session.projectionBaselineDocument.normalizedForPageCapacity(metrics.itemsPerPage)
         let targetPage = currentPage + direction
-        guard (0...baseline.pages.count).contains(targetPage) else { return }
+        guard (0 ... baseline.pages.count).contains(targetPage) else {
+            return
+        }
         let targetItems = baseline.pages.indices.contains(targetPage) ? baseline.pages[targetPage] : []
         let sourceID = session.sourceEntry.item.id
         let targetCount = targetItems.filter { item in
             switch (item, sourceID) {
-            case (.application(let ref), .application(let id)): return ref.identity != id
-            case (.folder(let folder), .folder(let id)): return folder.id != id
+            case let (.application(ref), .application(id)): return ref.identity != id
+            case let (.folder(folder), .folder(id)): return folder.id != id
             default: return true
             }
         }.count
         // Reserve an actual slot on a full page, so the dragged app stays here;
         // the previous final app overflows forward. A partial page may append.
         let location = DragPageLocation(
-            page: targetPage, index: direction > 0 ? min(targetCount, metrics.itemsPerPage - 1) : 0)
-        guard let document = projectedDocument(session, location: location, metrics: metrics) else { return }
+            page: targetPage, index: direction > 0 ? min(targetCount, metrics.itemsPerPage - 1) : 0
+        )
+        guard let document = projectedDocument(session, location: location, metrics: metrics) else {
+            return
+        }
         let projection = pageProjection(metrics: metrics, document: document)
         let scale = window?.backingScaleFactor ?? 1
         let incoming = makePageSurface(
-            pageIndex: targetPage, items: projection.items, metrics: metrics, scale: scale, projection: projection)
+            pageIndex: targetPage, items: projection.items, metrics: metrics, scale: scale, projection: projection
+        )
         incoming.entries.first { $0.item.id == sourceID }?.tileLayer.removeFromSuperlayer()
-        clearDragIntent(session)
-        session.previewLocation = location
-        session.projectedDocument = document
-        session.hasCrossedPages = true
-        session.edgeGeneration &+= 1
-        let generation = session.edgeGeneration
-        session.isEdgePageTransitionActive = true
-        session.edgeIncomingSurface = incoming
-        session.edgeOutgoingSurface = outgoing
-        setDragTarget(.pageInsertion(page: location.page, index: location.index), session: session)
+        let generation = prepareDragEdgeSession(
+            session,
+            location: location,
+            document: document,
+            incoming: incoming,
+            outgoing: outgoing
+        )
 
         let transition = prepareDragEdgeTransition(
-            outgoing: outgoing, incoming: incoming, metrics: metrics, direction: direction)
+            outgoing: outgoing, incoming: incoming, metrics: metrics, direction: direction
+        )
         let finish: @MainActor () -> Void = { [weak self, weak session] in
-            guard let self, let session, self.dragSession === session, session.edgeGeneration == generation else {
+            guard let self, let session, dragSession === session, session.edgeGeneration == generation else {
                 return
             }
-            self.finishDragEdgeTransition(
-                session, transition: transition, pageCount: projection.pageCount, scale: scale)
+            finishDragEdgeTransition(
+                session, transition: transition, pageCount: projection.pageCount, scale: scale
+            )
         }
         animateDragEdgeTransition(transition, finish: finish)
     }
@@ -1532,7 +1693,7 @@ extension LaunchpadRootView {
         let distance: CGFloat
     }
 
-    fileprivate func prepareDragEdgeTransition(
+    private func prepareDragEdgeTransition(
         outgoing: LaunchpadPageSurface, incoming: LaunchpadPageSurface, metrics: GridMetrics, direction: Int
     ) -> DragEdgeTransition {
         // Retire every other visible page tree before bringing in the projection.
@@ -1555,10 +1716,11 @@ extension LaunchpadRootView {
         CATransaction.commit()
 
         return DragEdgeTransition(
-            outgoing: outgoing, incoming: incoming, metrics: metrics, resting: resting, distance: distance)
+            outgoing: outgoing, incoming: incoming, metrics: metrics, resting: resting, distance: distance
+        )
     }
 
-    fileprivate func finishDragEdgeTransition(
+    private func finishDragEdgeTransition(
         _ session: LaunchpadDragSession, transition: DragEdgeTransition, pageCount: Int, scale: CGFloat
     ) {
         let outgoing = transition.outgoing
@@ -1573,31 +1735,33 @@ extension LaunchpadRootView {
         incoming.layer.removeAllAnimations()
         incoming.layer.position = resting
         CATransaction.commit()
-        if let stale = self.pageSurfaces[targetPage], stale !== incoming {
-            if stale !== session.originalSurface { self.detachButtons(from: stale) }
+        if let stale = pageSurfaces[targetPage], stale !== incoming {
+            if stale !== session.originalSurface {
+                detachButtons(from: stale)
+            }
             stale.layer.removeFromSuperlayer()
         }
-        self.currentPage = targetPage
-        self.activeSurface = incoming
-        self.pageContentLayer = incoming.layer
-        self.pageSurfaces[targetPage] = incoming
+        currentPage = targetPage
+        activeSurface = incoming
+        pageContentLayer = incoming.layer
+        pageSurfaces[targetPage] = incoming
         session.previewSurface = incoming
         session.usesInPlacePreview = false
         session.isEdgePageTransitionActive = false
         session.edgeIncomingSurface = nil
         session.edgeOutgoingSurface = nil
         session.edgePagingDirection = nil
-        self.updatePageIndicator(pageCount: pageCount, metrics: metrics, scale: scale)
+        updatePageIndicator(pageCount: pageCount, metrics: metrics, scale: scale)
         if let point = session.pendingCompletionPoint {
             session.pendingCompletionPoint = nil
-            self.completeDragInteraction(at: point)
+            completeDragInteraction(at: point)
         } else {
             // Re-arm from this page; no exit/re-entry requirement.
-            self.updateDragInteraction(at: session.lastPointerPoint)
+            updateDragInteraction(at: session.lastPointerPoint)
         }
     }
 
-    fileprivate func animateDragEdgeTransition(
+    private func animateDragEdgeTransition(
         _ transition: DragEdgeTransition, finish: @escaping @MainActor () -> Void
     ) {
         let outgoing = transition.outgoing
@@ -1631,20 +1795,25 @@ extension LaunchpadRootView {
     func visibleIconFrame(for entry: LaunchpadPageEntry) -> CGRect {
         let visibleCenter = entry.tileLayer.presentation()?.position ?? entry.tileLayer.position
         return entry.frames.icon.offsetBy(
-            dx: visibleCenter.x - entry.frames.cell.midX, dy: visibleCenter.y - entry.frames.cell.midY)
+            dx: visibleCenter.x - entry.frames.cell.midX, dy: visibleCenter.y - entry.frames.cell.midY
+        )
     }
 
-    fileprivate func draggedIconFrame(for session: LaunchpadDragSession) -> CGRect {
+    private func draggedIconFrame(for session: LaunchpadDragSession) -> CGRect {
         let frames = session.originalFramesByIdentifier[session.sourceEntry.item.id] ?? session.sourceEntry.frames
         // The dragged end follows this event, not last frame's presentation.
         // Immutable grab geometry also survives in-place reflow and page turns.
         let center = CGPoint(
             x: session.lastPointerPoint.x - session.pointerOffset.dx,
-            y: session.lastPointerPoint.y - session.pointerOffset.dy)
+            y: session.lastPointerPoint.y - session.pointerOffset.dy
+        )
         return frames.icon.offsetBy(dx: center.x - frames.cell.midX, dy: center.y - frames.cell.midY)
     }
+
     private func dragHitTargets(_ session: LaunchpadDragSession) -> DragTargetResolver.Result {
-        guard let metrics = currentMetrics else { return DragTargetResolver.Result(insertion: .outside, merge: nil) }
+        guard let metrics = currentMetrics else {
+            return DragTargetResolver.Result(insertion: .outside, merge: nil)
+        }
         let source = session.sourceEntry
         let draggedFrame = draggedIconFrame(for: session)
         let insertion = dragInsertionTarget(session, draggedFrame: draggedFrame, metrics: metrics)
@@ -1655,16 +1824,18 @@ extension LaunchpadRootView {
         let targets = surface.entries.filter { $0.item.id != source.item.id && $0.tileLayer.superlayer != nil }.map {
             let iconFrame = visibleIconFrame(for: $0)
             let cellFrame = $0.frames.cell.offsetBy(
-                dx: iconFrame.midX - $0.frames.icon.midX, dy: iconFrame.midY - $0.frames.icon.midY)
+                dx: iconFrame.midX - $0.frames.icon.midX, dy: iconFrame.midY - $0.frames.icon.midY
+            )
             return FolderMergeGeometry.Target(id: $0.item.id, iconFrame: iconFrame, cellFrame: cellFrame)
         }
         return DragTargetResolver.resolveMerge(
             insertion: insertion,
             motion: .init(icon: draggedFrame, previousIcon: session.previousIntentIconFrame),
-            candidate: session.intentState.candidate, targets: targets)
+            candidate: session.intentState.candidate, targets: targets
+        )
     }
 
-    fileprivate func dragInsertionTarget(_ session: LaunchpadDragSession, draggedFrame: CGRect, metrics: GridMetrics)
+    private func dragInsertionTarget(_ session: LaunchpadDragSession, draggedFrame: CGRect, metrics: GridMetrics)
         -> LauncherDropTarget {
         let source = session.sourceEntry
         let point = draggedFrame.center
@@ -1672,14 +1843,17 @@ extension LaunchpadRootView {
         let pageItems = baseline.pages.indices.contains(currentPage) ? baseline.pages[currentPage] : []
         let pageIDs = pageItems.map { item -> LauncherLayoutItemIdentifier in
             switch item {
-            case .application(let reference): return .application(reference.identity)
-            case .folder(let folder): return .folder(folder.id)
+            case let .application(reference): return .application(reference.identity)
+            case let .folder(folder): return .folder(folder.id)
             }
         }
         guard metrics.contentFrame.contains(point),
-            let rawSlot = (0..<metrics.itemsPerPage).first(where: {
-                metrics.cellFrame(forItemAt: $0)?.contains(point) == true
-            }) else { return .outside }
+              let rawSlot = (0 ..< metrics.itemsPerPage).first(where: {
+                  metrics.cellFrame(forItemAt: $0)?.contains(point) == true
+              })
+        else {
+            return .outside
+        }
         let surface = session.previewSurface ?? session.originalSurface
         let sourceCenter = surface.entries.first(where: { $0.item.id == source.item.id })?.frames.cell.center
         let projection = pageProjection(metrics: metrics, document: baseline)
@@ -1687,11 +1861,12 @@ extension LaunchpadRootView {
         let context = DragTargetResolver.InsertionContext(
             source: source.item.id, page: currentPage,
             activeDragPage: session.previewLocation?.page ?? session.sourcePage,
-            sourceCenter: sourceCenter, pageIdentifiers: pageIDs, visibleIdentifiers: visibleIDs, metrics: metrics)
+            sourceCenter: sourceCenter, pageIdentifiers: pageIDs, visibleIdentifiers: visibleIDs, metrics: metrics
+        )
         return DragTargetResolver.resolveInsertion(rawSlot: rawSlot, draggedIcon: draggedFrame, context: context)
     }
 
-    fileprivate func completeDragInteraction(at point: CGPoint) {
+    private func completeDragInteraction(at point: CGPoint) {
         guard let dragSession else {
             dragInteraction.finish()
             return
@@ -1744,29 +1919,15 @@ extension LaunchpadRootView {
             return
         }
 
-        let committingSession = dragSession
-        let draft = committingSession.draft
-        let commitContext = LaunchpadDragCommitContext(session: committingSession)
-        dragCommit.begin(commitContext)
-        isCommittingLayout = true
-        finishDragVisuals(dragSession, committed: true, animated: true) { [weak self, weak commitContext] in
-            guard let self, let commitContext else { return }
-            dragCommit.markVisualsFinished(commitContext)
-            finishDragCommitIfReady(commitContext)
-        }
-        self.dragSession = nil
-        pendingPress = nil
-
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            await persistDragCommit(commitContext, draft: draft)
-        }
+        beginDragCommit(dragSession)
     }
 
     func refreshCommittedPageCacheForCrossPageMergeIfNeeded(
         _ session: LaunchpadDragSession, keeping previewSurface: LaunchpadPageSurface, metrics: GridMetrics
     ) {
-        guard session.hasCrossedPages else { return }
+        guard session.hasCrossedPages else {
+            return
+        }
 
         switch session.target {
         case .application, .folder: break
@@ -1784,7 +1945,9 @@ extension LaunchpadRootView {
         // item). Rebuild those hidden surfaces immediately from the committed
         // document while preserving the target page's presentation tree.
         for (pageIndex, surface) in pageSurfaces {
-            guard pageIndex != currentPage || surface !== previewSurface else { continue }
+            guard pageIndex != currentPage || surface !== previewSurface else {
+                continue
+            }
             detachButtons(from: surface)
             surface.layer.removeAllAnimations()
             surface.layer.opacity = 0
@@ -1795,12 +1958,13 @@ extension LaunchpadRootView {
         var refreshedSurfaces: [Int: LaunchpadPageSurface] = [:]
         refreshedSurfaces.reserveCapacity(pageCount)
 
-        for pageIndex in 0..<pageCount {
+        for pageIndex in 0 ..< pageCount {
             if pageIndex == currentPage {
                 refreshedSurfaces[pageIndex] = previewSurface
             } else {
                 refreshedSurfaces[pageIndex] = makePageSurface(
-                    pageIndex: pageIndex, items: items, metrics: metrics, scale: scale, projection: projection)
+                    pageIndex: pageIndex, items: items, metrics: metrics, scale: scale, projection: projection
+                )
             }
         }
 
@@ -1834,13 +1998,17 @@ extension LaunchpadRootView {
         let projection = pageProjection(metrics: metrics)
         let pageCount = projection.pageCount
 
-        guard pageSurfaces.count == pageCount else { return false }
+        guard pageSurfaces.count == pageCount else {
+            return false
+        }
 
-        for pageIndex in 0..<pageCount {
+        for pageIndex in 0 ..< pageCount {
             let candidateSurface: LaunchpadPageSurface? =
                 pageIndex == currentPage ? previewSurface : pageSurfaces[pageIndex]
 
-            guard let candidateSurface else { return false }
+            guard let candidateSurface else {
+                return false
+            }
 
             let range = projection.range(forPage: pageIndex)
             let startIndex = range.lowerBound
@@ -1848,13 +2016,19 @@ extension LaunchpadRootView {
 
             let expectedIDs: [LauncherLayoutItemIdentifier]
 
-            if startIndex < endIndex { expectedIDs = items[startIndex..<endIndex].map(\.id) } else { expectedIDs = [] }
+            if startIndex < endIndex {
+                expectedIDs = items[startIndex ..< endIndex].map(\.id)
+            } else {
+                expectedIDs = []
+            }
 
             // `entries` intentionally keeps object identity while tiles reflow,
             // so array order itself is not authoritative. `absoluteIndex` is.
-            let actualIDs = candidateSurface.entries.sorted { $0.absoluteIndex < $1.absoluteIndex }.map { $0.item.id }
+            let actualIDs = candidateSurface.entries.sorted { $0.absoluteIndex < $1.absoluteIndex }.map(\.item.id)
 
-            guard actualIDs == expectedIDs else { return false }
+            guard actualIDs == expectedIDs else {
+                return false
+            }
         }
 
         // The live preview is already the committed page.
@@ -1894,24 +2068,29 @@ extension LaunchpadRootView {
         return true
     }
 
-    fileprivate func applyDropTarget(_ target: LauncherDropTarget, to session: LaunchpadDragSession) throws {
+    private func applyDropTarget(_ target: LauncherDropTarget, to session: LaunchpadDragSession) throws {
         switch target {
-        case .pageInsertion(let page, let index):
+        case let .pageInsertion(page, index):
             try session.draft.moveRootItem(
-                session.sourceEntry.item.id, toPage: page, at: index, pageCapacity: currentMetrics?.itemsPerPage ?? 1)
-        case .insertion(let destination):
+                session.sourceEntry.item.id, toPage: page, at: index, pageCapacity: currentMetrics?.itemsPerPage ?? 1
+            )
+        case let .insertion(destination):
             try session.draft.moveRootItem(session.sourceEntry.item.id, toPositionOf: destination)
-        case .application(let targetIdentity):
-            guard case .application(let sourceIdentity) = session.sourceEntry.item.id else { return }
+        case let .application(targetIdentity):
+            guard case let .application(sourceIdentity) = session.sourceEntry.item.id else {
+                return
+            }
             try session.draft.mergeApplications(source: sourceIdentity, target: targetIdentity, customTitle: "Untitled")
-        case .folder(let folderID):
-            guard case .application(let sourceIdentity) = session.sourceEntry.item.id else { return }
+        case let .folder(folderID):
+            guard case let .application(sourceIdentity) = session.sourceEntry.item.id else {
+                return
+            }
             try session.draft.addApplication(sourceIdentity, toFolder: folderID)
         case .outside: return
         }
     }
 
-    fileprivate func cancelDragInteraction(animated: Bool = true) {
+    private func cancelDragInteraction(animated: Bool = true) {
         pendingPress = nil
 
         if folderItemDragSession != nil {
@@ -1919,7 +2098,9 @@ extension LaunchpadRootView {
             return
         }
 
-        guard !isFinishingDragVisuals else { return }
+        guard !isFinishingDragVisuals else {
+            return
+        }
         guard let dragSession else {
             if dragInteraction.state != .idle {
                 _ = dragInteraction.beginRollback()
@@ -1941,36 +2122,35 @@ extension LaunchpadRootView {
         dragSession.hasReleased = true
         dragSession.edgeGeneration &+= 1
 
-        if dragSession.folderCreationPreview != nil { closeFolder(animated: false) }
+        if dragSession.folderCreationPreview != nil {
+            closeFolder(animated: false)
+        }
 
         _ = dragInteraction.beginRollback()
         dragSession.draft.rollback()
         isFinishingDragVisuals = true
         if dragSession.hasCrossedPages {
             finishCrossPageRollback(dragSession, animated: animated) { [weak self] in
-                guard let self else { return }
-                isFinishingDragVisuals = false
-                dragInteraction.finish()
-                setPageHitTargetsEnabled(true)
-                needsLayout = true
+                guard let self else {
+                    return
+                }
+                finishRootDragRollback()
             }
             self.dragSession = nil
             return
         }
         setPageHitTargetsEnabled(false)
         finishDragVisuals(dragSession, committed: false, animated: animated) { [weak self] in
-            guard let self else { return }
-            isFinishingDragVisuals = false
-            dragInteraction.finish()
-            setPageHitTargetsEnabled(true)
-            needsLayout = true
+            guard let self else {
+                return
+            }
+            finishRootDragRollback()
         }
         self.dragSession = nil
     }
 
     /// Refresh the steady-state icon backing store before landing. The label is
     /// a separate child layer, so its merge fade can never leave a spatial ghost.
-
 }
 
 extension LaunchpadRootView {
@@ -1982,16 +2162,22 @@ extension LaunchpadRootView {
     ) {
         let application = presentation.button.application
         guard openFolderID == folderID, dragSession == nil, folderItemDragSession == nil, !isCommittingLayout,
-            !isFinishingDragVisuals, dragInteraction.pointerDown(on: .application(application.id))
-        else { return }
+              !isFinishingDragVisuals, dragInteraction.pointerDown(on: .application(application.id))
+        else {
+            return
+        }
 
-        if folderPresentation.folderTitleEditor != nil { finishFolderTitleEditing(commit: true) }
+        if folderPresentation.folderTitleEditor != nil {
+            finishFolderTitleEditing(commit: true)
+        }
 
         let entry = LaunchpadPageEntry(
             item: .application(application), absoluteIndex: absoluteIndex, frames: frames,
-            presentation: .application(presentation))
+            presentation: .application(presentation)
+        )
         pendingFolderPress = PendingFolderTilePress(
-            folderID: folderID, entry: entry, point: convert(event.locationInWindow, from: nil))
+            folderID: folderID, entry: entry, point: convert(event.locationInWindow, from: nil)
+        )
         animatePressed(on: entry.iconLayer, isPressed: true)
     }
 
@@ -2003,8 +2189,12 @@ extension LaunchpadRootView {
             return
         }
 
-        guard update.hasExceededActivationDistance else { return }
-        if folderItemDragSession == nil { beginFolderItemDrag(at: point) }
+        guard update.hasExceededActivationDistance else {
+            return
+        }
+        if folderItemDragSession == nil {
+            beginFolderItemDrag(at: point)
+        }
         updateFolderItemDrag(at: point)
     }
 
@@ -2020,7 +2210,9 @@ extension LaunchpadRootView {
     }
 
     func retireFolderExtractionPointerOwnerAfterCommit(_ session: LaunchpadDragSession) {
-        guard session.sourceOrigin.folderID != nil else { return }
+        guard session.sourceOrigin.folderID != nil else {
+            return
+        }
 
         // The Folder-owned AppKit view is intentionally retained beyond
         // mouseUp. Root landing and layout persistence can continue to use
@@ -2048,7 +2240,7 @@ extension LaunchpadRootView {
         if let session = dragSession, session.sourceOrigin.folderID != nil {
             let trackingButton = session.sourceEntry.button
             if session.target == .outside,
-                let fallback = nearestFolderExtractionInsertionTarget(at: point, session: session) {
+               let fallback = nearestFolderExtractionInsertionTarget(at: point, session: session) {
                 applyDragPreviewTarget(fallback, session: session)
             }
             completeDragInteraction(at: point)
@@ -2088,7 +2280,9 @@ extension LaunchpadRootView {
             return
         }
 
-        if let pendingFolderPress { animatePressed(on: pendingFolderPress.entry.iconLayer, isPressed: false) }
+        if let pendingFolderPress {
+            animatePressed(on: pendingFolderPress.entry.iconLayer, isPressed: false)
+        }
         dragInteraction.finish()
     }
 
@@ -2104,23 +2298,28 @@ extension LaunchpadRootView {
             cancelFolderItemDragBeforeExit(animated: true)
             return
         }
-        if let pendingFolderPress { animatePressed(on: pendingFolderPress.entry.iconLayer, isPressed: false) }
+        if let pendingFolderPress {
+            animatePressed(on: pendingFolderPress.entry.iconLayer, isPressed: false)
+        }
         pendingFolderPress = nil
         dragInteraction.finish()
     }
 
-    fileprivate func beginFolderItemDrag(at point: CGPoint) {
+    private func beginFolderItemDrag(at point: CGPoint) {
         guard let pendingFolderPress, let sourceButton = pendingFolderPress.entry.button as? AppTileButton,
-            let sourceTileParent = pendingFolderPress.entry.tileLayer.superlayer,
-            let sourceFolder = resolvedFolder(id: pendingFolderPress.folderID), dragInteraction.beginDragging()
-        else { return }
+              let sourceTileParent = pendingFolderPress.entry.tileLayer.superlayer,
+              let sourceFolder = resolvedFolder(id: pendingFolderPress.folderID), dragInteraction.beginDragging()
+        else {
+            return
+        }
 
         let sourceTileIndex =
             sourceTileParent.sublayers?.firstIndex(where: { $0 === pendingFolderPress.entry.tileLayer })
-            ?? (sourceTileParent.sublayers?.count ?? 0)
+                ?? (sourceTileParent.sublayers?.count ?? 0)
         let pointerOffset = CGVector(
             dx: pendingFolderPress.point.x - pendingFolderPress.entry.frames.cell.midX,
-            dy: pendingFolderPress.point.y - pendingFolderPress.entry.frames.cell.midY)
+            dy: pendingFolderPress.point.y - pendingFolderPress.entry.frames.cell.midY
+        )
         let proxy = makeDragProxy(for: pendingFolderPress.entry, initialPoint: pendingFolderPress.point)
         let context = FolderItemDragSession(
             folderID: pendingFolderPress.folderID, sourceEntry: pendingFolderPress.entry, proxyLayer: proxy,
@@ -2128,7 +2327,8 @@ extension LaunchpadRootView {
             sourceAbsoluteIndex: pendingFolderPress.entry.absoluteIndex,
             baselineApplications: sourceFolder.applications, sourcePage: folderPaging.page,
             sourceTileParent: sourceTileParent,
-            sourceTileIndex: sourceTileIndex)
+            sourceTileIndex: sourceTileIndex
+        )
         folderItemDragSession = context
         context.lastPointerPoint = point
         context.lastProxyCenter = CGPoint(x: point.x - context.pointerOffset.dx, y: point.y - context.pointerOffset.dy)
@@ -2138,7 +2338,7 @@ extension LaunchpadRootView {
         // the entire drag and hide the source identity from any page surface
         // rebuilt while we travel across pages.
         dragInteraction.preserve(sourceButton)
-        if case .application(let application) = pendingFolderPress.entry.item {
+        if case let .application(application) = pendingFolderPress.entry.item {
             folderHiddenApplicationID = application.id
         }
 
@@ -2151,12 +2351,15 @@ extension LaunchpadRootView {
         pendingFolderPress.entry.tileLayer.opacity = 1
         pendingFolderPress.entry.tileLayer.removeFromSuperlayer()
         DragProxyPresentation.animateDragLift(
-            proxy, from: pendingFolderPress.entry.frames.cell.center, to: point, offset: pointerOffset)
+            proxy, from: pendingFolderPress.entry.frames.cell.center, to: point, offset: pointerOffset
+        )
         CATransaction.commit()
     }
 
-    fileprivate func updateFolderItemDrag(at point: CGPoint) {
-        guard let context = folderItemDragSession else { return }
+    private func updateFolderItemDrag(at point: CGPoint) {
+        guard let context = folderItemDragSession else {
+            return
+        }
         let center = CGPoint(x: point.x - context.pointerOffset.dx, y: point.y - context.pointerOffset.dy)
         context.lastPointerPoint = point
         context.lastProxyCenter = center
@@ -2170,9 +2373,13 @@ extension LaunchpadRootView {
         // During the short page transition, the drag proxy remains the
         // pointer-owned foreground object. Do not reinterpret transient
         // positions as extraction/reorder until the new page has settled.
-        if context.isEdgePageTurnInFlight || folderPaging.animator.isAnimating { return }
+        if context.isEdgePageTurnInFlight || folderPaging.animator.isAnimating {
+            return
+        }
 
-        if updateFolderItemDragEdgePaging(at: center, context: context) { return }
+        if updateFolderItemDragEdgePaging(at: center, context: context) {
+            return
+        }
 
         guard let geometry = folderReorderGeometry() else {
             promoteFolderItemDragToRoot(context, at: point)
@@ -2194,39 +2401,50 @@ extension LaunchpadRootView {
         promoteFolderItemDragToRoot(context, at: point)
     }
 
-    fileprivate func folderDragEdgeWidth(metrics: FolderGridMetrics) -> CGFloat {
+    private func folderDragEdgeWidth(metrics: FolderGridMetrics) -> CGFloat {
         min(
             FolderDragEdgePagingMetrics.maximumWidth,
             max(
                 FolderDragEdgePagingMetrics.minimumWidth,
-                metrics.panelFrame.width * FolderDragEdgePagingMetrics.widthFraction))
+                metrics.panelFrame.width * FolderDragEdgePagingMetrics.widthFraction
+            )
+        )
     }
 
-    fileprivate func folderDragHorizontalExitGrace(metrics: FolderGridMetrics) -> CGFloat {
+    private func folderDragHorizontalExitGrace(metrics: FolderGridMetrics) -> CGFloat {
         min(
             FolderDragEdgePagingMetrics.maximumExitGrace,
             max(
                 FolderDragEdgePagingMetrics.minimumExitGrace,
-                metrics.panelFrame.width * FolderDragEdgePagingMetrics.exitGraceFraction))
+                metrics.panelFrame.width * FolderDragEdgePagingMetrics.exitGraceFraction
+            )
+        )
     }
 
-    fileprivate func folderDragRetentionFrame(metrics: FolderGridMetrics) -> CGRect {
+    private func folderDragRetentionFrame(metrics: FolderGridMetrics) -> CGRect {
         let grace = folderDragHorizontalExitGrace(metrics: metrics)
         return CGRect(
             x: metrics.panelFrame.minX - grace, y: metrics.panelFrame.minY, width: metrics.panelFrame.width + grace * 2,
-            height: metrics.panelFrame.height)
+            height: metrics.panelFrame.height
+        )
     }
 
-    fileprivate func folderDragEdgeDirection(at center: CGPoint, metrics: FolderGridMetrics) -> Int? {
+    private func folderDragEdgeDirection(at center: CGPoint, metrics: FolderGridMetrics) -> Int? {
         let panel = metrics.panelFrame
         let grace = folderDragHorizontalExitGrace(metrics: metrics)
         guard center.y >= panel.minY, center.y <= panel.maxY, center.x >= panel.minX - grace,
-            center.x <= panel.maxX + grace
-        else { return nil }
+              center.x <= panel.maxX + grace
+        else {
+            return nil
+        }
 
         let edgeWidth = folderDragEdgeWidth(metrics: metrics)
-        if center.x <= panel.minX + edgeWidth { return metrics.isRightToLeft ? 1 : -1 }
-        if center.x >= panel.maxX - edgeWidth { return metrics.isRightToLeft ? -1 : 1 }
+        if center.x <= panel.minX + edgeWidth {
+            return metrics.isRightToLeft ? 1 : -1
+        }
+        if center.x >= panel.maxX - edgeWidth {
+            return metrics.isRightToLeft ? -1 : 1
+        }
         return nil
     }
 
@@ -2238,13 +2456,15 @@ extension LaunchpadRootView {
         context.isEdgePageTurnInFlight = false
     }
 
-    @discardableResult fileprivate func updateFolderItemDragEdgePaging(
+    @discardableResult private func updateFolderItemDragEdgePaging(
         at center: CGPoint, context: FolderItemDragSession
     ) -> Bool {
         guard folderItemDragSession === context, let geometry = folderReorderGeometry(),
-            geometry.folder.id == context.folderID, !context.isEdgePageTurnInFlight,
-            !folderPaging.animator.isAnimating, folderPaging.swipe == nil
-        else { return false }
+              geometry.folder.id == context.folderID, !context.isEdgePageTurnInFlight,
+              !folderPaging.animator.isAnimating, folderPaging.swipe == nil
+        else {
+            return false
+        }
 
         guard let direction = folderDragEdgeDirection(at: center, metrics: geometry.metrics) else {
             if context.edgePagingTask != nil || context.edgePagingDirection != nil {
@@ -2254,44 +2474,51 @@ extension LaunchpadRootView {
         }
 
         let targetPage = folderPaging.page + direction
-        guard (0..<geometry.metrics.pageCount).contains(targetPage) else {
+        guard (0 ..< geometry.metrics.pageCount).contains(targetPage) else {
             if context.edgePagingTask != nil || context.edgePagingDirection != nil {
                 cancelFolderItemDragEdgePaging(context)
             }
             return false
         }
 
-        guard context.edgePagingDirection != direction || context.edgePagingTask == nil else { return true }
+        guard context.edgePagingDirection != direction || context.edgePagingTask == nil else {
+            return true
+        }
 
         cancelFolderItemDragEdgePaging(context)
         context.edgePagingDirection = direction
         let generation = context.edgePagingGeneration
         context.edgePagingTask = Task { @MainActor [weak self, weak context] in
             try? await Task.sleep(for: FolderDragEdgePagingMetrics.dwell)
-            guard !Task.isCancelled, let self, let context, self.folderItemDragSession === context,
-                context.edgePagingGeneration == generation, context.edgePagingDirection == direction,
-                !context.isEdgePageTurnInFlight, !self.folderPaging.animator.isAnimating,
-                let geometry = self.folderReorderGeometry(),
-                self.folderDragEdgeDirection(at: context.lastProxyCenter, metrics: geometry.metrics) == direction
-            else { return }
+            guard !Task.isCancelled, let self, let context, folderItemDragSession === context,
+                  context.edgePagingGeneration == generation, context.edgePagingDirection == direction,
+                  !context.isEdgePageTurnInFlight, !self.folderPaging.animator.isAnimating,
+                  let geometry = folderReorderGeometry(),
+                  folderDragEdgeDirection(at: context.lastProxyCenter, metrics: geometry.metrics) == direction
+            else {
+                return
+            }
 
-            self.performFolderItemDragEdgePageTurn(direction: direction, context: context)
+            performFolderItemDragEdgePageTurn(direction: direction, context: context)
         }
         return true
     }
 
-    fileprivate func performFolderItemDragEdgePageTurn(direction: Int, context: FolderItemDragSession) {
+    private func performFolderItemDragEdgePageTurn(direction: Int, context: FolderItemDragSession) {
         guard folderItemDragSession === context, let geometry = folderReorderGeometry(),
-            geometry.folder.id == context.folderID, let viewportLayer = folderPaging.viewportLayer,
-            !folderPaging.animator.isAnimating, folderPaging.swipe == nil,
-            let outgoing = folderPaging.surfaces[folderPaging.page]
-        else { return }
+              geometry.folder.id == context.folderID, let viewportLayer = folderPaging.viewportLayer,
+              !folderPaging.animator.isAnimating, folderPaging.swipe == nil,
+              let outgoing = folderPaging.surfaces[folderPaging.page]
+        else {
+            return
+        }
 
         let targetPage = folderPaging.page + direction
-        guard (0..<geometry.metrics.pageCount).contains(targetPage),
-            let destinationAbsoluteIndex = folderDragDestinationIndexForEdgeTurn(
-                direction: direction, targetPage: targetPage, context: context, metrics: geometry.metrics),
-            let projected = projectedFolder(context, destinationAbsoluteIndex: destinationAbsoluteIndex)
+        guard (0 ..< geometry.metrics.pageCount).contains(targetPage),
+              let destinationAbsoluteIndex = folderDragDestinationIndexForEdgeTurn(
+                  direction: direction, targetPage: targetPage, context: context, metrics: geometry.metrics
+              ),
+              let projected = projectedFolder(context, destinationAbsoluteIndex: destinationAbsoluteIndex)
         else {
             cancelFolderItemDragEdgePaging(context)
             return
@@ -2299,37 +2526,36 @@ extension LaunchpadRootView {
 
         let scale = window?.backingScaleFactor ?? displayContext.backingScaleFactor
         let built = makeFolderPageLayer(
-            folder: projected, metrics: geometry.metrics, pageIndex: targetPage, scale: scale)
+            folder: projected, metrics: geometry.metrics, pageIndex: targetPage, scale: scale
+        )
         let incoming = FolderPageSurface(
             pageIndex: targetPage, layer: built.layer, presentations: built.presentations,
-            applications: built.applications)
+            applications: built.applications
+        )
         hideFolderDragSource(in: incoming, context: context)
 
-        context.edgePagingTask = nil
-        context.edgePagingDirection = nil
-        context.isEdgePageTurnInFlight = true
-        context.hasCrossedPages = true
-        context.edgePagingGeneration &+= 1
-        let generation = context.edgePagingGeneration
         let previousDestination = context.destinationAbsoluteIndex
-        context.destinationAbsoluteIndex = destinationAbsoluteIndex
-
-        let pageStart = targetPage * geometry.metrics.itemsPerPage
-        _ = dragInteraction.update(
-            target: .pageInsertion(page: targetPage, index: max(0, destinationAbsoluteIndex - pageStart)))
-
-        folderPresentation.cancelIconLoading()
-        for presentation in outgoing.presentations { presentation.button.isHidden = true }
+        let generation = prepareFolderDragEdgeSession(
+            context,
+            destinationIndex: destinationAbsoluteIndex,
+            page: targetPage,
+            metrics: geometry.metrics,
+            outgoing: outgoing
+        )
 
         let transition = prepareFolderDragEdgeTransition(
             outgoing: outgoing, incoming: incoming, metrics: geometry.metrics, direction: direction,
-            viewportLayer: viewportLayer)
+            viewportLayer: viewportLayer
+        )
         let finish: @MainActor () -> Void = { [weak self, weak context] in
-            guard let self, let context, self.folderItemDragSession === context,
-                context.edgePagingGeneration == generation
-            else { return }
-            self.finishFolderDragEdgeTransition(
-                context, transition: transition, previousDestination: previousDestination)
+            guard let self, let context, folderItemDragSession === context,
+                  context.edgePagingGeneration == generation
+            else {
+                return
+            }
+            finishFolderDragEdgeTransition(
+                context, transition: transition, previousDestination: previousDestination
+            )
         }
         animateFolderDragEdgeTransition(transition, finish: finish)
     }
@@ -2343,7 +2569,7 @@ extension LaunchpadRootView {
         let visualDirection: CGFloat
     }
 
-    fileprivate func prepareFolderDragEdgeTransition(
+    private func prepareFolderDragEdgeTransition(
         outgoing: FolderPageSurface, incoming: FolderPageSurface, metrics: FolderGridMetrics, direction: Int,
         viewportLayer: CALayer
     ) -> FolderDragEdgeTransition {
@@ -2353,7 +2579,9 @@ extension LaunchpadRootView {
             surface === outgoing ? nil : pageIndex
         }
         for pageIndex in stalePageIndices {
-            guard let surface = folderPaging.surfaces.removeValue(forKey: pageIndex) else { continue }
+            guard let surface = folderPaging.surfaces.removeValue(forKey: pageIndex) else {
+                continue
+            }
             detachFolderButtons(from: surface)
             surface.layer.removeAllAnimations()
             surface.layer.removeFromSuperlayer()
@@ -2369,15 +2597,18 @@ extension LaunchpadRootView {
         incoming.layer.position = CGPoint(x: resting.x + visualDirection * width, y: resting.y)
         incoming.layer.opacity = 1
         incoming.layer.isHidden = false
-        if incoming.layer.superlayer == nil { viewportLayer.addSublayer(incoming.layer) }
+        if incoming.layer.superlayer == nil {
+            viewportLayer.addSublayer(incoming.layer)
+        }
         CATransaction.commit()
 
         return FolderDragEdgeTransition(
             outgoing: outgoing, incoming: incoming, metrics: metrics, resting: resting, width: width,
-            visualDirection: visualDirection)
+            visualDirection: visualDirection
+        )
     }
 
-    fileprivate func finishFolderDragEdgeTransition(
+    private func finishFolderDragEdgeTransition(
         _ context: FolderItemDragSession, transition: FolderDragEdgeTransition, previousDestination: Int
     ) {
         let outgoing = transition.outgoing
@@ -2394,39 +2625,42 @@ extension LaunchpadRootView {
         incoming.layer.isHidden = false
         CATransaction.commit()
 
-        self.detachFolderButtons(from: outgoing)
-        self.folderPaging.surfaces.removeAll(keepingCapacity: true)
-        self.folderPaging.surfaces[targetPage] = incoming
-        self.folderPaging.selectPage(targetPage)
-        self.folderPresentation.folderPresentations = incoming.presentations
-        self.contextualizeFolderDragSurfaceButtons(incoming, context: context)
-        self.updateFolderPageIndicator(pageCount: metrics.pageCount)
+        detachFolderButtons(from: outgoing)
+        folderPaging.surfaces.removeAll(keepingCapacity: true)
+        folderPaging.surfaces[targetPage] = incoming
+        folderPaging.selectPage(targetPage)
+        folderPresentation.folderPresentations = incoming.presentations
+        contextualizeFolderDragSurfaceButtons(incoming, context: context)
+        updateFolderPageIndicator(pageCount: metrics.pageCount)
 
         context.edgePagingTask = nil
         context.edgePagingDirection = nil
         context.isEdgePageTurnInFlight = false
 
-        self.previewFolderItemReorder(
+        previewFolderItemReorder(
             context, destinationAbsoluteIndex: context.destinationAbsoluteIndex,
-            previousDestinationAbsoluteIndex: previousDestination, animated: false)
+            previousDestinationAbsoluteIndex: previousDestination, animated: false
+        )
 
         if let releasePoint = context.pendingReleasePoint {
             context.pendingReleasePoint = nil
             let releaseCenter = CGPoint(
-                x: releasePoint.x - context.pointerOffset.dx, y: releasePoint.y - context.pointerOffset.dy)
-            if self.folderDragRetentionFrame(metrics: metrics).contains(releaseCenter) {
-                self.completeFolderItemReorder(
-                    context, at: self.clampedFolderDragPointToGrid(releaseCenter, metrics: metrics))
+                x: releasePoint.x - context.pointerOffset.dx, y: releasePoint.y - context.pointerOffset.dy
+            )
+            if folderDragRetentionFrame(metrics: metrics).contains(releaseCenter) {
+                completeFolderItemReorder(
+                    context, at: clampedFolderDragPointToGrid(releaseCenter, metrics: metrics)
+                )
             } else {
-                self.cancelFolderItemDragBeforeExit(animated: true)
+                cancelFolderItemDragBeforeExit(animated: true)
             }
             return
         }
 
-        self.updateFolderItemDrag(at: context.lastPointerPoint)
+        updateFolderItemDrag(at: context.lastPointerPoint)
     }
 
-    fileprivate func animateFolderDragEdgeTransition(
+    private func animateFolderDragEdgeTransition(
         _ transition: FolderDragEdgeTransition, finish: @escaping @MainActor () -> Void
     ) {
         let outgoing = transition.outgoing
@@ -2458,48 +2692,56 @@ extension LaunchpadRootView {
         outgoing.layer.add(animation(resting, outgoingEnd), forKey: "folderDragEdgePageOut")
         incoming.layer.add(
             animation(CGPoint(x: resting.x + visualDirection * width, y: resting.y), resting),
-            forKey: "folderDragEdgePageIn")
+            forKey: "folderDragEdgePageIn"
+        )
         CATransaction.commit()
     }
 
     func hideFolderDragSource(in incoming: FolderPageSurface, context: FolderItemDragSession) {
-        if case .application(let sourceApplication) = context.sourceEntry.item,
-            let sourcePresentation = incoming.presentations.first(where: {
-                $0.button.application.id == sourceApplication.id
-            }) {
+        if case let .application(sourceApplication) = context.sourceEntry.item,
+           let sourcePresentation = incoming.presentations.first(where: {
+               $0.button.application.id == sourceApplication.id
+           }) {
             sourcePresentation.tileLayer.opacity = 0
             sourcePresentation.button.isHidden = true
         }
-
     }
 
-    fileprivate func contextualizeFolderDragSurfaceButtons(
-        _ surface: FolderPageSurface, context: FolderItemDragSession) {
+    private func contextualizeFolderDragSurfaceButtons(
+        _ surface: FolderPageSurface, context: FolderItemDragSession
+    ) {
         for presentation in surface.presentations {
             presentation.button.isHidden = true
-            if presentation.button !== context.trackingButton { presentation.button.removeFromSuperview() }
+            if presentation.button !== context.trackingButton {
+                presentation.button.removeFromSuperview()
+            }
         }
     }
 
-    fileprivate func clampedFolderDragPointToGrid(_ point: CGPoint, metrics: FolderGridMetrics) -> CGPoint {
+    private func clampedFolderDragPointToGrid(_ point: CGPoint, metrics: FolderGridMetrics) -> CGPoint {
         CGPoint(
             x: min(max(point.x, metrics.gridFrame.minX), metrics.gridFrame.maxX),
-            y: min(max(point.y, metrics.gridFrame.minY), metrics.gridFrame.maxY))
+            y: min(max(point.y, metrics.gridFrame.minY), metrics.gridFrame.maxY)
+        )
     }
 
-    fileprivate func updateFolderItemDragDestination(at center: CGPoint, context: FolderItemDragSession) {
+    private func updateFolderItemDragDestination(at center: CGPoint, context: FolderItemDragSession) {
         guard let destination = folderReorderTargetIndex(at: center, context: context),
-            destination != context.destinationAbsoluteIndex
-        else { return }
+              destination != context.destinationAbsoluteIndex
+        else {
+            return
+        }
 
         let previousDestination = context.destinationAbsoluteIndex
         context.destinationAbsoluteIndex = destination
         if let geometry = folderReorderGeometry() {
             _ = dragInteraction.update(
-                target: .pageInsertion(page: folderPaging.page, index: max(0, destination - geometry.pageStartIndex)))
+                target: .pageInsertion(page: folderPaging.page, index: max(0, destination - geometry.pageStartIndex))
+            )
         }
         previewFolderItemReorder(
-            context, destinationAbsoluteIndex: destination, previousDestinationAbsoluteIndex: previousDestination)
+            context, destinationAbsoluteIndex: destination, previousDestinationAbsoluteIndex: previousDestination
+        )
     }
 
     struct FolderReorderGeometry {
@@ -2510,12 +2752,17 @@ extension LaunchpadRootView {
     }
 
     func folderReorderGeometry() -> FolderReorderGeometry? {
-        guard let openFolderID, let folder = resolvedFolder(id: openFolderID) else { return nil }
+        guard let openFolderID, let folder = resolvedFolder(id: openFolderID) else {
+            return nil
+        }
 
         let allMetrics = solver.solveFolder(
-            display: displayContext, requested: layoutPreferences, itemCount: folder.applications.count)
+            display: displayContext, requested: layoutPreferences, itemCount: folder.applications.count
+        )
         let pageStartIndex = folderPaging.page * allMetrics.itemsPerPage
-        guard pageStartIndex < folder.applications.count else { return nil }
+        guard pageStartIndex < folder.applications.count else {
+            return nil
+        }
         let pageEndIndex = min(pageStartIndex + allMetrics.itemsPerPage, folder.applications.count)
         let visibleCount = pageEndIndex - pageStartIndex
 
@@ -2525,97 +2772,133 @@ extension LaunchpadRootView {
         // solving a second, smaller Folder for a partial page makes its cells
         // disagree with the visuals after page one.
         return FolderReorderGeometry(
-            folder: folder, metrics: allMetrics, pageStartIndex: pageStartIndex, visibleCount: visibleCount)
+            folder: folder, metrics: allMetrics, pageStartIndex: pageStartIndex, visibleCount: visibleCount
+        )
     }
 
     // OPENLAUNCHPAD_FOLDER_DRAG_ROOT_PARITY_V19
-    fileprivate func projectedFolderApplications(_ context: FolderItemDragSession, destinationAbsoluteIndex: Int)
+    private func projectedFolderApplications(_ context: FolderItemDragSession, destinationAbsoluteIndex: Int)
         -> [ApplicationRecord]? {
-        guard case .application(let sourceApplication) = context.sourceEntry.item else { return nil }
+        guard case let .application(sourceApplication) = context.sourceEntry.item else {
+            return nil
+        }
         var applications = context.baselineApplications
-        guard let sourceIndex = applications.firstIndex(where: { $0.id == sourceApplication.id }) else { return nil }
+        guard let sourceIndex = applications.firstIndex(where: { $0.id == sourceApplication.id }) else {
+            return nil
+        }
         let source = applications.remove(at: sourceIndex)
-        guard destinationAbsoluteIndex >= 0, destinationAbsoluteIndex <= applications.endIndex else { return nil }
+        guard destinationAbsoluteIndex >= 0, destinationAbsoluteIndex <= applications.endIndex else {
+            return nil
+        }
         applications.insert(source, at: destinationAbsoluteIndex)
         return applications
     }
 
-    fileprivate func projectedFolder(_ context: FolderItemDragSession, destinationAbsoluteIndex: Int)
+    private func projectedFolder(_ context: FolderItemDragSession, destinationAbsoluteIndex: Int)
         -> ResolvedLaunchpadFolder? {
         guard let folder = resolvedFolder(id: context.folderID),
-            let applications = projectedFolderApplications(context, destinationAbsoluteIndex: destinationAbsoluteIndex)
-        else { return nil }
+              let applications = projectedFolderApplications(
+                  context,
+                  destinationAbsoluteIndex: destinationAbsoluteIndex
+              )
+        else {
+            return nil
+        }
         return ResolvedLaunchpadFolder(id: folder.id, title: folder.title, applications: applications)
     }
 
-    fileprivate func folderPageVisibleCount(applicationsCount: Int, page: Int, capacity: Int) -> Int {
-        guard capacity > 0, page >= 0 else { return 0 }
+    private func folderPageVisibleCount(applicationsCount: Int, page: Int, capacity: Int) -> Int {
+        guard capacity > 0, page >= 0 else {
+            return 0
+        }
         let start = page * capacity
-        guard start < applicationsCount else { return 0 }
+        guard start < applicationsCount else {
+            return 0
+        }
         return min(capacity, applicationsCount - start)
     }
 
-    fileprivate func folderDragDestinationIndexForEdgeTurn(
+    private func folderDragDestinationIndexForEdgeTurn(
         direction: Int, targetPage: Int, context: FolderItemDragSession, metrics: FolderGridMetrics
     ) -> Int? {
-        guard case .application(let sourceApplication) = context.sourceEntry.item else { return nil }
+        guard case let .application(sourceApplication) = context.sourceEntry.item else {
+            return nil
+        }
         var remaining = context.baselineApplications
-        guard let sourceIndex = remaining.firstIndex(where: { $0.id == sourceApplication.id }) else { return nil }
+        guard let sourceIndex = remaining.firstIndex(where: { $0.id == sourceApplication.id }) else {
+            return nil
+        }
         remaining.remove(at: sourceIndex)
         let pageStart = targetPage * metrics.itemsPerPage
-        guard pageStart <= remaining.count else { return nil }
+        guard pageStart <= remaining.count else {
+            return nil
+        }
         let targetCount = folderPageVisibleCount(
-            applicationsCount: remaining.count, page: targetPage, capacity: metrics.itemsPerPage)
+            applicationsCount: remaining.count, page: targetPage, capacity: metrics.itemsPerPage
+        )
         let localIndex = direction > 0 ? min(targetCount, max(0, metrics.itemsPerPage - 1)) : 0
         return min(remaining.count, pageStart + localIndex)
     }
 
-    fileprivate func stabilizedFolderReorderLocalSlot(
+    private func stabilizedFolderReorderLocalSlot(
         rawSlot: Int, center: CGPoint, context: FolderItemDragSession, geometry: FolderReorderGeometry
     ) -> Int {
         let currentLocalIndex = context.destinationAbsoluteIndex - geometry.pageStartIndex
-        guard (0..<geometry.visibleCount).contains(currentLocalIndex), rawSlot != currentLocalIndex,
-            let rawCell = geometry.metrics.cellFrame(forItemAt: rawSlot)
-        else { return rawSlot }
+        guard (0 ..< geometry.visibleCount).contains(currentLocalIndex), rawSlot != currentLocalIndex,
+              let rawCell = geometry.metrics.cellFrame(forItemAt: rawSlot)
+        else {
+            return rawSlot
+        }
 
         return GridReorderInsertion.resolve(
             rawSlot: rawSlot, currentSlot: currentLocalIndex, draggedCenterX: center.x, targetCell: rawCell,
-            isRightToLeft: geometry.metrics.isRightToLeft)
+            isRightToLeft: geometry.metrics.isRightToLeft
+        )
     }
 
-    fileprivate func folderReorderTargetIndex(at center: CGPoint, context: FolderItemDragSession) -> Int? {
+    private func folderReorderTargetIndex(at center: CGPoint, context: FolderItemDragSession) -> Int? {
         guard let geometry = folderReorderGeometry(), geometry.folder.id == context.folderID,
-            geometry.metrics.gridFrame.contains(center),
-            let rawSlot = (0..<geometry.visibleCount).first(where: {
-                geometry.metrics.cellFrame(forItemAt: $0)?.contains(center) == true
-            })
-        else { return context.destinationAbsoluteIndex }
+              geometry.metrics.gridFrame.contains(center),
+              let rawSlot = (0 ..< geometry.visibleCount).first(where: {
+                  geometry.metrics.cellFrame(forItemAt: $0)?.contains(center) == true
+              })
+        else {
+            return context.destinationAbsoluteIndex
+        }
 
         let slot = stabilizedFolderReorderLocalSlot(
-            rawSlot: rawSlot, center: center, context: context, geometry: geometry)
+            rawSlot: rawSlot, center: center, context: context, geometry: geometry
+        )
         return geometry.pageStartIndex + min(slot, geometry.visibleCount - 1)
     }
 
-    fileprivate func previewFolderItemReorder(
+    private func previewFolderItemReorder(
         _ context: FolderItemDragSession, destinationAbsoluteIndex: Int, previousDestinationAbsoluteIndex: Int? = nil,
         animated: Bool = true
     ) {
         guard let geometry = folderReorderGeometry(),
-            let projectedApplications = projectedFolderApplications(
-                context, destinationAbsoluteIndex: destinationAbsoluteIndex),
-            case .application(let sourceApplication) = context.sourceEntry.item
-        else { return }
+              let projectedApplications = projectedFolderApplications(
+                  context, destinationAbsoluteIndex: destinationAbsoluteIndex
+              ),
+              case let .application(sourceApplication) = context.sourceEntry.item
+        else {
+            return
+        }
 
         let pageStart = geometry.pageStartIndex
         let pageEnd = min(pageStart + geometry.metrics.itemsPerPage, projectedApplications.count)
-        guard pageStart <= pageEnd else { return }
-        let pageApplications = Array(projectedApplications[pageStart..<pageEnd])
+        guard pageStart <= pageEnd else {
+            return
+        }
+        let pageApplications = Array(projectedApplications[pageStart ..< pageEnd])
         let targetLocalIndexByIdentity = Dictionary(
-            uniqueKeysWithValues: pageApplications.enumerated().map { ($0.element.id, $0.offset) })
+            uniqueKeysWithValues: pageApplications.enumerated().map { ($0.element.id, $0.offset) }
+        )
 
         let previousAbsoluteIndex = previousDestinationAbsoluteIndex ?? context.destinationAbsoluteIndex
         let transition = LaunchpadVisualStyle.dragReflowTransition(
-            movedForward: destinationAbsoluteIndex > previousAbsoluteIndex)
+            movedForward: destinationAbsoluteIndex > previousAbsoluteIndex
+        )
         let shouldAnimate = animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         let reflowBatchMediaTime = CACurrentMediaTime()
 
@@ -2630,24 +2913,20 @@ extension LaunchpadRootView {
                 continue
             }
             guard let targetLocalIndex = targetLocalIndexByIdentity[identity],
-                let targetFrames = folderPageItemFrames(
-                    localIndex: targetLocalIndex, visibleCount: pageApplications.count, metrics: geometry.metrics)
-            else { continue }
+                  let targetFrames = folderPageItemFrames(
+                      localIndex: targetLocalIndex, visibleCount: pageApplications.count, metrics: geometry.metrics
+                  )
+            else {
+                continue
+            }
 
-            let visiblePosition = presentation.tileLayer.presentation()?.position ?? presentation.tileLayer.position
-            presentation.tileLayer.removeAnimation(forKey: "dragReflowPosition")
-            presentation.tileLayer.position = targetFrames.cell.center
-            presentation.tileLayer.opacity = 1
-            presentation.button.frame = targetFrames.icon
-
-            guard shouldAnimate, visiblePosition != targetFrames.cell.center else { continue }
-            let move = CABasicAnimation(keyPath: "position")
-            move.fromValue = NSValue(point: visiblePosition)
-            move.toValue = NSValue(point: targetFrames.cell.center)
-            move.duration = transition.duration
-            move.timingFunction = transition.timingFunction
-            move.beginTime = presentation.tileLayer.convertTime(reflowBatchMediaTime, from: nil)
-            presentation.tileLayer.add(move, forKey: "dragReflowPosition")
+            updateFolderReorderTile(
+                presentation,
+                frames: targetFrames,
+                animated: shouldAnimate,
+                transition: transition,
+                startTime: reflowBatchMediaTime
+            )
         }
 
         CATransaction.commit()
@@ -2658,7 +2937,8 @@ extension LaunchpadRootView {
         context.destinationAbsoluteIndex = context.sourceAbsoluteIndex
         previewFolderItemReorder(
             context, destinationAbsoluteIndex: context.sourceAbsoluteIndex,
-            previousDestinationAbsoluteIndex: previousDestination, animated: animated)
+            previousDestinationAbsoluteIndex: previousDestination, animated: animated
+        )
     }
 
     /// Adopt the already-visible reorder instead of replacing the folder's
@@ -2666,22 +2946,29 @@ extension LaunchpadRootView {
     /// Called inside the same disabled-actions transaction that retires the proxy.
     func adoptCommittedFolderReorder(_ context: FolderItemDragSession) -> Bool {
         guard openFolderID == context.folderID, let geometry = folderReorderGeometry(),
-            let surface = folderPaging.surfaces[folderPaging.page], surface.layer.superlayer != nil,
-            let expected = projectedFolderApplications(
-                context, destinationAbsoluteIndex: context.destinationAbsoluteIndex),
-            geometry.folder.applications.map(\.id) == expected.map(\.id)
-        else { return false }
+              let surface = folderPaging.surfaces[folderPaging.page], surface.layer.superlayer != nil,
+              let expected = projectedFolderApplications(
+                  context, destinationAbsoluteIndex: context.destinationAbsoluteIndex
+              ),
+              geometry.folder.applications.map(\.id) == expected.map(\.id)
+        else {
+            return false
+        }
 
         let applications = Array(
-            geometry.folder.applications[geometry.pageStartIndex..<geometry.pageStartIndex + geometry.visibleCount])
+            geometry.folder.applications[geometry.pageStartIndex ..< geometry.pageStartIndex + geometry.visibleCount]
+        )
         let folderID = context.folderID
         let byIdentity = Dictionary(
-            uniqueKeysWithValues: folderPresentation.folderPresentations.map { ($0.button.application.id, $0) })
+            uniqueKeysWithValues: folderPresentation.folderPresentations.map { ($0.button.application.id, $0) }
+        )
         let presentations = applications.compactMap { byIdentity[$0.id] }
         let frames = applications.indices.compactMap {
             folderPageItemFrames(localIndex: $0, visibleCount: applications.count, metrics: geometry.metrics)
         }
-        guard presentations.count == applications.count, frames.count == applications.count else { return false }
+        guard presentations.count == applications.count, frames.count == applications.count else {
+            return false
+        }
 
         retireOffscreenFolderReorderPages()
         folderHiddenApplicationID = nil
@@ -2689,35 +2976,30 @@ extension LaunchpadRootView {
             let application = applications[index]
             let itemFrames = frames[index]
             let absoluteIndex = geometry.pageStartIndex + index
-            if presentation.tileLayer.superlayer !== surface.layer { surface.layer.addSublayer(presentation.tileLayer) }
-            presentation.tileLayer.position = itemFrames.cell.center
-            presentation.tileLayer.opacity = 1
-            if application.id == context.trackingButton.application.id {
-                presentation.iconLayer.removeAnimation(forKey: "iconPressedOpacity")
-                presentation.iconLayer.opacity = 1
-                presentation.iconLayer.setAffineTransform(.identity)
-            }
-            presentation.button.frame = itemFrames.icon
+            restoreCommittedFolderTile(
+                presentation,
+                in: surface,
+                frames: itemFrames,
+                restoresIcon: application.id == context.trackingButton.application.id
+            )
             rebindFolderPointerDown(
                 presentation, folderID: folderID, application: application, absoluteIndex: absoluteIndex,
-                frames: itemFrames)
-            if presentation.button.superview == nil { addSubview(presentation.button) }
-            presentation.button.isEnabled = true
-            presentation.button.isHidden = false
+                frames: itemFrames
+            )
+            revealCommittedFolderButton(presentation.button)
         }
-        folderPresentation.folderPresentations = presentations
-        folderPaging.replaceCurrentSurface(
-            layer: surface.layer, presentations: presentations, applications: applications)
-        updateFolderSelectionAppearance(itemsPerPage: geometry.metrics.itemsPerPage)
-        stageAdjacentFolderPageSurfaces(
-            folder: geometry.folder, metrics: geometry.metrics,
-            scale: window?.backingScaleFactor ?? displayContext.backingScaleFactor)
+        updateCommittedFolderSurface(
+            surface,
+            presentations: presentations,
+            applications: applications,
+            geometry: geometry
+        )
 
         finishFolderTrackingAfterReorder(context, presentations: presentations)
         return true
     }
 
-    fileprivate func retireOffscreenFolderReorderPages() {
+    private func retireOffscreenFolderReorderPages() {
         // Offscreen pages still describe the old order; retire only those.
         for (page, cached) in folderPaging.surfaces where page != folderPaging.page {
             detachFolderButtons(from: cached)
@@ -2726,21 +3008,24 @@ extension LaunchpadRootView {
         }
     }
 
-    fileprivate func rebindFolderPointerDown(
-        _ presentation: AppTilePresentation, folderID: UUID, application: ApplicationRecord, absoluteIndex: Int,
+    private func rebindFolderPointerDown(
+        _ presentation: AppTilePresentation, folderID: UUID, application _: ApplicationRecord, absoluteIndex: Int,
         frames: GridItemFrames
     ) {
         // Closures created when the folder opened capture the old slot.
         // Rebind the committed geometry before allowing the next drag.
         presentation.button.onPointerDown = { [weak self, weak presentation] event in
-            guard let self, let presentation else { return }
-            self.folderItemPointerDown(
+            guard let self, let presentation else {
+                return
+            }
+            folderItemPointerDown(
                 folderID: folderID, absoluteIndex: absoluteIndex, frames: frames,
-                presentation: presentation, event: event)
+                presentation: presentation, event: event
+            )
         }
     }
 
-    fileprivate func finishFolderTrackingAfterReorder(
+    private func finishFolderTrackingAfterReorder(
         _ context: FolderItemDragSession, presentations: [AppTilePresentation]
     ) {
         if presentations.contains(where: { $0.button === context.trackingButton }) {
@@ -2759,15 +3044,17 @@ extension LaunchpadRootView {
             let previousDestination = context.destinationAbsoluteIndex
             context.destinationAbsoluteIndex = destination
             previewFolderItemReorder(
-                context, destinationAbsoluteIndex: destination, previousDestinationAbsoluteIndex: previousDestination)
+                context, destinationAbsoluteIndex: destination, previousDestinationAbsoluteIndex: previousDestination
+            )
         }
-
     }
 
-    fileprivate func promoteFolderItemDragToRoot(_ context: FolderItemDragSession, at point: CGPoint) {
+    private func promoteFolderItemDragToRoot(_ context: FolderItemDragSession, at point: CGPoint) {
         guard folderItemDragSession === context, let metrics = currentMetrics, let originalSurface = activeSurface,
-            case .application(let application) = context.sourceEntry.item
-        else { return }
+              case let .application(application) = context.sourceEntry.item
+        else {
+            return
+        }
 
         cancelFolderItemDragEdgePaging(context)
         context.pendingReleasePoint = nil
@@ -2775,9 +3062,11 @@ extension LaunchpadRootView {
         let draft: LauncherLayoutDraft
         do {
             var candidate = try LauncherLayoutDraft(
-                document: layoutDocument.normalizedForPageCapacity(metrics.itemsPerPage))
+                document: layoutDocument.normalizedForPageCapacity(metrics.itemsPerPage)
+            )
             try candidate.extractApplication(
-                application.id, fromFolder: context.folderID, pageCapacity: metrics.itemsPerPage)
+                application.id, fromFolder: context.folderID, pageCapacity: metrics.itemsPerPage
+            )
             draft = candidate
         } catch {
             cancelFolderItemDragBeforeExit(animated: true)
@@ -2787,7 +3076,8 @@ extension LaunchpadRootView {
         let session = LaunchpadDragSession(
             sourceEntry: context.sourceEntry, draft: draft, proxyLayer: context.proxyLayer,
             pointerOffset: context.pointerOffset, originalSurface: originalSurface, sourcePage: currentPage,
-            sourceOrigin: .folder(context.folderID), projectionBaselineDocument: draft.document)
+            sourceOrigin: .folder(context.folderID), projectionBaselineDocument: draft.document
+        )
         session.lastPointerPoint = point
         dragSession = session
         folderItemDragSession = nil
@@ -2805,7 +3095,7 @@ extension LaunchpadRootView {
         updateDragInteraction(at: point)
     }
 
-    fileprivate func prepareFolderExtractionRootPreview(_ session: LaunchpadDragSession, metrics: GridMetrics) {
+    private func prepareFolderExtractionRootPreview(_ session: LaunchpadDragSession, metrics: GridMetrics) {
         let baseline = session.projectionBaselineDocument.normalizedForPageCapacity(metrics.itemsPerPage)
         let sourceID = session.sourceEntry.item.id
 
@@ -2813,8 +3103,8 @@ extension LaunchpadRootView {
         for (pageIndex, page) in baseline.pages.enumerated() {
             if let itemIndex = page.firstIndex(where: { item in
                 switch (item, sourceID) {
-                case (.application(let reference), .application(let identity)): return reference.identity == identity
-                case (.folder(let folder), .folder(let folderID)): return folder.id == folderID
+                case let (.application(reference), .application(identity)): return reference.identity == identity
+                case let (.folder(folder), .folder(folderID)): return folder.id == folderID
                 default: return false
                 }
             }) {
@@ -2823,12 +3113,16 @@ extension LaunchpadRootView {
             }
         }
 
-        guard let sourceLocation else { return }
+        guard let sourceLocation else {
+            return
+        }
 
         updateDragPreviewLayout(session, location: sourceLocation, animated: false, metrics: metrics)
         setDragTarget(.pageInsertion(page: sourceLocation.page, index: sourceLocation.index), session: session)
 
-        guard let previewSurface = session.previewSurface else { return }
+        guard let previewSurface = session.previewSurface else {
+            return
+        }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         previewSurface.layer.opacity = 0
@@ -2841,7 +3135,7 @@ extension LaunchpadRootView {
         pageContentLayer = previewSurface.layer
     }
 
-    fileprivate func nearestFolderExtractionInsertionTarget(at point: CGPoint, session: LaunchpadDragSession)
+    private func nearestFolderExtractionInsertionTarget(at point: CGPoint, session: LaunchpadDragSession)
         -> LauncherDropTarget? {
         guard session.sourceOrigin.folderID != nil, let metrics = currentMetrics, bounds.contains(point) else {
             return nil
@@ -2851,34 +3145,43 @@ extension LaunchpadRootView {
         let pageItems = baseline.pages.indices.contains(currentPage) ? baseline.pages[currentPage] : []
         let pageIDs = pageItems.map { item -> LauncherLayoutItemIdentifier in
             switch item {
-            case .application(let reference): .application(reference.identity)
-            case .folder(let folder): .folder(folder.id)
+            case let .application(reference): .application(reference.identity)
+            case let .folder(folder): .folder(folder.id)
             }
         }
         let sourceID = session.sourceEntry.item.id
         let countWithoutSource = pageIDs.filter { $0 != sourceID }.count
         let usableSlotCount = max(1, min(metrics.itemsPerPage, countWithoutSource + 1))
-        let nearestSlot = (0..<usableSlotCount).compactMap { slot -> (Int, CGFloat)? in
-            guard let frame = metrics.cellFrame(forItemAt: slot) else { return nil }
+        let nearestSlot = (0 ..< usableSlotCount).compactMap { slot -> (Int, CGFloat)? in
+            guard let frame = metrics.cellFrame(forItemAt: slot) else {
+                return nil
+            }
             let distance = hypot(point.x - frame.midX, point.y - frame.midY)
             return (slot, distance)
         }.min { $0.1 < $1.1 }?.0
-        guard let nearestSlot else { return nil }
+        guard let nearestSlot else {
+            return nil
+        }
 
         let projection = pageProjection(metrics: metrics, document: baseline)
         let visibleIDs = projection.pages.indices.contains(currentPage) ? projection.pages[currentPage].map(\.id) : []
         guard
             let index = ResolvedLaunchpadInsertionIndex.resolve(
                 visibleSlot: min(nearestSlot, countWithoutSource), pageIdentifiers: pageIDs,
-                visibleIdentifiers: visibleIDs, sourceIdentifier: sourceID)
-        else { return nil }
+                visibleIdentifiers: visibleIDs, sourceIdentifier: sourceID
+            )
+        else {
+            return nil
+        }
         return .pageInsertion(page: currentPage, index: index)
     }
 
     // OPENLAUNCHPAD_FOLDER_DRAG_ROOT_PARITY_V19
 
-    fileprivate func cancelFolderExtractionDrag(_ session: LaunchpadDragSession, animated: Bool) {
-        guard let folderID = session.sourceOrigin.folderID else { return }
+    private func cancelFolderExtractionDrag(_ session: LaunchpadDragSession, animated _: Bool) {
+        guard let folderID = session.sourceOrigin.folderID else {
+            return
+        }
         session.edgePagingTask?.cancel()
         clearDragIntent(session)
         session.pendingCompletionPoint = nil
@@ -2898,20 +3201,8 @@ extension LaunchpadRootView {
         // onPointerCancelled and recursively enter cancellation again.
         retireFolderTrackingButtonAfterPointerCallback(session.sourceEntry.button)
 
+        removeFolderExtractionPreviewSurfaces(session)
         let originalSurface = session.originalSurface
-        for surface in pageSurfaces.values where surface !== originalSurface {
-            detachButtons(from: surface)
-            surface.layer.removeAllAnimations()
-            surface.layer.removeFromSuperlayer()
-        }
-        if let edgeIncoming = session.edgeIncomingSurface, edgeIncoming !== originalSurface {
-            detachButtons(from: edgeIncoming)
-            edgeIncoming.layer.removeFromSuperlayer()
-        }
-        if let previewSurface = session.previewSurface, previewSurface !== originalSurface {
-            detachButtons(from: previewSurface)
-            previewSurface.layer.removeFromSuperlayer()
-        }
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -2936,7 +3227,8 @@ extension LaunchpadRootView {
         if let metrics = currentMetrics {
             updatePageIndicator(
                 pageCount: pageProjection(metrics: metrics).pageCount, metrics: metrics,
-                scale: window?.backingScaleFactor ?? 1)
+                scale: window?.backingScaleFactor ?? 1
+            )
         }
         openFolder(folderID, sourceFrame: folderSourceFrame(for: folderID))
     }
@@ -2954,24 +3246,228 @@ extension LaunchpadRootView {
     // OPENLAUNCHPAD_FOLDER_PAGING_FRAME_PACED_V15
 
     // OPENLAUNCHPAD_FOLDER_OPEN_FPS_V13
-
 }
 
-extension ResolvedLaunchpadItem {
-    fileprivate var applicationsForIconRendering: [ApplicationRecord] {
+private extension ResolvedLaunchpadItem {
+    var applicationsForIconRendering: [ApplicationRecord] {
         switch self {
-        case .application(let application): [application]
-        case .folder(let folder): folder.applications
+        case let .application(application): [application]
+        case let .folder(folder): folder.applications
         }
     }
 }
 
-extension CGRect { var center: CGPoint { CGPoint(x: midX, y: midY) } }
+extension CGRect {
+    var center: CGPoint {
+        CGPoint(x: midX, y: midY)
+    }
+}
 
 private enum LaunchpadRuntimePaths {
     static var layoutFileURL: URL {
         guard let overridePath = ProcessInfo.processInfo.environment["OPENLAUNCHPAD_LAYOUT_PATH"], !overridePath.isEmpty
-        else { return LauncherLayoutStore.defaultFileURL }
+        else {
+            return LauncherLayoutStore.defaultFileURL
+        }
         return URL(fileURLWithPath: overridePath)
+    }
+}
+
+extension LaunchpadRootView {
+    private func logStagedPageDiagnostics() {
+        #if DEBUG
+            if ProcessInfo.processInfo.environment["OPENLAUNCHPAD_PAGING_DIAGNOSTICS"] == "1" {
+                let attachedTileButtons = pageSurfaces.values.reduce(into: 0) { total, surface in
+                    total += surface.entries.reduce(into: 0) { pageTotal, entry in
+                        if entry.button.superview != nil {
+                            pageTotal += 1
+                        }
+                    }
+                }
+
+                let stagedPageLayers = pageSurfaces.values.reduce(into: 0) { total, surface in
+                    if surface.layer.superlayer != nil {
+                        total += 1
+                    }
+                }
+
+                // Count from the actual compositor tree as well as the cache. A
+                // dropped cache entry must not hide an attached, retired page tree.
+                let trackedPageLayers = Set(pageSurfaces.values.map { ObjectIdentifier($0.layer) })
+                let orphanPageTrees = (rootLayer.sublayers ?? []).filter {
+                    $0 !== fixedBackgroundLayer && $0 !== fixedOverlayLayer
+                        && !trackedPageLayers.contains(ObjectIdentifier($0)) && !($0.sublayers?.isEmpty ?? true)
+                }.count
+
+                print(
+                    "[PagingPerf] current=\(currentPage) " + "buttons=\(attachedTileButtons) "
+                        + "stagedLayers=\(stagedPageLayers) " + "orphanPageTrees=\(orphanPageTrees) "
+                        + "pages=\(pageSurfaces.count)"
+                )
+            }
+        #endif
+    }
+
+    private func prepareDragEdgeSession(
+        _ session: LaunchpadDragSession, location: DragPageLocation, document: LauncherLayoutDocument,
+        incoming: LaunchpadPageSurface, outgoing: LaunchpadPageSurface
+    ) -> Int {
+        clearDragIntent(session)
+        session.previewLocation = location
+        session.projectedDocument = document
+        session.hasCrossedPages = true
+        session.edgeGeneration &+= 1
+        session.isEdgePageTransitionActive = true
+        session.edgeIncomingSurface = incoming
+        session.edgeOutgoingSurface = outgoing
+        setDragTarget(.pageInsertion(page: location.page, index: location.index), session: session)
+
+        return session.edgeGeneration
+    }
+
+    private func beginDragCommit(_ committingSession: LaunchpadDragSession) {
+        let draft = committingSession.draft
+        let commitContext = LaunchpadDragCommitContext(session: committingSession)
+        dragCommit.begin(commitContext)
+        isCommittingLayout = true
+        finishDragVisuals(committingSession, committed: true, animated: true) { [weak self, weak commitContext] in
+            guard let self, let commitContext else {
+                return
+            }
+            dragCommit.markVisualsFinished(commitContext)
+            finishDragCommitIfReady(commitContext)
+        }
+        dragSession = nil
+        pendingPress = nil
+
+        Task { @MainActor [weak self] in
+            guard let self else {
+                return
+            }
+            await persistDragCommit(commitContext, draft: draft)
+        }
+    }
+
+    private func finishRootDragRollback() {
+        isFinishingDragVisuals = false
+        dragInteraction.finish()
+        setPageHitTargetsEnabled(true)
+        needsLayout = true
+    }
+
+    private func prepareFolderDragEdgeSession(
+        _ context: FolderItemDragSession, destinationIndex: Int, page: Int,
+        metrics: FolderGridMetrics, outgoing: FolderPageSurface
+    ) -> Int {
+        context.edgePagingTask = nil
+        context.edgePagingDirection = nil
+        context.isEdgePageTurnInFlight = true
+        context.hasCrossedPages = true
+        context.edgePagingGeneration &+= 1
+        context.destinationAbsoluteIndex = destinationIndex
+
+        let pageStart = page * metrics.itemsPerPage
+        _ = dragInteraction.update(
+            target: .pageInsertion(page: page, index: max(0, destinationIndex - pageStart))
+        )
+
+        folderPresentation.cancelIconLoading()
+        for presentation in outgoing.presentations {
+            presentation.button.isHidden = true
+        }
+
+        return context.edgePagingGeneration
+    }
+
+    private func animateFolderReorderMove(
+        _ layer: CALayer, from visiblePosition: CGPoint, to targetPosition: CGPoint,
+        transition: LaunchpadVisualStyle.DragReflowTransition, startTime: CFTimeInterval
+    ) {
+        let move = CABasicAnimation(keyPath: "position")
+        move.fromValue = NSValue(point: visiblePosition)
+        move.toValue = NSValue(point: targetPosition)
+        move.duration = transition.duration
+        move.timingFunction = transition.timingFunction
+        move.beginTime = layer.convertTime(startTime, from: nil)
+        layer.add(move, forKey: "dragReflowPosition")
+    }
+
+    private func restoreCommittedFolderTile(
+        _ presentation: AppTilePresentation, in surface: FolderPageSurface,
+        frames: GridItemFrames, restoresIcon: Bool
+    ) {
+        if presentation.tileLayer.superlayer !== surface.layer {
+            surface.layer.addSublayer(presentation.tileLayer)
+        }
+        presentation.tileLayer.position = frames.cell.center
+        presentation.tileLayer.opacity = 1
+        if restoresIcon {
+            presentation.iconLayer.removeAnimation(forKey: "iconPressedOpacity")
+            presentation.iconLayer.opacity = 1
+            presentation.iconLayer.setAffineTransform(.identity)
+        }
+        presentation.button.frame = frames.icon
+    }
+
+    private func revealCommittedFolderButton(_ button: AppTileButton) {
+        if button.superview == nil {
+            addSubview(button)
+        }
+        button.isEnabled = true
+        button.isHidden = false
+    }
+
+    private func removeFolderExtractionPreviewSurfaces(_ session: LaunchpadDragSession) {
+        let originalSurface = session.originalSurface
+        for surface in pageSurfaces.values where surface !== originalSurface {
+            detachButtons(from: surface)
+            surface.layer.removeAllAnimations()
+            surface.layer.removeFromSuperlayer()
+        }
+        if let edgeIncoming = session.edgeIncomingSurface, edgeIncoming !== originalSurface {
+            detachButtons(from: edgeIncoming)
+            edgeIncoming.layer.removeFromSuperlayer()
+        }
+        if let previewSurface = session.previewSurface, previewSurface !== originalSurface {
+            detachButtons(from: previewSurface)
+            previewSurface.layer.removeFromSuperlayer()
+        }
+    }
+
+    private func updateFolderReorderTile(
+        _ presentation: AppTilePresentation, frames targetFrames: GridItemFrames, animated shouldAnimate: Bool,
+        transition: LaunchpadVisualStyle.DragReflowTransition, startTime reflowBatchMediaTime: CFTimeInterval
+    ) {
+        let visiblePosition = presentation.tileLayer.presentation()?.position ?? presentation.tileLayer.position
+        presentation.tileLayer.removeAnimation(forKey: "dragReflowPosition")
+        presentation.tileLayer.position = targetFrames.cell.center
+        presentation.tileLayer.opacity = 1
+        presentation.button.frame = targetFrames.icon
+
+        guard shouldAnimate, visiblePosition != targetFrames.cell.center else {
+            return
+        }
+        animateFolderReorderMove(
+            presentation.tileLayer,
+            from: visiblePosition,
+            to: targetFrames.cell.center,
+            transition: transition,
+            startTime: reflowBatchMediaTime
+        )
+    }
+
+    private func updateCommittedFolderSurface(
+        _ surface: FolderPageSurface, presentations: [AppTilePresentation], applications: [ApplicationRecord],
+        geometry: FolderReorderGeometry
+    ) {
+        folderPresentation.folderPresentations = presentations
+        folderPaging.replaceCurrentSurface(
+            layer: surface.layer, presentations: presentations, applications: applications
+        )
+        updateFolderSelectionAppearance(itemsPerPage: geometry.metrics.itemsPerPage)
+        stageAdjacentFolderPageSurfaces(
+            folder: geometry.folder, metrics: geometry.metrics,
+            scale: window?.backingScaleFactor ?? displayContext.backingScaleFactor
+        )
     }
 }

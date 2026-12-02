@@ -38,25 +38,49 @@ import AppKit
     private(set) var preservedButton: AppTileButton?
     private(set) var isExtracting = false
 
-    var state: LauncherDragState { machine.state }
+    var state: LauncherDragState {
+        machine.state
+    }
 
     @discardableResult func pointerDown(on item: LauncherLayoutItemIdentifier) -> Bool {
         machine.pointerDown(on: item)
     }
 
-    @discardableResult func beginDragging() -> Bool { machine.beginDragging() }
-    @discardableResult func update(target: LauncherDropTarget) -> Bool { machine.update(target: target) }
-    @discardableResult func beginCommit() -> Bool { machine.beginCommit() }
-    @discardableResult func beginRollback() -> Bool { machine.beginRollback() }
-    func finish() { machine.finish() }
+    @discardableResult func beginDragging() -> Bool {
+        machine.beginDragging()
+    }
+
+    @discardableResult func update(target: LauncherDropTarget) -> Bool {
+        machine.update(target: target)
+    }
+
+    @discardableResult func beginCommit() -> Bool {
+        machine.beginCommit()
+    }
+
+    @discardableResult func beginRollback() -> Bool {
+        machine.beginRollback()
+    }
+
+    func finish() {
+        machine.finish()
+    }
 
     func suppressesDismissal(hasFolderDrag: Bool, hasFolderCommit: Bool) -> Bool {
         isExtracting || preservedButton != nil || hasFolderDrag || hasFolderCommit
     }
 
-    func preserve(_ button: AppTileButton?) { preservedButton = button }
-    func beginExtraction() { isExtracting = true }
-    func endExtraction() { isExtracting = false }
+    func preserve(_ button: AppTileButton?) {
+        preservedButton = button
+    }
+
+    func beginExtraction() {
+        isExtracting = true
+    }
+
+    func endExtraction() {
+        isExtracting = false
+    }
 
     func discardPointerForIdle() {
         preservedButton?.endPointerTrackingWithoutCallback()
@@ -73,7 +97,9 @@ import AppKit
             // A cancellation path can still originate inside the AppKit
             // pointer callback. Yield one MainActor turn before detaching.
             await Task.yield()
-            guard let button else { return }
+            guard let button else {
+                return
+            }
             button.endPointerTrackingWithoutCallback()
             button.removeFromSuperview()
 
@@ -84,7 +110,9 @@ import AppKit
             // the following turn; clearing ownership before that reopened the
             // exact dismissal race this helper is meant to close.
             await Task.yield()
-            if self?.preservedButton === button { self?.preservedButton = nil }
+            if self?.preservedButton === button {
+                self?.preservedButton = nil
+            }
             self?.isExtracting = false
         }
     }

@@ -7,7 +7,9 @@ public enum ApplicationDirectoryChange {
     /// the application exists.
     public static func affectsCatalog(path: String) -> Bool {
         let components = path.split(separator: "/")
-        guard let bundle = components.firstIndex(where: { $0.lowercased().hasSuffix(".app") }) else { return true }
+        guard let bundle = components.firstIndex(where: { $0.lowercased().hasSuffix(".app") }) else {
+            return true
+        }
         let inside = components[(bundle + 1)...]
         return inside.isEmpty || inside.elementsEqual(["Contents"])
     }

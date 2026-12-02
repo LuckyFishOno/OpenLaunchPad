@@ -22,14 +22,14 @@ final class OpenLaunchPadAppDelegate:
             .addObserver(
                 self,
                 selector:
-                    #selector(
-                        toggleRequested(_:)
-                    ),
+                #selector(
+                    toggleRequested(_:)
+                ),
                 name:
-                    Self.toggleNotification,
+                Self.toggleNotification,
                 object: nil,
                 suspensionBehavior:
-                    .deliverImmediately
+                .deliverImmediately
             )
     }
 
@@ -74,7 +74,7 @@ final class OpenLaunchPadAppDelegate:
             .removeObserver(
                 self,
                 name:
-                    Self.toggleNotification,
+                Self.toggleNotification,
                 object: nil
             )
     }

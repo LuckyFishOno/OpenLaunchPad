@@ -80,7 +80,7 @@ public struct LauncherLayoutDocument: Codable, Equatable, Sendable {
     /// Compatibility projection for discovery/search and legacy whole-array edits.
     /// Page-aware mutations must edit `pages` or use `LauncherLayoutDraft`.
     public var items: [LauncherLayoutItem] {
-        get { pages.flatMap { $0 } }
+        get { pages.flatMap(\.self) }
         set {
             guard pages.count > 1 else {
                 pages = [newValue]
@@ -92,7 +92,7 @@ public struct LauncherLayoutDocument: Codable, Equatable, Sendable {
                     ? newValue.count
                     : min(newValue.count, offset + page.count)
                 defer { offset = end }
-                return Array(newValue[offset..<end])
+                return Array(newValue[offset ..< end])
             }
         }
     }
@@ -138,9 +138,13 @@ public struct LauncherLayoutDocument: Codable, Equatable, Sendable {
     /// Splits overflow forward without ever filling an earlier page's vacancy.
     /// A legacy flat page is consequently split once in its existing order.
     public func normalizedForPageCapacity(_ capacity: Int) -> Self {
-        guard capacity > 0 else { return self }
+        guard capacity > 0 else {
+            return self
+        }
         var result = self
-        if result.pages.isEmpty { result.pages = [[]] }
+        if result.pages.isEmpty {
+            result.pages = [[]]
+        }
         var pageIndex = 0
         while pageIndex < result.pages.count {
             if result.pages[pageIndex].count > capacity {

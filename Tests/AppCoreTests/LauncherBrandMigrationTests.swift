@@ -1,7 +1,6 @@
+@testable import AppCore
 import Foundation
 import XCTest
-
-@testable import AppCore
 
 final class LauncherBrandMigrationTests: XCTestCase {
     func testCopiesOpenLaunchBeforeLaunchPaneAndOriginalOpenLaunchpad() throws {

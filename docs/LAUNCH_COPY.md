@@ -2,6 +2,12 @@
 
 Ready-to-use copy for announcing OpenLaunchPad. Update version numbers and links for future releases.
 
+[Documentation index](README.md) · [Current behavior](../README.md) · [Release history](../CHANGELOG.md)
+
+These are editable announcement drafts, not evidence of publication. Check
+requirements, signing status, and update behavior against the current release
+before posting; the app contacts GitHub only for a manual update check.
+
 ## Short description
 
 A fast, native Launchpad replacement for macOS with search, folders, persistent reordering, and smooth paging.

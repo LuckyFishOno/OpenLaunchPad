@@ -69,7 +69,9 @@ enum DesktopWallpaperProvider {
         guard
             let screen = DisplaySelector.screen(with: displayID) ?? NSScreen.main ?? NSScreen.screens.first,
             let imageURL = NSWorkspace.shared.desktopImageURL(for: screen)
-        else { return nil }
+        else {
+            return nil
+        }
 
         let display = ScreenDisplayContextResolver().resolve(screen)
         let options = NSWorkspace.shared.desktopImageOptions(for: screen) ?? [:]
@@ -108,13 +110,17 @@ enum DesktopWallpaperProvider {
         // resources. Cache hits need neither a render nor a context cache purge.
         defer { context.clearCaches() }
         let result = autoreleasepool { () -> Images? in
-            guard let source = sourceImage(at: imageURL) else { return nil }
+            guard let source = sourceImage(at: imageURL) else {
+                return nil
+            }
             return renderImages(
                 source: source, display: display, placement: placement,
                 fillColor: fillColor, menuBarHeight: menuBarHeight
             )
         }
-        guard let result else { return nil }
+        guard let result else {
+            return nil
+        }
         cachedWallpapers[display.displayID] = CachedWallpaper(key: key, images: result)
         return result
     }
@@ -125,7 +131,7 @@ enum DesktopWallpaperProvider {
             screen.frame.maxY - screen.visibleFrame.maxY,
             screen.safeAreaInsets.top,
             screen.auxiliaryTopLeftArea?.height ?? 0,
-            screen.auxiliaryTopRightArea?.height ?? 0
+            screen.auxiliaryTopRightArea?.height ?? 0,
         ], backingScaleFactor: screen.backingScaleFactor)
     }
 
@@ -137,7 +143,9 @@ enum DesktopWallpaperProvider {
             sourceExtent: source.extent, display: display,
             scaling: placement.scaling, allowsClipping: placement.allowsClipping
         ), let frostedLayout = FrostedWallpaperRasterLayout(nativeCanvas: layout.canvasBounds)
-        else { return nil }
+        else {
+            return nil
+        }
 
         let fill = CIImage(color: CIColor(
             red: fillColor.redComponent,
@@ -145,7 +153,7 @@ enum DesktopWallpaperProvider {
             blue: fillColor.blueComponent,
             alpha: 1
         ))
-            .cropped(to: layout.canvasBounds)
+        .cropped(to: layout.canvasBounds)
 
         // First reproduce the desktop's placement on the complete display.
         // Applying blur to the source file and then aspect-fitting it adds
@@ -182,7 +190,9 @@ enum DesktopWallpaperProvider {
             let desktopImage = context.createCGImage(
                 desktop, from: menuGeometry.coreImageBounds, format: .RGBA8, colorSpace: colorSpace, deferred: false
             )
-        else { return nil }
+        else {
+            return nil
+        }
 
         // The returned image already has the display's aspect ratio. The view
         // should map this canvas edge-to-edge without fitting the source again.
@@ -198,7 +208,7 @@ enum DesktopWallpaperProvider {
         // produce a visible seam across the menu-bar boundary.
         // Tone compression is in perceptual sRGB: retain wallpaper color while
         // lifting dark detail and dimming highlights behind the white labels.
-        return blurred
+        blurred
             .applyingFilter("CILinearToSRGBToneCurve")
             .applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: Metrics.saturation])
             .applyingFilter("CIColorMatrix", parameters: [
@@ -210,7 +220,6 @@ enum DesktopWallpaperProvider {
                 ),
             ])
             .applyingFilter("CISRGBToneCurveToLinear")
-
     }
 
     private static func bitmapImage(_ raster: CGImage, size: CGSize) -> NSImage {
@@ -234,7 +243,9 @@ enum DesktopWallpaperProvider {
         guard
             let image = NSImage(contentsOf: url),
             let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        else { return nil }
+        else {
+            return nil
+        }
 
         return CIImage(cgImage: cgImage)
     }

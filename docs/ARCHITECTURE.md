@@ -2,6 +2,31 @@
 
 OpenLaunchPad is a native macOS launcher built with documented system APIs. The codebase separates application data, display geometry, deterministic layout, and presentation so that each area can evolve without coupling the entire launcher to a specific screen or interaction implementation.
 
+[Documentation index](README.md) · [Development and checks](DEVELOPMENT.md)
+
+## Source map
+
+Paths below link to definitions rather than inferred file names. In particular,
+`LaunchpadWindowController` is defined in `LaunchpadPresentationController.swift`;
+`LaunchpadWindowController.swift` defines `LaunchpadRootView`.
+
+| Area | Start here |
+| --- | --- |
+| Dock launcher and running-agent identity | [main.swift](../Sources/OpenLaunchPad/main.swift), [AgentIdentity](../Sources/AppCore/AgentIdentity.swift) |
+| Agent lifecycle and Sparkle | [agent main](../Sources/OpenLaunchPadAgent/main.swift), [app delegate](../Sources/OpenLaunchPad/OpenLaunchPadAppDelegate.swift), [SparkleUpdates](../Sources/OpenLaunchPadAgent/SparkleUpdates.swift) |
+| Window activation, display selection, dismissal | [LaunchpadPresentationController](../Sources/OpenLaunchPad/LaunchpadPresentationController.swift), [LaunchpadWindow](../Sources/OpenLaunchPad/LaunchpadWindow.swift) |
+| Root view and integration | [LaunchpadWindowController](../Sources/OpenLaunchPad/LaunchpadWindowController.swift), task-specific `LaunchpadRootView+*.swift` extensions |
+| Discovery and live refresh | [AppCatalogActor](../Sources/AppCore/AppCatalogActor.swift), [directory monitor](../Sources/OpenLaunchPad/ApplicationDirectoryMonitor.swift), [catalog refresh](../Sources/OpenLaunchPad/LaunchpadRootView+CatalogRefresh.swift) |
+| Layout persistence and migration | [document](../Sources/AppCore/LauncherLayoutDocument.swift), [store/codec](../Sources/AppCore/LauncherLayoutStore.swift), [file I/O](../Sources/AppCore/LauncherLayoutFileIO.swift), [reconciler](../Sources/AppCore/LauncherLayoutReconciler.swift) |
+| Missing apps and one-app folder recovery | [MissingApplicationLedger](../Sources/AppCore/MissingApplicationLedger.swift), [SplitFolderLedger](../Sources/AppCore/SplitFolderLedger.swift) |
+| Display and layout geometry | [DisplayContext](../Sources/DisplayCore/DisplayContext.swift), [root solver](../Sources/LayoutCore/LayoutConstraintSolver.swift), [folder solver](../Sources/LayoutCore/FolderLayoutConstraintSolver.swift) |
+| Drag transaction and completion | [state machine](../Sources/AppCore/LauncherDragStateMachine.swift), [interaction coordinator](../Sources/OpenLaunchPad/DragInteractionCoordinator.swift), [commit coordinator](../Sources/OpenLaunchPad/DragCommitCoordinator.swift), [target resolver](../Sources/OpenLaunchPad/DragTargetResolver.swift) |
+| Drag visuals and landing | [proxy](../Sources/OpenLaunchPad/DragProxyPresentation.swift), [visual coordinator](../Sources/OpenLaunchPad/DragVisualCoordinator.swift), `LaunchpadRootView+Drag*.swift` |
+| Folders | [presentation owner](../Sources/OpenLaunchPad/FolderPresentation.swift), [paging owner](../Sources/OpenLaunchPad/FolderPagingController.swift), `LaunchpadRootView+Folder*.swift` |
+| Root paging and projection | [page motion](../Sources/AppCore/PageMotionProfile.swift), [input gate](../Sources/AppCore/PageSwipeInputGate.swift), [page swipe](../Sources/OpenLaunchPad/LaunchpadRootView+PageSwipe.swift), [resolved pages](../Sources/OpenLaunchPad/ResolvedLaunchpadItem.swift) |
+| Search and keyboard/accessibility | [search field](../Sources/OpenLaunchPad/LaunchpadSearchField.swift), [grid navigation](../Sources/LayoutCore/GridSelectionNavigator.swift), [tile buttons](../Sources/OpenLaunchPad/AppTileButton.swift), root `keyDown`/`moveSelection` |
+| Wallpaper, icons, and visual constants | [wallpaper provider](../Sources/OpenLaunchPad/DesktopWallpaperProvider.swift), [icon cache](../Sources/OpenLaunchPad/AppIconCache.swift), [icon prewarming](../Sources/OpenLaunchPad/LaunchpadRootView+IconPrewarming.swift), [visual style](../Sources/OpenLaunchPad/LaunchpadVisualStyle.swift) |
+
 ## Module Boundaries
 
 ```text
@@ -164,8 +189,9 @@ finish as one coordinated drag commit.
 
 ### Regression Coverage
 
-The current suite passes 224 Swift core tests and the Debug application build.
-`LauncherPageLayoutTests` contains 19 deterministic cases for
+Core tests and runtime checks exercise different layers; commands and current
+coverage are indexed in [Development](DEVELOPMENT.md) and the
+[runtime check index](../Tests/Runtime/README.md). `LauncherPageLayoutTests` covers
 legacy migration, explicit page round-tripping, empty/partial pages, overflow,
 forward/reverse moves, folders, reconciliation, and boundary-only commits.
 Four additional state-machine cases cover page insertion, replacing an outside

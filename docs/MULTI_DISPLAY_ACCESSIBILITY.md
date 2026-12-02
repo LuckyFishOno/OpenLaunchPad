@@ -1,5 +1,10 @@
 # Multi-display and accessibility verification — 2026-10-14
 
+[Documentation index](README.md) · [Runtime checks](../Tests/Runtime/README.md)
+
+Historical verification record. The display arrangement and assertion counts
+describe that run; use the current checks to establish a fresh result.
+
 ## Environment
 
 | Display | Logical frame size | Backing scale | Global origin |
@@ -56,9 +61,8 @@ sharpness from screenshots, physical cable hot-plug behavior, or real trackpad
 input on every screen. An initial graphical run was interrupted while System
 Settings was activated and is not counted as a successful complete run.
 
-The reproducible command is in `Tests/Runtime/README.md`. Raw logs are at
-`/tmp/launchpane-multi-display-accessibility-reduced.log`,
-`/tmp/launchpane-accessibility-reduced-menu.log`, and
-`/tmp/launchpane-accessibility-{WallpaperCanvasCheck,IconCacheScaleCheck}.log`,
-`/tmp/launchpane-accessibility-normal-MultiDisplayAccessibilityCheck.log`, and
-`/tmp/launchpane-accessibility-normal-MenuBarOpeningAnimationCheck.log`.
+For a new verification run, select `MultiDisplayAccessibilityCheck`,
+`MenuBarOpeningAnimationCheck`, `WallpaperCanvasCheck`, and `IconCacheScaleCheck`
+using the [shared recipe](../Tests/Runtime/README.md#shared-compilation-recipe).
+Repeat with Reduce Motion enabled and disabled. Original logs were temporary
+machine-local files and are not maintained repository artifacts.

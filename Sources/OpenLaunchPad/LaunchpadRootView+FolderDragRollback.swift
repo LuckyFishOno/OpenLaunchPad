@@ -84,7 +84,6 @@ extension LaunchpadRootView {
             CATransaction.commit()
             self?.dragInteraction.finish()
         }
-
     }
 
     func restoreFolderPointerOwnerAfterRollback(_ context: FolderItemDragSession) {
@@ -92,11 +91,11 @@ extension LaunchpadRootView {
         // be evicted and rebuilt. Reveal whichever source presentation
         // is current, and retire the old transparent AppKit pointer owner
         // if that rebuilt surface owns a different button.
-        self.folderHiddenApplicationID = nil
-        if case .application(let application) = context.sourceEntry.item,
-            let livePresentation = self.folderPresentation.folderPresentations.first(where: {
-                $0.button.application.id == application.id
-            }) {
+        folderHiddenApplicationID = nil
+        if case let .application(application) = context.sourceEntry.item,
+           let livePresentation = folderPresentation.folderPresentations.first(where: {
+               $0.button.application.id == application.id
+           }) {
             livePresentation.tileLayer.opacity = 1
             livePresentation.button.isHidden = false
             livePresentation.button.isEnabled = true
@@ -104,19 +103,18 @@ extension LaunchpadRootView {
                 // Same surface/button regained ownership; no AppKit view
                 // teardown is needed at all.
                 context.trackingButton.endPointerTrackingWithoutCallback()
-                self.dragInteraction.preserve(nil)
+                dragInteraction.preserve(nil)
             } else {
-                self.retireFolderTrackingButtonAfterPointerCallback(context.trackingButton)
+                retireFolderTrackingButtonAfterPointerCallback(context.trackingButton)
             }
         } else {
-            self.retireFolderTrackingButtonAfterPointerCallback(context.trackingButton)
+            retireFolderTrackingButtonAfterPointerCallback(context.trackingButton)
         }
-
     }
 
     func finishFolderCrossPageRollback(_ context: FolderItemDragSession, animated: Bool) {
         guard folderItemDragSession === context, let folder = resolvedFolder(id: context.folderID),
-            let viewportLayer = folderPaging.viewportLayer
+              let viewportLayer = folderPaging.viewportLayer
         else {
             folderItemDragSession = nil
             dragInteraction.finish()
@@ -130,15 +128,19 @@ extension LaunchpadRootView {
         context.isEdgePageTurnInFlight = true
 
         let metrics = solver.solveFolder(
-            display: displayContext, requested: layoutPreferences, itemCount: context.baselineApplications.count)
+            display: displayContext, requested: layoutPreferences, itemCount: context.baselineApplications.count
+        )
         let scale = window?.backingScaleFactor ?? displayContext.backingScaleFactor
         let baselineFolder = ResolvedLaunchpadFolder(
-            id: folder.id, title: folder.title, applications: context.baselineApplications)
+            id: folder.id, title: folder.title, applications: context.baselineApplications
+        )
         let built = makeFolderPageLayer(
-            folder: baselineFolder, metrics: metrics, pageIndex: context.sourcePage, scale: scale)
+            folder: baselineFolder, metrics: metrics, pageIndex: context.sourcePage, scale: scale
+        )
         let restored = FolderPageSurface(
             pageIndex: context.sourcePage, layer: built.layer, presentations: built.presentations,
-            applications: built.applications)
+            applications: built.applications
+        )
         hideFolderDragSource(in: restored, context: context)
 
         let outgoing = folderPaging.surfaces[folderPaging.page]
@@ -147,23 +149,23 @@ extension LaunchpadRootView {
         let direction = context.sourcePage < folderPaging.page ? -1 : 1
         let visualDirection = CGFloat(metrics.isRightToLeft ? -direction : direction)
 
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        outgoing?.layer.removeAllAnimations()
-        outgoing?.layer.position = resting
-        outgoing?.layer.isHidden = false
-        restored.layer.removeAllAnimations()
-        restored.layer.position = CGPoint(x: resting.x + visualDirection * width, y: resting.y)
-        restored.layer.isHidden = false
-        if restored.layer.superlayer == nil { viewportLayer.addSublayer(restored.layer) }
-        CATransaction.commit()
+        stageFolderRollback(
+            outgoing: outgoing,
+            restored: restored,
+            resting: resting,
+            offset: visualDirection * width,
+            viewportLayer: viewportLayer
+        )
 
         let transition = FolderRollbackTransition(
             outgoing: outgoing, restored: restored, metrics: metrics, baselineFolder: baselineFolder, scale: scale,
-            resting: resting, width: width, visualDirection: visualDirection)
+            resting: resting, width: width, visualDirection: visualDirection
+        )
         let finishPageReturn: @MainActor () -> Void = { [weak self, weak context] in
-            guard let self, let context, self.folderItemDragSession === context else { return }
-            self.finishFolderPageReturn(context, transition: transition, animated: animated)
+            guard let self, let context, folderItemDragSession === context else {
+                return
+            }
+            finishFolderPageReturn(context, transition: transition, animated: animated)
         }
         animateFolderPageReturn(transition, animated: animated, finishPageReturn: finishPageReturn)
     }
@@ -183,17 +185,20 @@ extension LaunchpadRootView {
         restored.layer.position = resting
         CATransaction.commit()
 
-        self.folderPaging.selectPage(context.sourcePage)
-        if let outgoing { self.detachFolderButtons(from: outgoing) }
-        self.folderPaging.surfaces.removeAll(keepingCapacity: true)
-        self.folderPaging.surfaces[context.sourcePage] = restored
-        self.folderPresentation.folderPresentations = restored.presentations
-        self.updateFolderPageIndicator(pageCount: metrics.pageCount)
+        folderPaging.selectPage(context.sourcePage)
+        if let outgoing {
+            detachFolderButtons(from: outgoing)
+        }
+        folderPaging.surfaces.removeAll(keepingCapacity: true)
+        folderPaging.surfaces[context.sourcePage] = restored
+        folderPresentation.folderPresentations = restored.presentations
+        updateFolderPageIndicator(pageCount: metrics.pageCount)
 
         let sourceLocalIndex = context.sourceAbsoluteIndex - context.sourcePage * metrics.itemsPerPage
         let destination =
-            self.folderPageItemFrames(
-                localIndex: sourceLocalIndex, visibleCount: restored.applications.count, metrics: metrics)?.cell.center
+            folderPageItemFrames(
+                localIndex: sourceLocalIndex, visibleCount: restored.applications.count, metrics: metrics
+            )?.cell.center
             ?? context.sourceEntry.frames.cell.center
         let style = LaunchpadVisualStyle.dragCompletionTransition(kind: .rollback)
         let duration = animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? style.duration : 0
@@ -211,14 +216,19 @@ extension LaunchpadRootView {
         CATransaction.commit()
 
         Task { @MainActor [weak self, weak context] in
-            guard let self, let context else { return }
-            if duration > 0 { try? await Task.sleep(for: .seconds(duration)) }
-            self.finishFolderRollbackLanding(context, transition: transition)
+            guard let self, let context else {
+                return
+            }
+            if duration > 0 {
+                try? await Task.sleep(for: .seconds(duration))
+            }
+            finishFolderRollbackLanding(context, transition: transition)
         }
     }
 
     func finishFolderRollbackLanding(
-        _ context: FolderItemDragSession, transition: FolderRollbackTransition) {
+        _ context: FolderItemDragSession, transition: FolderRollbackTransition
+    ) {
         let restored = transition.restored
         let metrics = transition.metrics
         let baselineFolder = transition.baselineFolder
@@ -227,27 +237,27 @@ extension LaunchpadRootView {
         CATransaction.setDisableActions(true)
         context.proxyLayer.removeAllAnimations()
         context.proxyLayer.removeFromSuperlayer()
-        self.folderHiddenApplicationID = nil
-        if case .application(let sourceApplication) = context.sourceEntry.item,
-            let livePresentation = restored.presentations.first(where: {
-                $0.button.application.id == sourceApplication.id
-            }) {
+        folderHiddenApplicationID = nil
+        if case let .application(sourceApplication) = context.sourceEntry.item,
+           let livePresentation = restored.presentations.first(where: {
+               $0.button.application.id == sourceApplication.id
+           }) {
             livePresentation.tileLayer.opacity = 1
-            self.attachFolderButtons(to: restored, hidden: false)
+            attachFolderButtons(to: restored, hidden: false)
         }
         if restored.presentations.contains(where: { $0.button === context.trackingButton }) {
             context.trackingButton.endPointerTrackingWithoutCallback()
             context.trackingButton.isHidden = false
             context.trackingButton.isEnabled = true
-            self.dragInteraction.preserve(nil)
+            dragInteraction.preserve(nil)
         } else {
-            self.retireFolderTrackingButtonAfterPointerCallback(context.trackingButton)
+            retireFolderTrackingButtonAfterPointerCallback(context.trackingButton)
         }
         CATransaction.commit()
-        self.folderItemDragSession = nil
-        self.pendingFolderPress = nil
-        self.dragInteraction.finish()
-        self.stageAdjacentFolderPageSurfaces(folder: baselineFolder, metrics: metrics, scale: scale)
+        folderItemDragSession = nil
+        pendingFolderPress = nil
+        dragInteraction.finish()
+        stageAdjacentFolderPageSurfaces(folder: baselineFolder, metrics: metrics, scale: scale)
     }
 
     func animateFolderPageReturn(
@@ -277,10 +287,33 @@ extension LaunchpadRootView {
         let outgoingEnd = CGPoint(x: resting.x - visualDirection * width, y: resting.y)
         outgoing?.layer.position = outgoingEnd
         restored.layer.position = resting
-        if let outgoing { outgoing.layer.add(animation(resting, outgoingEnd), forKey: "folderCrossPageRollbackOut") }
+        if let outgoing {
+            outgoing.layer.add(animation(resting, outgoingEnd), forKey: "folderCrossPageRollbackOut")
+        }
         restored.layer.add(
             animation(CGPoint(x: resting.x + visualDirection * width, y: resting.y), resting),
-            forKey: "folderCrossPageRollbackIn")
+            forKey: "folderCrossPageRollbackIn"
+        )
+        CATransaction.commit()
+    }
+}
+
+extension LaunchpadRootView {
+    private func stageFolderRollback(
+        outgoing: FolderPageSurface?, restored: FolderPageSurface, resting: CGPoint,
+        offset: CGFloat, viewportLayer: CALayer
+    ) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        outgoing?.layer.removeAllAnimations()
+        outgoing?.layer.position = resting
+        outgoing?.layer.isHidden = false
+        restored.layer.removeAllAnimations()
+        restored.layer.position = CGPoint(x: resting.x + offset, y: resting.y)
+        restored.layer.isHidden = false
+        if restored.layer.superlayer == nil {
+            viewportLayer.addSublayer(restored.layer)
+        }
         CATransaction.commit()
     }
 }

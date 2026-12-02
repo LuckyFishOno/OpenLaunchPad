@@ -22,13 +22,19 @@ extension LaunchpadSearchField {
         needsLayout = true
     }
 
-    var activeFieldEditor: NSTextView? { textField.currentEditor() as? NSTextView }
+    var activeFieldEditor: NSTextView? {
+        textField.currentEditor() as? NSTextView
+    }
 
     var hasTextForPlaceholderSuppression: Bool {
         // The control value is authoritative after commit.
-        if !textField.stringValue.isEmpty { return true }
+        if !textField.stringValue.isEmpty {
+            return true
+        }
 
-        guard let editor = activeFieldEditor else { return false }
+        guard let editor = activeFieldEditor else {
+            return false
+        }
 
         // `hasMarkedText()` is the semantic IME signal. Checking editor.string
         // as well covers the tiny transition window between insertion and the
@@ -37,11 +43,15 @@ extension LaunchpadSearchField {
     }
 
     func installFieldEditorObservationIfNeeded() {
-        guard let editor = activeFieldEditor else { return }
+        guard let editor = activeFieldEditor else {
+            return
+        }
 
         let storage = editor.textStorage
 
-        if observedFieldEditor === editor, observedFieldEditorTextStorage === storage { return }
+        if observedFieldEditor === editor, observedFieldEditorTextStorage === storage {
+            return
+        }
 
         stopFieldEditorObservation()
 
@@ -50,7 +60,8 @@ extension LaunchpadSearchField {
 
         // NSTextDidChange is the high-level signal from the field editor.
         NotificationCenter.default.addObserver(
-            self, selector: #selector(fieldEditorDidChange(_:)), name: NSText.didChangeNotification, object: editor)
+            self, selector: #selector(fieldEditorDidChange(_:)), name: NSText.didChangeNotification, object: editor
+        )
 
         // IMEs can update marked characters/attributes in NSTextStorage before
         // the NSTextField's committed string changes. Observe TextKit directly
@@ -58,7 +69,8 @@ extension LaunchpadSearchField {
         if let storage {
             NotificationCenter.default.addObserver(
                 self, selector: #selector(fieldEditorTextStorageDidProcessEditing(_:)),
-                name: NSTextStorage.didProcessEditingNotification, object: storage)
+                name: NSTextStorage.didProcessEditingNotification, object: storage
+            )
         }
     }
 
@@ -69,7 +81,8 @@ extension LaunchpadSearchField {
 
         if let storage = observedFieldEditorTextStorage {
             NotificationCenter.default.removeObserver(
-                self, name: NSTextStorage.didProcessEditingNotification, object: storage)
+                self, name: NSTextStorage.didProcessEditingNotification, object: storage
+            )
         }
 
         observedFieldEditor = nil
@@ -78,8 +91,10 @@ extension LaunchpadSearchField {
 
     @objc func fieldEditorDidChange(_ notification: Notification) {
         guard let editor = observedFieldEditor, notification.object as AnyObject? === editor,
-            activeFieldEditor === editor
-        else { return }
+              activeFieldEditor === editor
+        else {
+            return
+        }
 
         // Presentation only. Do NOT call onTextChanged here: marked text is not
         // a committed search query yet.
@@ -88,8 +103,10 @@ extension LaunchpadSearchField {
 
     @objc func fieldEditorTextStorageDidProcessEditing(_ notification: Notification) {
         guard let editor = observedFieldEditor, let storage = observedFieldEditorTextStorage,
-            notification.object as AnyObject? === storage, activeFieldEditor === editor
-        else { return }
+              notification.object as AnyObject? === storage, activeFieldEditor === editor
+        else {
+            return
+        }
 
         // `setMarkedText` mutates the editor's text storage. By observing this
         // transaction we update the placeholder in the same run-loop turn as
@@ -99,11 +116,14 @@ extension LaunchpadSearchField {
 
     func beginEditingPresentation() {
         NSObject.cancelPreviousPerformRequests(
-            withTarget: self, selector: #selector(reconcileEditingPresentation), object: nil)
+            withTarget: self, selector: #selector(reconcileEditingPresentation), object: nil
+        )
 
         // mouseDown, becomeFirstResponder and NSTextFieldDelegate can all report
         // the same focus edge. Only the FIRST edge is allowed to change motion.
-        guard !isEditing else { return }
+        guard !isEditing else {
+            return
+        }
 
         layoutSubtreeIfNeeded()
 
@@ -125,7 +145,9 @@ extension LaunchpadSearchField {
     }
 
     func animateContentTranslation(from startX: CGFloat, to endX: CGFloat) {
-        guard let layer = searchContentView.layer else { return }
+        guard let layer = searchContentView.layer else {
+            return
+        }
 
         contentMotionGeneration &+= 1
         let generation = contentMotionGeneration
@@ -156,9 +178,11 @@ extension LaunchpadSearchField {
         layer.add(animation, forKey: Metrics.focusSlideAnimationKey)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.02) { [weak self] in
-            guard let self, generation == self.contentMotionGeneration else { return }
+            guard let self, generation == contentMotionGeneration else {
+                return
+            }
 
-            self.searchContentView.layer?.removeAnimation(forKey: Metrics.focusSlideAnimationKey)
+            searchContentView.layer?.removeAnimation(forKey: Metrics.focusSlideAnimationKey)
         }
     }
 
@@ -168,12 +192,15 @@ extension LaunchpadSearchField {
             1,
             abs(
                 centeredContentTranslationX(
-                    isRightToLeft: userInterfaceLayoutDirection == .rightToLeft, visualWidth: content.visualWidth)))
+                    isRightToLeft: userInterfaceLayoutDirection == .rightToLeft, visualWidth: content.visualWidth
+                )
+            )
+        )
         let fraction = min(1, distance / fullDistance)
 
         return max(
-            Metrics.minimumInterruptedSlideDuration, Metrics.focusSlideDuration * CFTimeInterval(pow(fraction, 0.72)))
-
+            Metrics.minimumInterruptedSlideDuration, Metrics.focusSlideDuration * CFTimeInterval(pow(fraction, 0.72))
+        )
     }
 
     // Visual translation is read from the presentation sublayerTransform
@@ -202,7 +229,11 @@ extension LaunchpadSearchField {
 
         let endX = modelContentTranslationX()
 
-        if shouldAnimate { animateContentTranslation(from: startX, to: endX) } else { cancelContentMotionAnimation() }
+        if shouldAnimate {
+            animateContentTranslation(from: startX, to: endX)
+        } else {
+            cancelContentMotionAnimation()
+        }
     }
 
     func clearSearch() {
@@ -211,7 +242,9 @@ extension LaunchpadSearchField {
         focus(in: window)
     }
 
-    @objc func clearButtonPressed() { clearSearch() }
+    @objc func clearButtonPressed() {
+        clearSearch()
+    }
 
     /// Hidden when this copy cannot update itself; disabled during an update.
     func refreshUpdateMenuItem() {
@@ -223,11 +256,16 @@ extension LaunchpadSearchField {
         refreshUpdateMenuItem()
         let menuOrigin = NSPoint(
             x: settingsButton.frame.maxX - settingsMenu.size.width,
-            y: settingsButton.frame.minY - Metrics.accessorySpacing)
+            y: settingsButton.frame.minY - Metrics.accessorySpacing
+        )
         settingsMenu.popUp(positioning: nil, at: menuOrigin, in: self)
     }
 
-    @objc func checkForUpdatesMenuItemPressed() { onCheckForUpdatesRequested?() }
+    @objc func checkForUpdatesMenuItemPressed() {
+        onCheckForUpdatesRequested?()
+    }
 
-    @objc func resetLaunchpadMenuItemPressed() { onResetRequested?() }
+    @objc func resetLaunchpadMenuItemPressed() {
+        onResetRequested?()
+    }
 }

@@ -14,7 +14,9 @@ struct BundleInfoReader {
     /// applications, and for bundles whose Info.plist has not been copied yet.
     init?(bundleURL: URL) {
         let contents = bundleURL.appendingPathComponent("Contents", isDirectory: true)
-        guard let info = Self.dictionary(at: contents.appendingPathComponent("Info.plist")) else { return nil }
+        guard let info = Self.dictionary(at: contents.appendingPathComponent("Info.plist")) else {
+            return nil
+        }
         self.info = info
         localizedInfo = Self.localizedInfo(
             resources: contents.appendingPathComponent("Resources", isDirectory: true),
@@ -22,12 +24,16 @@ struct BundleInfoReader {
         )
     }
 
-    var bundleIdentifier: String? { info["CFBundleIdentifier"] as? String }
+    var bundleIdentifier: String? {
+        info["CFBundleIdentifier"] as? String
+    }
 
     func string(forKey key: String) -> String? {
         for source in [localizedInfo, info] {
             for candidate in ["\(key)-macos", key] {
-                if let value = source[candidate] as? String, !value.isEmpty { return value }
+                if let value = source[candidate] as? String, !value.isEmpty {
+                    return value
+                }
             }
         }
         return nil
@@ -41,9 +47,13 @@ struct BundleInfoReader {
         localizations.subtract(["Base", "LocProvenance"])
 
         for localization in preferred(localizations, developmentRegion: developmentRegion) {
-            if let values = table[localization] as? [String: Any] { return values }
+            if let values = table[localization] as? [String: Any] {
+                return values
+            }
             let strings = resources.appendingPathComponent("\(localization).lproj/InfoPlist.strings")
-            if let values = dictionary(at: strings) { return values }
+            if let values = dictionary(at: strings) {
+                return values
+            }
         }
         return [:]
     }
@@ -51,16 +61,22 @@ struct BundleInfoReader {
     /// `Bundle` gives other bundles the language the running application uses,
     /// so a name read here does not change language after an update.
     private static func preferred(_ localizations: Set<String>, developmentRegion: String?) -> [String] {
-        guard !localizations.isEmpty else { return [] }
+        guard !localizations.isEmpty else {
+            return []
+        }
         var result = Bundle.preferredLocalizations(
             from: localizations.sorted(), forPreferences: Bundle.main.preferredLocalizations
         )
-        if let developmentRegion, !result.contains(developmentRegion) { result.append(developmentRegion) }
+        if let developmentRegion, !result.contains(developmentRegion) {
+            result.append(developmentRegion)
+        }
         return result
     }
 
     private static func dictionary(at url: URL) -> [String: Any]? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
+        guard let data = try? Data(contentsOf: url) else {
+            return nil
+        }
         return (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any]
     }
 }

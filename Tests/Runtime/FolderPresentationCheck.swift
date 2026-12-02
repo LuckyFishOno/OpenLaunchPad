@@ -42,11 +42,15 @@ import QuartzCore
         check(owner.folderOverlayLayer.sublayers?.isEmpty != false, "Cleanup releases attached layers")
         check(owner.folderOverlayLayer.animationKeys()?.isEmpty != false, "Cleanup removes overlay animations")
         check(owner.folderOverlayLayer.isHidden && owner.folderOverlayLayer.opacity == 1, "Overlay is ready for reuse")
-        check(owner.folderContentAnimationLayer == nil && owner.folderDimAnimationLayer == nil,
-            "Animation layers release")
+        check(
+            owner.folderContentAnimationLayer == nil && owner.folderDimAnimationLayer == nil,
+            "Animation layers release"
+        )
         check(owner.folderAnimationSourceFrame == nil, "Old source geometry is released")
-        check(owner.folderTitleEditor == nil && editor.superview == nil && editor.delegate == nil,
-            "Editor detaches safely")
+        check(
+            owner.folderTitleEditor == nil && editor.superview == nil && editor.delegate == nil,
+            "Editor detaches safely"
+        )
         check(owner.folderTitleLayer == nil && owner.folderTitleFrame == .zero, "Title resources reset")
         check(owner.folderTitleHitFrame == .zero, "Old title hit region is removed")
         owner.clearOverlay()
@@ -59,10 +63,12 @@ import QuartzCore
         func presentation(_ name: String) -> AppTilePresentation {
             let app = ApplicationRecord(
                 displayName: name, bundleIdentifier: "test.folder.\(name)",
-                bundleURL: URL(fileURLWithPath: "/Applications/\(name).app"))
+                bundleURL: URL(fileURLWithPath: "/Applications/\(name).app")
+            )
             return AppTilePresentation(
                 tileLayer: CALayer(), selectionLayer: CALayer(), iconLayer: CALayer(), labelLayer: CATextLayer(),
-                button: AppTileButton(application: app))
+                button: AppTileButton(application: app)
+            )
         }
         let tracked = presentation("Tracked")
         let other = presentation("Other")
@@ -77,6 +83,7 @@ import QuartzCore
         check(tracked.button.superview === host, "Overlay cleanup cannot steal pointer ownership")
         tracked.button.removeFromSuperview()
     }
+
     @MainActor private static func checkAnimationOwnership(_ check: (Bool, String) -> Void) {
         let owner = FolderPresentation()
         let layer = CALayer()
@@ -84,18 +91,25 @@ import QuartzCore
         owner.folderContentAnimationLayer = layer
         let generation = owner.folderAnimationGeneration
         check(owner.isCurrentAnimation(generation, contentLayer: layer), "Current layer and generation are accepted")
-        check(!owner.isCurrentAnimation(generation, contentLayer: CALayer()),
-              "Another layer cannot finish this opening")
+        check(
+            !owner.isCurrentAnimation(generation, contentLayer: CALayer()),
+            "Another layer cannot finish this opening"
+        )
         owner.invalidateAnimation()
-        check(!owner.finishOpening(generation: generation, contentLayer: layer),
-              "Stale opening cannot retire new visuals")
+        check(
+            !owner.finishOpening(generation: generation, contentLayer: layer),
+            "Stale opening cannot retire new visuals"
+        )
         check(layer.shouldRasterize, "Rejected callback leaves raster ownership intact")
-        check(owner.finishOpening(generation: owner.folderAnimationGeneration, contentLayer: layer),
-              "Current opening retires animation resources")
+        check(
+            owner.finishOpening(generation: owner.folderAnimationGeneration, contentLayer: layer),
+            "Current opening retires animation resources"
+        )
         check(!layer.shouldRasterize && layer.rasterizationScale == 1, "Resting content releases parent raster cache")
         owner.clearOverlay()
-        check(!owner.isCurrentAnimation(owner.folderAnimationGeneration, contentLayer: layer),
-              "Released layers reject late animation completion")
+        check(
+            !owner.isCurrentAnimation(owner.folderAnimationGeneration, contentLayer: layer),
+            "Released layers reject late animation completion"
+        )
     }
-
 }

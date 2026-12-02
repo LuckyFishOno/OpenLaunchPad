@@ -11,7 +11,9 @@ struct SplitFolderLedger: Sendable {
     private let grace: TimeInterval
     private var folders: [UUID: (folder: LauncherFolder, since: TimeInterval)] = [:]
 
-    init(grace: TimeInterval) { self.grace = grace }
+    init(grace: TimeInterval) {
+        self.grace = grace
+    }
 
     mutating func apply(
         to pages: [[LauncherLayoutItem]],
@@ -36,7 +38,9 @@ struct SplitFolderLedger: Sendable {
                 folders[id] = nil
                 continue
             }
-            guard present.count >= 2 else { continue }
+            guard present.count >= 2 else {
+                continue
+            }
             var restored = folder
             restored.applications = folder.applications.filter { present.contains($0.identity) }
             pages = Self.replace(present, with: .folder(restored), in: pages)
@@ -55,7 +59,7 @@ struct SplitFolderLedger: Sendable {
             var items: [LauncherLayoutItem] = []
             for item in page {
                 guard case let .folder(folder) = item,
-                    let remaining = Self.onlyAvailable(in: folder, available: available)
+                      let remaining = Self.onlyAvailable(in: folder, available: available)
                 else {
                     items.append(item)
                     continue
@@ -77,15 +81,19 @@ struct SplitFolderLedger: Sendable {
     }
 
     private static func topLevelApplications(in pages: [[LauncherLayoutItem]]) -> [ApplicationIdentity] {
-        pages.flatMap { $0 }.compactMap { item in
-            guard case let .application(reference) = item else { return nil }
+        pages.flatMap(\.self).compactMap { item in
+            guard case let .application(reference) = item else {
+                return nil
+            }
             return reference.identity
         }
     }
 
     private static func contains(folder id: UUID, in pages: [[LauncherLayoutItem]]) -> Bool {
-        pages.flatMap { $0 }.contains { item in
-            guard case let .folder(folder) = item else { return false }
+        pages.flatMap(\.self).contains { item in
+            guard case let .folder(folder) = item else {
+                return false
+            }
             return folder.id == id
         }
     }

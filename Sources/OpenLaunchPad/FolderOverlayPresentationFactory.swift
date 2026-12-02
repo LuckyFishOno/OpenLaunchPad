@@ -22,10 +22,10 @@ import QuartzCore
         // every transformed frame, which is particularly expensive on 4K.
         panelLayer.shadowPath = CGPath(
             roundedRect: panelLayer.bounds, cornerWidth: panelLayer.cornerRadius, cornerHeight: panelLayer.cornerRadius,
-            transform: nil)
+            transform: nil
+        )
 
         contentLayer.addSublayer(panelLayer)
-
     }
 
     static func addTitle(
@@ -48,10 +48,12 @@ import QuartzCore
         contentLayer.addSublayer(titleLayer)
         let measuredTitleWidth = ceil((folder.title as NSString).size(withAttributes: [.font: titleFont]).width)
         let titleHitWidth = min(
-            metrics.titleFrame.width, max(88 * folderVisualScale, measuredTitleWidth + 28 * folderVisualScale))
+            metrics.titleFrame.width, max(88 * folderVisualScale, measuredTitleWidth + 28 * folderVisualScale)
+        )
         let hitFrame = CGRect(
             x: metrics.titleFrame.midX - titleHitWidth / 2, y: metrics.titleFrame.minY, width: titleHitWidth,
-            height: metrics.titleFrame.height)
+            height: metrics.titleFrame.height
+        )
 
         return (titleLayer, hitFrame)
     }

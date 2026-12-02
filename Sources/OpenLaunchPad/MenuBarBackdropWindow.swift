@@ -12,7 +12,9 @@ final class MenuBarBackdropWindow: NSWindow {
 
     // Fade the entire menu continuation with the main presentation. Fading
     // only wallpaperLayer leaves its opaque desktop underlay visible first.
-    var transitionLayer: CALayer? { clippingView.layer }
+    var transitionLayer: CALayer? {
+        clippingView.layer
+    }
 
     init() {
         super.init(contentRect: .zero, styleMask: .borderless, backing: .buffered, defer: false)
@@ -43,10 +45,15 @@ final class MenuBarBackdropWindow: NSWindow {
         contentView = clippingView
     }
 
-    override var canBecomeKey: Bool { false }
-    override var canBecomeMain: Bool { false }
+    override var canBecomeKey: Bool {
+        false
+    }
 
-    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+    override var canBecomeMain: Bool {
+        false
+    }
+
+    override func constrainFrameRect(_ frameRect: NSRect, to _: NSScreen?) -> NSRect {
         // This surface deliberately occupies the menu region, not visibleFrame.
         frameRect
     }

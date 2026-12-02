@@ -76,14 +76,20 @@ class PointerTrackingTileButton: NSButton {
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
-        guard let superview else { return nil }
+        guard let superview else {
+            return nil
+        }
         let localPoint = convert(point, from: superview)
-        guard containsClickablePoint(localPoint) else { return nil }
+        guard containsClickablePoint(localPoint) else {
+            return nil
+        }
         return super.hitTest(point)
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard isEnabled else { return }
+        guard isEnabled else {
+            return
+        }
         if isTrackingPointer {
             cancelPointerTracking()
         }
@@ -96,7 +102,9 @@ class PointerTrackingTileButton: NSButton {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard let pointerDownLocationInWindow else { return }
+        guard let pointerDownLocationInWindow else {
+            return
+        }
 
         let translation = translation(
             from: pointerDownLocationInWindow,
@@ -111,7 +119,9 @@ class PointerTrackingTileButton: NSButton {
     }
 
     override func mouseUp(with event: NSEvent) {
-        guard let pointerDownLocationInWindow else { return }
+        guard let pointerDownLocationInWindow else {
+            return
+        }
 
         let translation = translation(
             from: pointerDownLocationInWindow,
@@ -144,13 +154,17 @@ class PointerTrackingTileButton: NSButton {
     }
 
     override func accessibilityPerformPress() -> Bool {
-        guard isEnabled else { return false }
+        guard isEnabled else {
+            return false
+        }
         performClick(nil)
         return true
     }
 
     func cancelPointerTracking() {
-        guard isTrackingPointer else { return }
+        guard isTrackingPointer else {
+            return
+        }
         resetPointerTracking()
         onPointerCancelled?()
     }
@@ -161,7 +175,9 @@ class PointerTrackingTileButton: NSButton {
     // private mouse-down state without invoking onPointerCancelled a second time
     // when removeFromSuperview() calls viewWillMove(toWindow: nil).
     func endPointerTrackingWithoutCallback() {
-        guard isTrackingPointer else { return }
+        guard isTrackingPointer else {
+            return
+        }
         resetPointerTracking()
     }
 
@@ -234,7 +250,9 @@ private extension PointerTrackingTileButton {
     }
 
     func updateDragActivation(with translation: CGVector) {
-        guard !hasExceededDragActivationDistance else { return }
+        guard !hasExceededDragActivationDistance else {
+            return
+        }
         hasExceededDragActivationDistance = hypot(translation.dx, translation.dy)
             >= InteractionMetrics.dragActivationDistance
     }

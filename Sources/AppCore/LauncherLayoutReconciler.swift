@@ -132,7 +132,9 @@ private struct ReconciliationAccumulator {
         // Reconcile each page in place. Uninstalls/dissolved folders must not
         // compact later pages backward into the newly created vacancies.
         var result = pages.map { page in page.flatMap { reconcile($0) } }
-        if result.isEmpty { result = [[]] }
+        if result.isEmpty {
+            result = [[]]
+        }
         for application in catalog where claimedApplications.insert(application.id).inserted {
             result[result.count - 1].append(.application(LauncherApplicationReference(application: application)))
             report.addedApplications.append(application.id)

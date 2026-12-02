@@ -3,6 +3,7 @@ import LayoutCore
 import QuartzCore
 
 @MainActor final class LaunchpadWindow: NSWindow {
+    private typealias TransitionMetrics = LaunchpadWindowTransitionMetrics
     // OPENLAUNCHPAD_NATIVE_DOCK_TRANSITION_V3_RADIAL
     //
     // The 58 fps native reference uses asymmetric opening and closing curves.
@@ -32,40 +33,6 @@ import QuartzCore
         let generation: Int
     }
 
-    private enum TransitionMetrics {
-        // The clean second opening in the supplied 58 fps recording reaches
-        // the fully-resolved launcher in roughly 13 frames:
-        //
-        //     13 / 58 = 0.2241 s
-        //
-        // Give the closing transition a longer interval for app launches.
-        static let openDuration: CFTimeInterval = 13.0 / 58.0
-        static let closeDuration: CFTimeInterval = 0.27
-
-        // For a rapid reversal we still need enough compositor time to avoid
-        // creating a one-frame discontinuity.
-        static let minimumReversalDuration: CFTimeInterval = 2.0 / 58.0
-
-        static let opacityAnimationKey = "OpenLaunchPad.nativeWindowVisibility"
-
-        static let spatialAnimationKey = "OpenLaunchPad.nativeRadialMotion"
-
-        // A restrained overscan is enough to make edge items visibly travel
-        // farther than center items without cropping the final resting layout.
-        static let dispersedScale: CGFloat = 1.085
-
-        // Measured visual progression from the supplied native reference.
-        // Each value represents the launcher-visible fraction at one
-        // equally-spaced point in the 13-frame transition.
-        static let openOpacityCurve: [Float] = [
-            0.000, 0.064, 0.108, 0.161, 0.223, 0.293, 0.364, 0.447, 0.534, 0.621, 0.713, 0.818, 0.940, 1.000,
-        ]
-
-        static let closeOpacityCurve: [Float] = [
-            1.000, 0.702, 0.614, 0.525, 0.443, 0.364, 0.294, 0.232, 0.171, 0.117, 0.077, 0.039, 0.014, 0.000,
-        ]
-    }
-
     private var presentationState: PresentationState = .hidden
     private var transitionGeneration = 0
 
@@ -76,12 +43,16 @@ import QuartzCore
     private weak var pointerTrackingTileButton: PointerTrackingTileButton?
 
     func beginTilePointerTracking(_ button: PointerTrackingTileButton) {
-        if let previous = pointerTrackingTileButton, previous !== button { previous.cancelPointerTracking() }
+        if let previous = pointerTrackingTileButton, previous !== button {
+            previous.cancelPointerTracking()
+        }
         pointerTrackingTileButton = button
     }
 
     func endTilePointerTracking(_ button: PointerTrackingTileButton) {
-        if pointerTrackingTileButton === button { pointerTrackingTileButton = nil }
+        if pointerTrackingTileButton === button {
+            pointerTrackingTileButton = nil
+        }
     }
 
     override func sendEvent(_ event: NSEvent) {
@@ -109,11 +80,15 @@ import QuartzCore
     // The entire menu-region cover shares the main window's opacity curve.
     weak var synchronizedBackdropLayer: CALayer?
 
-    override var canBecomeKey: Bool { true }
+    override var canBecomeKey: Bool {
+        true
+    }
 
-    override var canBecomeMain: Bool { true }
+    override var canBecomeMain: Bool {
+        true
+    }
 
-    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+    override func constrainFrameRect(_ frameRect: NSRect, to _: NSScreen?) -> NSRect {
         // The desktop canvas includes menu, Dock and notch regions. Those
         // reservations constrain controls in LayoutCore, not this window.
         frameRect
@@ -158,17 +133,21 @@ import QuartzCore
         let segment = OpacityCurveSegment.make(curve: TransitionMetrics.openOpacityCurve, startingAt: startOpacity)
 
         let duration = max(
-            TransitionMetrics.minimumReversalDuration, TransitionMetrics.openDuration * segment.remainingTimeFraction)
+            TransitionMetrics.minimumReversalDuration, TransitionMetrics.openDuration * segment.remainingTimeFraction
+        )
 
         animateVisibility(
             layer: layer,
             transition: VisibilityTransition(
                 segment: segment, finalOpacity: 1, startSpatial: startSpatial, finalScale: 1, isOpening: true,
-                duration: duration, generation: generation)
+                duration: duration, generation: generation
+            )
         ) { [weak self] in
-            guard let self, self.transitionGeneration == generation else { return }
+            guard let self, transitionGeneration == generation else {
+                return
+            }
 
-            self.presentationState = .visible
+            presentationState = .visible
         }
     }
 
@@ -203,28 +182,33 @@ import QuartzCore
         let segment = OpacityCurveSegment.make(curve: TransitionMetrics.closeOpacityCurve, startingAt: startOpacity)
 
         let duration = max(
-            TransitionMetrics.minimumReversalDuration, TransitionMetrics.closeDuration * segment.remainingTimeFraction)
+            TransitionMetrics.minimumReversalDuration, TransitionMetrics.closeDuration * segment.remainingTimeFraction
+        )
 
         animateVisibility(
             layer: layer,
             transition: VisibilityTransition(
                 segment: segment, finalOpacity: 0, startSpatial: startSpatial,
                 finalScale: TransitionMetrics.dispersedScale, isOpening: false, duration: duration,
-                generation: generation)
+                generation: generation
+            )
         ) { [weak self] in
-            guard let self, self.transitionGeneration == generation else { return }
+            guard let self, transitionGeneration == generation else {
+                return
+            }
 
-            self.completeDismissal()
+            completeDismissal()
         }
     }
 
     private func completeDismissal() {
-        if let layer = transitionLayer { setSpatialScale(1, foregroundLayer: layer) }
+        if let layer = transitionLayer {
+            setSpatialScale(1, foregroundLayer: layer)
+        }
         orderOut(nil)
         presentationState = .hidden
         onDidHide?()
     }
-
 }
 
 // Layer state and animation construction stay together so opening, dismissal,
@@ -260,7 +244,9 @@ extension LaunchpadWindow {
     }
 
     private var transitionLayer: CALayer? {
-        guard let contentView else { return nil }
+        guard let contentView else {
+            return nil
+        }
 
         contentView.wantsLayer = true
         return contentView.layer
@@ -292,13 +278,17 @@ extension LaunchpadWindow {
     private func spatialSnapshot(scale: CGFloat) -> SpatialSnapshot {
         SpatialSnapshot(
             foreground: centeredTransform(for: transitionLayer, scale: scale),
-            background: centeredTransform(for: counterScaledBackgroundLayer, scale: 1 / scale))
+            background: centeredTransform(for: counterScaledBackgroundLayer, scale: 1 / scale)
+        )
     }
 
     private func centeredTransform(for layer: CALayer?, scale: CGFloat) -> CATransform3D {
-        guard let layer else { return CATransform3DIdentity }
+        guard let layer else {
+            return CATransform3DIdentity
+        }
         return CATransform3DMakeAffineTransform(
-            CenteredPresentationTransform.make(bounds: layer.bounds, anchorPoint: layer.anchorPoint, scale: scale))
+            CenteredPresentationTransform.make(bounds: layer.bounds, anchorPoint: layer.anchorPoint, scale: scale)
+        )
     }
 
     private func setSpatialScale(_ scale: CGFloat, foregroundLayer: CALayer) {
@@ -309,7 +299,9 @@ extension LaunchpadWindow {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         foregroundLayer.transform = snapshot.foreground
-        if let background = snapshot.background { counterScaledBackgroundLayer?.transform = background }
+        if let background = snapshot.background {
+            counterScaledBackgroundLayer?.transform = background
+        }
         CATransaction.commit()
     }
 
@@ -339,17 +331,19 @@ extension LaunchpadWindow {
 
         let animation = makeOpacityAnimation(transition)
         let foregroundMotion = makeSpatialAnimation(
-            from: transition.startSpatial.foreground, to: finalSpatial.foreground, transition: transition)
+            from: transition.startSpatial.foreground, to: finalSpatial.foreground, transition: transition
+        )
         let backgroundMotion = makeSpatialAnimation(
-            from: transition.startSpatial.background, to: finalSpatial.background, transition: transition)
+            from: transition.startSpatial.background, to: finalSpatial.background, transition: transition
+        )
 
         CATransaction.begin()
 
         CATransaction.setCompletionBlock { [weak self] in
-
             Task { @MainActor [weak self] in
-
-                guard let self, self.transitionGeneration == transition.generation else { return }
+                guard let self, transitionGeneration == transition.generation else {
+                    return
+                }
 
                 completion()
             }
@@ -389,7 +383,9 @@ extension LaunchpadWindow {
     }
 
     private func radialTimingFunction(isOpening: Bool) -> CAMediaTimingFunction {
-        if isOpening { return CAMediaTimingFunction(controlPoints: 0.18, 0.72, 0.22, 1) }
+        if isOpening {
+            return CAMediaTimingFunction(controlPoints: 0.18, 0.72, 0.22, 1)
+        }
 
         return CAMediaTimingFunction(controlPoints: 0.55, 0, 0.84, 0.30)
     }

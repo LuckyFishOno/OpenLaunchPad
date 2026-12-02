@@ -38,7 +38,9 @@ extension LaunchpadRootView {
             entry.selectionLayer.setAffineTransform(
                 .init(
                     scaleX: FolderMergeVisualMetrics.appTargetFrameScale,
-                    y: FolderMergeVisualMetrics.appTargetFrameScale))
+                    y: FolderMergeVisualMetrics.appTargetFrameScale
+                )
+            )
             entry.selectionLayer.opacity = 1
             entry.iconLayer.opacity = 1
             entry.iconLayer.setAffineTransform(.identity)
@@ -63,12 +65,14 @@ extension LaunchpadRootView {
 
     func updateDropHighlight(_ target: LauncherDropTarget) {
         let surface = dragSession?.previewSurface ?? activeSurface
-        guard let surface else { return }
+        guard let surface else {
+            return
+        }
 
         let mergeTarget: LauncherLayoutItemIdentifier?
         switch target {
-        case .application(let identity): mergeTarget = .application(identity)
-        case .folder(let folderID): mergeTarget = .folder(folderID)
+        case let .application(identity): mergeTarget = .application(identity)
+        case let .folder(folderID): mergeTarget = .folder(folderID)
         case .insertion, .pageInsertion, .outside: mergeTarget = nil
         }
 
@@ -89,13 +93,17 @@ extension LaunchpadRootView {
         CATransaction.setAnimationDuration(FolderMergeVisualMetrics.transitionDuration)
         CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeOut))
 
-        for entry in surface.entries { applyDropHighlight(to: entry, mergeTarget: mergeTarget) }
+        for entry in surface.entries {
+            applyDropHighlight(to: entry, mergeTarget: mergeTarget)
+        }
 
         CATransaction.commit()
     }
 
     func setMergeLabelOpacity(_ labelLayer: CALayer, to targetOpacity: Float) {
-        guard labelLayer.opacity != targetOpacity else { return }
+        guard labelLayer.opacity != targetOpacity else {
+            return
+        }
 
         let visibleOpacity = labelLayer.presentation()?.opacity ?? labelLayer.opacity
 
@@ -113,7 +121,9 @@ extension LaunchpadRootView {
     }
 
     func updateDragProxyMergeLabel(_ session: LaunchpadDragSession, hidden: Bool) {
-        guard session.isSourceLabelHiddenForMerge != hidden else { return }
+        guard session.isSourceLabelHiddenForMerge != hidden else {
+            return
+        }
         session.isSourceLabelHiddenForMerge = hidden
 
         // Never cross-fade the moving proxy's `contents`. CATransition keeps a
@@ -122,7 +132,9 @@ extension LaunchpadRootView {
         // origin and produces the visible ghost left behind when the drag exits
         // a merge target. Keep the label as its own child layer instead so both
         // icon and label always share the proxy's live position.
-        guard let labelLayer = DragProxyPresentation.dragProxyLabelLayer(session.proxyLayer) else { return }
+        guard let labelLayer = DragProxyPresentation.dragProxyLabelLayer(session.proxyLayer) else {
+            return
+        }
         let targetOpacity: Float = hidden ? 0 : 1
         let visibleOpacity = labelLayer.presentation()?.opacity ?? labelLayer.opacity
 
@@ -140,11 +152,12 @@ extension LaunchpadRootView {
     }
 
     func freezeMergeLandingTarget(
-        _ session: LaunchpadDragSession, surface oldSurface: LaunchpadPageSurface) {
+        _ session: LaunchpadDragSession, surface oldSurface: LaunchpadPageSurface
+    ) {
         let landingTargetID: LauncherLayoutItemIdentifier?
         switch session.target {
-        case .application(let identity): landingTargetID = .application(identity)
-        case .folder(let folderID): landingTargetID = .folder(folderID)
+        case let .application(identity): landingTargetID = .application(identity)
+        case let .folder(folderID): landingTargetID = .folder(folderID)
         case .insertion, .pageInsertion, .outside: landingTargetID = nil
         }
         if let landingTargetID, let landingEntry = oldSurface.entries.first(where: { $0.item.id == landingTargetID }) {
@@ -152,19 +165,22 @@ extension LaunchpadRootView {
         } else {
             session.mergeLandingTargetIconFrame = nil
         }
-
     }
 
     func preMergePageMapping(_ session: LaunchpadDragSession, metrics: GridMetrics)
         -> [LauncherLayoutItemIdentifier: Int] {
-        guard session.hasCrossedPages else { return [:] }
+        guard session.hasCrossedPages else {
+            return [:]
+        }
 
         let preMergeDocument = session.projectedDocument ?? session.projectionBaselineDocument
         let preMergeProjection = pageProjection(metrics: metrics, document: preMergeDocument)
 
         var result: [LauncherLayoutItemIdentifier: Int] = [:]
         for (pageIndex, page) in preMergeProjection.pages.enumerated() {
-            for item in page { result[item.id] = pageIndex }
+            for item in page {
+                result[item.id] = pageIndex
+            }
         }
         return result
     }

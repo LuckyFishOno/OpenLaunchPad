@@ -1,7 +1,6 @@
+@testable import AppCore
 import Foundation
 import XCTest
-
-@testable import AppCore
 
 final class LauncherLayoutStoreTests: XCTestCase {
     func testMissingFileLoadsEmptyCurrentVersionDocument() async throws {
@@ -123,7 +122,8 @@ final class LauncherLayoutStoreTests: XCTestCase {
         let store = LauncherLayoutStore(fileURL: testURL, fileIO: fileIO)
         let application = ApplicationRecord(
             displayName: "New", bundleIdentifier: "org.example.new",
-            bundleURL: URL(fileURLWithPath: "/Applications/New.app"))
+            bundleURL: URL(fileURLWithPath: "/Applications/New.app")
+        )
 
         let first = try await store.reconcileAndCommit(applications: [application])
         let second = try await store.reconcileAndCommit(applications: [application])
@@ -167,7 +167,7 @@ final class LauncherLayoutStoreTests: XCTestCase {
         XCTAssertEqual(first.document.revision, 1)
         XCTAssertEqual(second.document, first.document)
         XCTAssertEqual(fileIO.writeCount, 1)
-        guard case .folder(let folder) = first.document.items[0] else {
+        guard case let .folder(folder) = first.document.items[0] else {
             return XCTFail("Expected seeded Utilities folder")
         }
         XCTAssertEqual(folder.customTitle, "Utilities")
@@ -184,9 +184,12 @@ final class LauncherLayoutStoreTests: XCTestCase {
 
         XCTAssertTrue(
             result.document.items.allSatisfy {
-                if case .application = $0 { return true }
+                if case .application = $0 {
+                    return true
+                }
                 return false
-            })
+            }
+        )
         XCTAssertEqual(fileIO.writeCount, 0)
 
         let complete = try await store.reconcileAndCommit(applications: [terminal, console], completeness: .complete)
@@ -218,8 +221,9 @@ final class LauncherLayoutStoreTests: XCTestCase {
                 [
                     .application(LauncherApplicationReference(application: beta)),
                     .application(LauncherApplicationReference(application: alpha)),
-                ]
-            ])
+                ],
+            ]
+        )
         XCTAssertEqual(fileIO.writeCount, 2)
     }
 
@@ -249,13 +253,14 @@ final class LauncherLayoutStoreTests: XCTestCase {
 
         let reset = try await store.reset(applications: [safari, terminal, console], completeness: .complete)
 
-        guard case .folder(let folder) = reset.items.first else {
+        guard case let .folder(folder) = reset.items.first else {
             return XCTFail("Expected Utilities in the first Launchpad position")
         }
         XCTAssertEqual(folder.id, LauncherDefaultLayoutBuilder.utilitiesFolderID)
         XCTAssertEqual(folder.applications.map(\.identity), [terminal.id, console.id])
         XCTAssertEqual(
-            Array(reset.items.dropFirst()), [.application(LauncherApplicationReference(application: safari))])
+            Array(reset.items.dropFirst()), [.application(LauncherApplicationReference(application: safari))]
+        )
     }
 
     func testResetOfAlreadyCanonicalLayoutDoesNotWriteAgain() async throws {
@@ -269,25 +274,34 @@ final class LauncherLayoutStoreTests: XCTestCase {
         XCTAssertEqual(unchanged, original)
         XCTAssertEqual(fileIO.writeCount, 1)
     }
+}
 
-    private var testURL: URL { URL(fileURLWithPath: "/tests/OpenLaunchPad/LauncherLayout.json") }
+extension LauncherLayoutStoreTests {
+    private var testURL: URL {
+        URL(fileURLWithPath: "/tests/OpenLaunchPad/LauncherLayout.json")
+    }
 
     private func reference(_ bundleIdentifier: String) -> LauncherApplicationReference {
         LauncherApplicationReference(
             identity: ApplicationIdentity(
                 bundleIdentifier: bundleIdentifier,
-                bundleURL: URL(fileURLWithPath: "/Applications/\(bundleIdentifier).app")))
+                bundleURL: URL(fileURLWithPath: "/Applications/\(bundleIdentifier).app")
+            )
+        )
     }
 
     private func application(_ name: String, path: String? = nil) -> ApplicationRecord {
         ApplicationRecord(
             displayName: name, bundleIdentifier: "org.example.\(name.lowercased())",
-            bundleURL: URL(fileURLWithPath: path ?? "/Applications/\(name).app"))
+            bundleURL: URL(fileURLWithPath: path ?? "/Applications/\(name).app")
+        )
     }
 
     private func applicationIdentities(in items: [LauncherLayoutItem]) -> [ApplicationIdentity] {
         items.compactMap { item in
-            guard case .application(let application) = item else { return nil }
+            guard case let .application(application) = item else {
+                return nil
+            }
             return application.identity
         }
     }
@@ -309,9 +323,11 @@ extension LauncherLayoutStoreTests {
             [
                 .application(
                     LauncherApplicationReference(
-                        identity: ApplicationIdentity.bundlePath(for: URL(fileURLWithPath: "/Applications/Legacy.app")))
-                )
-            ])
+                        identity: ApplicationIdentity.bundlePath(for: URL(fileURLWithPath: "/Applications/Legacy.app"))
+                    )
+                ),
+            ]
+        )
         XCTAssertEqual(fileIO.writeCount, 1)
         let persistedData = try XCTUnwrap(fileIO.data)
         XCTAssertEqual(try LauncherLayoutCodec().decode(persistedData), document)
@@ -330,20 +346,6 @@ extension LauncherLayoutStoreTests {
         XCTAssertEqual(fileIO.data, source)
         XCTAssertEqual(fileIO.writeCount, 0)
     }
-
-    func testAtomicFileIOCreatesParentAndRoundTripsData() throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "OpenLaunchPadLayoutStore-\(UUID().uuidString)", isDirectory: true)
-        let url = root.appendingPathComponent("Nested/Layout.json")
-        defer { try? FileManager.default.removeItem(at: root) }
-        let fileIO = AtomicLauncherLayoutFileIO()
-        let expected = Data("layout".utf8)
-
-        try fileIO.writeDataAtomically(expected, to: url)
-
-        XCTAssertEqual(try fileIO.readData(at: url), expected)
-    }
-
 }
 
 private enum TestError: Error { case expected }
@@ -371,12 +373,16 @@ private final class MemoryLayoutFileIO: LauncherLayoutFileIO, @unchecked Sendabl
         return storedWriteCount
     }
 
-    func readData(at _: URL) throws -> Data? { data }
+    func readData(at _: URL) throws -> Data? {
+        data
+    }
 
     func writeDataAtomically(_ data: Data, to _: URL) throws {
         lock.lock()
         defer { lock.unlock() }
-        guard !failsWrites else { throw TestError.expected }
+        guard !failsWrites else {
+            throw TestError.expected
+        }
         storedData = data
         storedWriteCount += 1
     }

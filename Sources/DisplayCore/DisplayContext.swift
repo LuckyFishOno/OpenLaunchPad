@@ -33,7 +33,9 @@ public struct DisplayContext: Equatable, Sendable {
     }
 
     public var aspectRatio: CGFloat {
-        guard logicalHeight > 0 else { return 1 }
+        guard logicalHeight > 0 else {
+            return 1
+        }
         return logicalWidth / logicalHeight
     }
 

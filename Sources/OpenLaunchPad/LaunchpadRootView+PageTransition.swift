@@ -5,11 +5,15 @@ import QuartzCore
 
 extension LaunchpadRootView {
     func finishInteractivePageSwipe(commit: Bool) {
-        guard let swipe = interactivePageSwipe, swipe.phase == .tracking else { return }
+        guard let swipe = interactivePageSwipe, swipe.phase == .tracking else {
+            return
+        }
 
         // Make the last input sample available to Core Animation before the
         // compositor-driven settle begins.
-        if swipe.needsPresentationUpdate { presentInteractivePageSwipe(swipe) }
+        if swipe.needsPresentationUpdate {
+            presentInteractivePageSwipe(swipe)
+        }
 
         pagingDisplayLink?.isPaused = true
         swipe.phase = .settling
@@ -22,7 +26,8 @@ extension LaunchpadRootView {
         let outgoingEnd = CGPoint(x: swipe.restingPosition.x + finalTranslation, y: swipe.restingPosition.y)
         let incomingEnd = CGPoint(
             x: swipe.restingPosition.x + CGFloat(swipe.direction) * swipe.width + finalTranslation,
-            y: swipe.restingPosition.y)
+            y: swipe.restingPosition.y
+        )
 
         // Use the position actually displayed, not a potentially newer input
         // sample. One cubic preserves release velocity all the way into rest;
@@ -30,7 +35,8 @@ extension LaunchpadRootView {
         guard
             let transition = LaunchpadVisualStyle.interactivePageSettleTransition(
                 direction: swipe.direction, displayWidth: swipe.width, releaseVelocity: swipe.velocity,
-                targetDelta: outgoingEnd.x - outgoingStart.x)
+                targetDelta: outgoingEnd.x - outgoingStart.x
+            )
         else {
             completeInteractivePageSwipe(swipe, commit: commit)
             return
@@ -51,7 +57,9 @@ extension LaunchpadRootView {
         CATransaction.setDisableActions(true)
         CATransaction.setCompletionBlock { [weak self] in
             Task { @MainActor [weak self] in
-                guard let self, generation == interactivePageGeneration, interactivePageSwipe === swipe else { return }
+                guard let self, generation == interactivePageGeneration, interactivePageSwipe === swipe else {
+                    return
+                }
                 completeInteractivePageSwipe(swipe, commit: commit)
             }
         }
@@ -76,11 +84,13 @@ extension LaunchpadRootView {
         if commit {
             swipe.incomingSurface.layer.position = swipe.restingPosition
             swipe.outgoingSurface.layer.position = CGPoint(
-                x: swipe.restingPosition.x - CGFloat(swipe.direction) * swipe.width, y: swipe.restingPosition.y)
+                x: swipe.restingPosition.x - CGFloat(swipe.direction) * swipe.width, y: swipe.restingPosition.y
+            )
         } else {
             swipe.outgoingSurface.layer.position = swipe.restingPosition
             swipe.incomingSurface.layer.position = CGPoint(
-                x: swipe.restingPosition.x + CGFloat(swipe.direction) * swipe.width, y: swipe.restingPosition.y)
+                x: swipe.restingPosition.x + CGFloat(swipe.direction) * swipe.width, y: swipe.restingPosition.y
+            )
         }
 
         CATransaction.commit()
@@ -118,7 +128,9 @@ extension LaunchpadRootView {
     }
 
     func cancelInteractivePageSwipeImmediately() {
-        guard let swipe = interactivePageSwipe else { return }
+        guard let swipe = interactivePageSwipe else {
+            return
+        }
 
         pagingDisplayLink?.isPaused = true
         interactivePageGeneration &+= 1
@@ -129,7 +141,8 @@ extension LaunchpadRootView {
         CATransaction.setDisableActions(true)
         swipe.outgoingSurface.layer.position = swipe.restingPosition
         swipe.incomingSurface.layer.position = CGPoint(
-            x: swipe.restingPosition.x + CGFloat(swipe.direction) * swipe.width, y: swipe.restingPosition.y)
+            x: swipe.restingPosition.x + CGFloat(swipe.direction) * swipe.width, y: swipe.restingPosition.y
+        )
         CATransaction.commit()
 
         interactivePageSwipe = nil
@@ -152,7 +165,9 @@ extension LaunchpadRootView {
     func setPageHitTargetsEnabled(
         _ enabled: Bool, preserving preservedButton: PointerTrackingTileButton? = nil
     ) {
-        guard let activeSurface else { return }
+        guard let activeSurface else {
+            return
+        }
         for entry in activeSurface.entries {
             if let preservedButton, entry.button === preservedButton {
                 // A live drag must keep the original NSButton attached until

@@ -1,5 +1,10 @@
 # Paging motion and regression checks
 
+[Documentation index](README.md) · [Runtime checks](../Tests/Runtime/README.md)
+
+The comparison below records the 2026-09-11 change, not a new benchmark. For
+current source ownership, see [Architecture](ARCHITECTURE.md#paging).
+
 ## Changes (2026-09-11)
 
 - Cache invalidation now retains ownership of old page surfaces until rebuilding
@@ -51,7 +56,10 @@ injection or Accessibility permission is required.
 
 ## Repeatable checks
 
-Run `swift test` for the core regression suite. `PageMotionProfileTests` verifies
+For application-code changes, run `swift test` for core regressions and select
+`PageSwipeLifecycleCheck` / `FolderPagingCheck` from the
+[runtime index](../Tests/Runtime/README.md) for production swipe ownership.
+`PageMotionProfileTests` verifies
 both directions, different display widths and release speeds, short residual
 travel, monotonic progress, duration limits, and endpoint velocity.
 `PageSwipeInputGateTests` verifies busy/idle transitions and terminal/momentum

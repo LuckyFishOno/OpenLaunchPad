@@ -32,7 +32,9 @@ public struct PageMotionProfile: Equatable, Sendable {
             displayWidth.isFinite, displayWidth > 0,
             targetDelta.isFinite, abs(targetDelta) > 0.25,
             releaseVelocity.isFinite
-        else { return nil }
+        else {
+            return nil
+        }
 
         let distance = abs(targetDelta)
         let fraction = min(1, distance / displayWidth)
@@ -49,10 +51,14 @@ public struct PageMotionProfile: Equatable, Sendable {
         // Shrinking x1, rather than clamping y1 or stretching time afterwards,
         // preserves even a fast release over a short remaining distance.
         let initialSlope = velocityTowardTarget * duration / distance
-        guard initialSlope.isFinite else { return nil }
+        guard initialSlope.isFinite else {
+            return nil
+        }
         let x1 = initialSlope > 0 ? min(0.24, 0.85 / initialSlope) : 0.24
         let y1 = x1 * initialSlope
-        guard x1 > 0 else { return nil }
+        guard x1 > 0 else {
+            return nil
+        }
 
         return PageMotionProfile(
             duration: duration,

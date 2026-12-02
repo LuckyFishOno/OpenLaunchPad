@@ -31,11 +31,13 @@
 		1FBB1726DA49922DF0B49421 /* FolderPresentation+Animation.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB7FCFF9058F0A476C15DA1B /* FolderPresentation+Animation.swift */; };
 		20EE983A3B1689C3E74670B3 /* AppIconCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F852C3FEE38ACE456976E8 /* AppIconCache.swift */; };
 		214955DF9255907911FFD4EB /* LauncherLayoutDocumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC913D031A5353882FB35F02 /* LauncherLayoutDocumentTests.swift */; };
+		21A1939E04761EA931AA1F49 /* LaunchpadWindowTransitionMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94C1EE52DAF75D9A1FAE2B82 /* LaunchpadWindowTransitionMetrics.swift */; };
 		2279B2A12E8F813AB9DAEFBF /* LauncherLayoutDraftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D81C26E2C38E446C52DC34 /* LauncherLayoutDraftTests.swift */; };
 		237615000690564CF537C243 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E28E212FF0D665B0E612AF2A /* Assets.xcassets */; };
 		25E34EF715F3DFE642FA0452 /* LaunchpadRootView+FolderPageSwipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C44B52EF2B9B903415E3B0D /* LaunchpadRootView+FolderPageSwipe.swift */; };
 		2615E2EE53DC320BB34F8CA8 /* LauncherBrandMigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6924565B626DD5C5F7F37DDB /* LauncherBrandMigrationTests.swift */; };
 		2642D301DB601BA288C9786D /* LayoutCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B49FB01A91CC215A7E12745B /* LayoutCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		274FA43FD765B70EBB42BA10 /* AppIconDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2446094421FA4CDD9C9EA315 /* AppIconDecoder.swift */; };
 		2756A57228213195BEA9EB23 /* LaunchpadRootView+FolderPageTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FD693B37E099FD4D7E29F91 /* LaunchpadRootView+FolderPageTransition.swift */; };
 		28BD0A3F15F1B1ABEC4754C5 /* LauncherLayoutDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = E865C4BAB7B9ED6F33505E8C /* LauncherLayoutDraft.swift */; };
 		2C8A7FFEF8E53C9623A7AB42 /* LaunchpadRootView+DragInPlaceLanding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B98269F2353DCFA59A31181 /* LaunchpadRootView+DragInPlaceLanding.swift */; };
@@ -96,6 +98,7 @@
 		82EF663E6529487772EAE67C /* WallpaperLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB98E408B31D912E6B402B1 /* WallpaperLayoutTests.swift */; };
 		8B65791BC183486327CB9FC9 /* FolderGridMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8796312DA098F115DC701ABF /* FolderGridMetrics.swift */; };
 		8DBADC7BD1B45E00B8D6B7BA /* OpenLaunchPadAgent.app in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 296E5BEF2630238DEA4DDDCF /* OpenLaunchPadAgent.app */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		909E7119A93D444CE9E547C4 /* LauncherLayoutFileIOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23369169CCB9BAC3AEF6104E /* LauncherLayoutFileIOTests.swift */; };
 		91C6B7BF0501060E65F682C4 /* ApplicationDirectoryMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32D9EDC1FFB139456FB81193 /* ApplicationDirectoryMonitor.swift */; };
 		92872FE3EC365A6C20CB637E /* LaunchpadSearchField+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90F0B34B65BF44909D6CECA9 /* LaunchpadSearchField+Layout.swift */; };
 		92DEABF715D4A1D94F4E91F2 /* LaunchpadRootView+FolderRendering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22E8F1C327B3DF6B11EB30C8 /* LaunchpadRootView+FolderRendering.swift */; };
@@ -304,6 +307,8 @@
 		226AA98174EB7E6C2946DF51 /* LauncherDragStateMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherDragStateMachine.swift; sourceTree = "<group>"; };
 		22B040F8C437A778C3070800 /* ApplicationDirectoryChange.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationDirectoryChange.swift; sourceTree = "<group>"; };
 		22E8F1C327B3DF6B11EB30C8 /* LaunchpadRootView+FolderRendering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LaunchpadRootView+FolderRendering.swift"; sourceTree = "<group>"; };
+		23369169CCB9BAC3AEF6104E /* LauncherLayoutFileIOTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherLayoutFileIOTests.swift; sourceTree = "<group>"; };
+		2446094421FA4CDD9C9EA315 /* AppIconDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconDecoder.swift; sourceTree = "<group>"; };
 		248BF42F11806CFE3A523E77 /* LayoutConstraintSolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutConstraintSolver.swift; sourceTree = "<group>"; };
 		24CC9F50A53E03C5C680B4FC /* LaunchpadRootView+DragMergeReflow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LaunchpadRootView+DragMergeReflow.swift"; sourceTree = "<group>"; };
 		252D8567CD0A8C40A1E286CF /* AgentIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentIdentity.swift; sourceTree = "<group>"; };
@@ -360,6 +365,7 @@
 		9085C4FF09DE6A7EAD4650DC /* ApplicationMetadataFreshnessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationMetadataFreshnessTests.swift; sourceTree = "<group>"; };
 		90F0B34B65BF44909D6CECA9 /* LaunchpadSearchField+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LaunchpadSearchField+Layout.swift"; sourceTree = "<group>"; };
 		940CEEEAF7601B46AB65CC82 /* LegacyLayoutMigrationFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyLayoutMigrationFixture.swift; sourceTree = "<group>"; };
+		94C1EE52DAF75D9A1FAE2B82 /* LaunchpadWindowTransitionMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchpadWindowTransitionMetrics.swift; sourceTree = "<group>"; };
 		9767D0A08F96D59C5C5CADBA /* FolderMergeGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderMergeGeometryTests.swift; sourceTree = "<group>"; };
 		9995645DAD9EEE0D1934AA66 /* PageMotionProfileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageMotionProfileTests.swift; sourceTree = "<group>"; };
 		9AA12D08BBC1B90D9B11F14F /* UserLayoutPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserLayoutPreferences.swift; sourceTree = "<group>"; };
@@ -507,6 +513,7 @@
 				C352B852AF2F33116A806EAC /* LauncherDragStateMachineTests.swift */,
 				BC913D031A5353882FB35F02 /* LauncherLayoutDocumentTests.swift */,
 				D5D81C26E2C38E446C52DC34 /* LauncherLayoutDraftTests.swift */,
+				23369169CCB9BAC3AEF6104E /* LauncherLayoutFileIOTests.swift */,
 				A7C6873DACBA84DF3E0D1B89 /* LauncherLayoutReconcilerTests.swift */,
 				609D806F17469B372237A775 /* LauncherLayoutStoreTests.swift */,
 				87EB3792317B56F084C88EE1 /* LauncherPageLayoutTests.swift */,
@@ -631,6 +638,7 @@
 			isa = PBXGroup;
 			children = (
 				02F852C3FEE38ACE456976E8 /* AppIconCache.swift */,
+				2446094421FA4CDD9C9EA315 /* AppIconDecoder.swift */,
 				32D9EDC1FFB139456FB81193 /* ApplicationDirectoryMonitor.swift */,
 				5DAFD486DCF06E46072E67AE /* AppTileButton.swift */,
 				0834810C63B5F82FDC286942 /* AppTilePresentation.swift */,
@@ -681,6 +689,7 @@
 				04B93AA7FA76C9A066A7359A /* LaunchpadVisualStyle.swift */,
 				87899A284021166B8BEA2A86 /* LaunchpadWindow.swift */,
 				A01D830A8A5231E3586D8D6B /* LaunchpadWindowController.swift */,
+				94C1EE52DAF75D9A1FAE2B82 /* LaunchpadWindowTransitionMetrics.swift */,
 				D23916D0FA20F227F13A4C6F /* main.swift */,
 				667C6A33D8C1A4F1069C0CAA /* MenuBarBackdropWindow.swift */,
 				EEECD100FB69916D5FDBC237 /* OpacityCurveSegment.swift */,
@@ -994,6 +1003,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				20EE983A3B1689C3E74670B3 /* AppIconCache.swift in Sources */,
+				274FA43FD765B70EBB42BA10 /* AppIconDecoder.swift in Sources */,
 				C53BA16C0A82967F6F1938BB /* AppTileButton.swift in Sources */,
 				1EF367FF43F668DA0A9FC64E /* AppTilePresentation.swift in Sources */,
 				4B97D1A8875BA1A3FBEEF931 /* AppTilePresentationFactory.swift in Sources */,
@@ -1044,6 +1054,7 @@
 				AFA55646677AAD4849430D63 /* LaunchpadVisualStyle.swift in Sources */,
 				048CE00362EBCDF183758ADD /* LaunchpadWindow.swift in Sources */,
 				95D7773F056AB72A328B98A7 /* LaunchpadWindowController.swift in Sources */,
+				21A1939E04761EA931AA1F49 /* LaunchpadWindowTransitionMetrics.swift in Sources */,
 				95F5195970551BF1A2B5AD10 /* MenuBarBackdropWindow.swift in Sources */,
 				5A22234688342325850F18D9 /* OpacityCurveSegment.swift in Sources */,
 				44F69FF631D92CB3198C30A0 /* OpenLaunchPadAppDelegate.swift in Sources */,
@@ -1080,6 +1091,7 @@
 				7D5E914811FC742462B76617 /* LauncherDragStateMachineTests.swift in Sources */,
 				214955DF9255907911FFD4EB /* LauncherLayoutDocumentTests.swift in Sources */,
 				2279B2A12E8F813AB9DAEFBF /* LauncherLayoutDraftTests.swift in Sources */,
+				909E7119A93D444CE9E547C4 /* LauncherLayoutFileIOTests.swift in Sources */,
 				536BFDC80262183FA31A2E3C /* LauncherLayoutReconcilerTests.swift in Sources */,
 				FCF8BA4BE9768A039F945410 /* LauncherLayoutStoreTests.swift in Sources */,
 				5939032374D0AF73CA299377 /* LauncherPageLayoutTests.swift in Sources */,
@@ -1228,7 +1240,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = OpenLaunchPadAgent;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -1238,7 +1250,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.4;
+				MARKETING_VERSION = 1.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = org.openlaunchpad.OpenLaunchPadAgent;
 				PRODUCT_NAME = OpenLaunchPadAgent;
 				SDKROOT = macosx;
@@ -1378,7 +1390,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = OpenLaunchPadAgent;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -1388,7 +1400,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.4;
+				MARKETING_VERSION = 1.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = org.openlaunchpad.OpenLaunchPadAgent;
 				PRODUCT_NAME = OpenLaunchPadAgent;
 				SDKROOT = macosx;
@@ -1530,7 +1542,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/OpenLaunchPad-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = OpenLaunchPad;
@@ -1541,7 +1553,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.4;
+				MARKETING_VERSION = 1.2.5;
 				OPENLAUNCHPAD_FEED_URL = "https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest/download/appcast.xml";
 				OPENLAUNCHPAD_UPDATE_KEY = "V7ZKmhKGahfyCdqHRsoyJHMCzGgb1VwBLqS1p+buoj8=";
 				PRODUCT_BUNDLE_IDENTIFIER = org.openlaunchpad.OpenLaunchPad;
@@ -1579,7 +1591,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/OpenLaunchPad-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = OpenLaunchPad;
@@ -1590,7 +1602,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.4;
+				MARKETING_VERSION = 1.2.5;
 				OPENLAUNCHPAD_FEED_URL = "https://github.com/LuckyFishOno/OpenLaunchPad/releases/latest/download/appcast.xml";
 				OPENLAUNCHPAD_UPDATE_KEY = "V7ZKmhKGahfyCdqHRsoyJHMCzGgb1VwBLqS1p+buoj8=";
 				PRODUCT_BUNDLE_IDENTIFIER = org.openlaunchpad.OpenLaunchPad;

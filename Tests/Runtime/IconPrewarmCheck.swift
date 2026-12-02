@@ -14,12 +14,13 @@ import Foundation
     }
 
     private static func checkPlans(_ check: (Bool, String) -> Void) {
-        let apps = (0..<14).map { index in
+        let apps = (0 ..< 14).map { index in
             ApplicationRecord(
                 displayName: "App \(index)", bundleIdentifier: "test.prewarm.\(index)",
-                bundleURL: URL(fileURLWithPath: "/Applications/Prewarm\(index).app"))
+                bundleURL: URL(fileURLWithPath: "/Applications/Prewarm\(index).app")
+            )
         }
-        let folder = ResolvedLaunchpadFolder(id: UUID(), title: "First", applications: Array(apps[1...10]))
+        let folder = ResolvedLaunchpadFolder(id: UUID(), title: "First", applications: Array(apps[1 ... 10]))
         let later = ResolvedLaunchpadFolder(id: UUID(), title: "Later", applications: [apps[10], apps[12]])
         let pages: [[ResolvedLaunchpadItem]] = [
             [.application(apps[0]), .folder(folder), .folder(folder)],
@@ -27,11 +28,13 @@ import Foundation
         ]
         let plan = IconWarmPlan.make(pages: pages, applications: apps.reversed())
         check(
-            plan.firstPageFolderContents.map(\.id) == apps[1...10].map(\.id),
-            "Full folder contents have first priority")
+            plan.firstPageFolderContents.map(\.id) == apps[1 ... 10].map(\.id),
+            "Full folder contents have first priority"
+        )
         check(
             plan.remaining.map(\.id) == [apps[0], apps[11], apps[12], apps[13]].map(\.id),
-            "Standalone, later-page, and catalog-only apps retain their priority order")
+            "Standalone, later-page, and catalog-only apps retain their priority order"
+        )
         let all = plan.firstPageFolderContents + plan.remaining
         check(Set(all.map(\.id)).count == all.count, "Repeated folders and apps are decoded only once")
         check(Set(all.map(\.id)) == Set(apps.map(\.id)), "The complete catalog is covered")
@@ -62,6 +65,7 @@ import Foundation
         tasks.cancelIdleFirstPage()
         check(
             tasks.visiblePage == nil && tasks.presentation == nil && tasks.idleFirstPage == nil,
-            "Cancellation is idempotent")
+            "Cancellation is idempotent"
+        )
     }
 }

@@ -4,7 +4,7 @@
 
 **為現代 macOS 打造，快速、原生的 Launchpad 風格應用程式啟動器。**
 
-目前版本：**OpenLaunchPad 1.2.4（build 7）**。
+目前版本：**OpenLaunchPad 1.2.5（build 8）**。
 
 OpenLaunchPad 為 Apple silicon Mac 帶來熟悉的全螢幕應用程式網格，支援即時搜尋、資料夾、拖放整理與流暢翻頁。專案開源，以本機運作為優先，使用 Swift、AppKit 與 Core Animation 開發。
 
@@ -154,7 +154,7 @@ swift test --filter FolderMergeGeometryTests
 swift test --filter LauncherLayoutStoreTests/testReconcileAndCommitAppendsNewApplicationsToExistingLayout
 ```
 
-核心測試套件目前包含 224 項確定性測試。視窗、桌布、搜尋、翻頁、拖曳與選單列動畫的 AppKit runtime 檢查方式，請參閱 [Tests/Runtime/README.md](Tests/Runtime/README.md)。
+核心測試套件目前包含 224 項確定性測試。建置與驗證流程請參閱[開發文件](docs/DEVELOPMENT.md)；視窗、桌布、搜尋、翻頁、拖曳與選單列動畫則使用[runtime 共用編譯指令與涵蓋範圍索引](Tests/Runtime/README.md)。
 
 ## 本機資料與隱私
 
@@ -186,7 +186,7 @@ flowchart LR
 
 使用者開啟的 app 是輕量的啟動器；持續運作的介面由 `OpenLaunchPadAgent` 負責，包括全螢幕視窗、圖示繪製、搜尋、翻頁、拖放與輔助使用行為。
 
-更多細節請參閱[架構](docs/ARCHITECTURE.md)、[記憶體](docs/MEMORY.md)與[翻頁效能](docs/PAGING_PERFORMANCE.md)文件。
+可由[文件索引](docs/README.md)找到對應流程。[架構文件](docs/ARCHITECTURE.md)提供原始碼路徑導向；[記憶體](docs/MEMORY.md)與[翻頁效能](docs/PAGING_PERFORMANCE.md)文件則記錄資源管理、歷史量測與人工驗收方式。
 
 ## 參與貢獻
 

@@ -21,12 +21,14 @@ import LayoutCore
         for scale: CGFloat in [1, 1.25, 2, 3] {
             let display = DisplayContext(
                 displayID: 1, frame: CGRect(x: -120, y: 32, width: 103, height: 79),
-                visibleFrame: CGRect(x: -120, y: 32, width: 103, height: 72), backingScaleFactor: scale)
+                visibleFrame: CGRect(x: -120, y: 32, width: 103, height: 72), backingScaleFactor: scale
+            )
             for scaling: WallpaperScaling in [.proportional, .proportionalDown, .stretch, .center] {
                 for clips in [false, true] {
                     verifyPlacement(
                         display: display, placement: WallpaperPlacementOptions(scaling: scaling, allowsClipping: clips),
-                        check: check)
+                        check: check
+                    )
                 }
             }
         }
@@ -39,26 +41,32 @@ import LayoutCore
     ) {
         let layout = WallpaperLayout(
             sourceExtent: source.extent, display: display, scaling: placement.scaling,
-            allowsClipping: placement.allowsClipping)!
+            allowsClipping: placement.allowsClipping
+        )!
         let fill = CIImage(
             color: CIColor(
-                red: fillColor.redComponent, green: fillColor.greenComponent, blue: fillColor.blueComponent, alpha: 1)
+                red: fillColor.redComponent, green: fillColor.greenComponent, blue: fillColor.blueComponent, alpha: 1
+            )
         ).cropped(to: layout.canvasBounds)
         let desktop = source.transformed(by: layout.imageTransform).composited(over: fill).cropped(
-            to: layout.canvasBounds)
+            to: layout.canvasBounds
+        )
         let oldDesktop = context.createCGImage(desktop, from: layout.canvasBounds)!
         let images = DesktopWallpaperProvider.renderImages(
-            source: source, display: display, placement: placement, fillColor: fillColor, menuBarHeight: 7.25)!
+            source: source, display: display, placement: placement, fillColor: fillColor, menuBarHeight: 7.25
+        )!
         let underlay = images.desktop.cgImage(forProposedRect: nil, context: nil, hints: nil)!
         let frosted = images.frosted.cgImage(forProposedRect: nil, context: nil, hints: nil)!
         let geometry = DesktopWallpaperProvider.MenuBarRasterGeometry(
-            displaySize: display.frame.size, canvasSize: layout.canvasBounds.size, height: 7.25)
+            displaySize: display.frame.size, canvasSize: layout.canvasBounds.size, height: 7.25
+        )
         let originalCrop = oldDesktop.cropping(to: geometry.topRows)!
         if underlay.width != oldDesktop.width {
             print(
                 "Unexpected raster dimensions", display.backingScaleFactor, placement, underlay.width, underlay.height,
                 oldDesktop.width, oldDesktop.height,
-                images.desktop.representations.map { ($0.pixelsWide, $0.pixelsHigh) })
+                images.desktop.representations.map { ($0.pixelsWide, $0.pixelsHigh) }
+            )
         }
         check(underlay.width == oldDesktop.width, "Plain underlay preserves full native width")
         check(underlay.height == Int(geometry.topRows.height), "Plain underlay stores only menu rows")
@@ -67,15 +75,18 @@ import LayoutCore
         check(images.desktop.size == geometry.logicalSize, "Pixel rounding preserves original point scale")
         check(
             frosted.width == oldDesktop.width && frosted.height == oldDesktop.height,
-            "Frosted wallpaper retains complete native resolution")
+            "Frosted wallpaper retains complete native resolution"
+        )
         check(images.frosted.size == display.frame.size, "Material covers the original logical canvas")
         check(images.frosted.representations.count == 1, "No extra display-scale raster is generated")
 
         check(
             pixels(frosted)
                 == pixels(
-                    referenceMaterial(desktop, scale: display.backingScaleFactor, layout: layout, context: context)),
-            "Eager material raster is pixel-identical to the previous rendering path")
+                    referenceMaterial(desktop, scale: display.backingScaleFactor, layout: layout, context: context)
+                ),
+            "Eager material raster is pixel-identical to the previous rendering path"
+        )
     }
 
     private static func referenceMaterial(
@@ -100,11 +111,13 @@ import LayoutCore
         for size in [CGSize(width: 3840, height: 2160), CGSize(width: 2160, height: 3840)] {
             let display = DisplayContext(
                 displayID: 1, frame: CGRect(origin: .zero, size: size), visibleFrame: CGRect(origin: .zero, size: size),
-                backingScaleFactor: 1)
+                backingScaleFactor: 1
+            )
             let images = DesktopWallpaperProvider.renderImages(
                 source: source, display: display,
                 placement: WallpaperPlacementOptions(scaling: .stretch, allowsClipping: true), fillColor: fillColor,
-                menuBarHeight: 24)!
+                menuBarHeight: 24
+            )!
             let frosted = images.frosted.cgImage(forProposedRect: nil, context: nil, hints: nil)!
             let underlay = images.desktop.cgImage(forProposedRect: nil, context: nil, hints: nil)!
             check(max(frosted.width, frosted.height) == 1280, "Large material has a bounded long edge")
@@ -112,17 +125,19 @@ import LayoutCore
             check(images.frosted.size == size, "Low-resolution material still fills the original display")
             check(
                 underlay.width == Int(size.width) && underlay.height == 24,
-                "Plain menu fade underlay retains native resolution")
+                "Plain menu fade underlay retains native resolution"
+            )
             check(
                 (images.frosted.cgImage(forProposedRect: nil, context: nil, hints: nil)) === frosted,
-                "Large logical image does not get expanded by NSImage lookup")
+                "Large logical image does not get expanded by NSImage lookup"
+            )
         }
     }
 
     private static func makePattern(width: Int, height: Int) -> CGImage {
         var bytes = [UInt8](repeating: 255, count: width * height * 4)
-        for row in 0..<height {
-            for column in 0..<width {
+        for row in 0 ..< height {
+            for column in 0 ..< width {
                 let offset = (row * width + column) * 4
                 bytes[offset] = UInt8((row * 13 + column * 7) % 256)
                 bytes[offset + 1] = UInt8((row * 3 + column * 11) % 256)
@@ -134,7 +149,8 @@ import LayoutCore
             space: CGColorSpace(name: CGColorSpace.sRGB)!,
             bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
             provider: CGDataProvider(data: Data(bytes) as CFData)!, decode: nil, shouldInterpolate: false,
-            intent: .defaultIntent)!
+            intent: .defaultIntent
+        )!
     }
 
     private static func pixels(_ image: CGImage) -> [UInt8] {
@@ -143,7 +159,8 @@ import LayoutCore
             let context = CGContext(
                 data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
                 bytesPerRow: image.width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )!
             context.interpolationQuality = .none
             context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
         }

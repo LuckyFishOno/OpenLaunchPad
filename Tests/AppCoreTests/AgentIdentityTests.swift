@@ -29,13 +29,17 @@ final class AgentIdentityTests: XCTestCase {
         try process.run()
         defer { process.terminate() }
         let running = AgentIdentity.runningCode(of: process.processIdentifier)
-        guard case .hash = running else { return XCTFail("\(running)") }
+        guard case .hash = running else {
+            return XCTFail("\(running)")
+        }
         XCTAssertFalse(AgentIdentity.isOutdated(
             running: running,
-            embedded: AgentIdentity.embeddedHashes(ofAgentAt: URL(fileURLWithPath: "/bin/sleep"))))
+            embedded: AgentIdentity.embeddedHashes(ofAgentAt: URL(fileURLWithPath: "/bin/sleep"))
+        ))
         XCTAssertTrue(AgentIdentity.isOutdated(
             running: running,
-            embedded: AgentIdentity.embeddedHashes(ofAgentAt: URL(fileURLWithPath: "/bin/ls"))))
+            embedded: AgentIdentity.embeddedHashes(ofAgentAt: URL(fileURLWithPath: "/bin/ls"))
+        ))
     }
 
     func testAnEndedProcessIsUnknown() throws {

@@ -15,7 +15,8 @@ struct LegacyLayoutMigration: LauncherLayoutMigration {
         let legacy = try JSONDecoder().decode(LegacyLayoutDocument.self, from: data)
         let items = legacy.applicationPaths.map { path in
             LauncherLayoutItem.application(
-                LauncherApplicationReference(identity: ApplicationIdentity.bundlePath(for: URL(fileURLWithPath: path))))
+                LauncherApplicationReference(identity: ApplicationIdentity.bundlePath(for: URL(fileURLWithPath: path)))
+            )
         }
         struct VersionOne: Encodable {
             let schemaVersion = 1

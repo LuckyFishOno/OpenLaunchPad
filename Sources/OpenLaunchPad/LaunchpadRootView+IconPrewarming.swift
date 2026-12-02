@@ -5,11 +5,14 @@ import QuartzCore
 
 extension LaunchpadRootView {
     func scheduleIdleFirstPageIconWarm() {
-        guard !presentationResourcesActive, !applications.isEmpty, !isLoadingApplications else { return }
+        guard !presentationResourcesActive, !applications.isEmpty, !isLoadingApplications else {
+            return
+        }
 
         let metrics = solver.solve(display: displayContext, requested: layoutPreferences, itemCount: applications.count)
         let pages = ResolvedLaunchpadItemFactory.makePages(
-            document: layoutDocument, applications: applications, query: "", pageCapacity: metrics.itemsPerPage)
+            document: layoutDocument, applications: applications, query: "", pageCapacity: metrics.itemsPerPage
+        )
 
         let firstPageItems = pages.pages.first ?? []
         var firstPageStandalone: [ApplicationRecord] = []
@@ -18,10 +21,10 @@ extension LaunchpadRootView {
 
         for item in firstPageItems {
             switch item {
-            case .application(let application): firstPageStandalone.append(application)
-            case .folder(let folder):
+            case let .application(application): firstPageStandalone.append(application)
+            case let .folder(folder):
                 for application in folder.applications.prefix(AppTilePresentationFactory.folderMaximumVisibleChildren)
-                where seenFolderMiniatures.insert(application.id).inserted {
+                    where seenFolderMiniatures.insert(application.id).inserted {
                     firstPageFolderMiniatures.append(application)
                 }
             }
@@ -42,16 +45,22 @@ extension LaunchpadRootView {
         }
 
         iconPrewarmTasks.idleFirstPage = Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self else {
+                return
+            }
 
             // P0: standalone icons dominate first-frame perception. Warm them
             // first, then use otherwise-idle time for tiny folder previews.
             await iconCache.warmPinnedFirstPage(
-                firstPageStandalone, pointSize: metrics.iconSize, scale: pinnedScale, maximumConcurrentLoads: 2)
-            guard !Task.isCancelled else { return }
+                firstPageStandalone, pointSize: metrics.iconSize, scale: pinnedScale, maximumConcurrentLoads: 2
+            )
+            guard !Task.isCancelled else {
+                return
+            }
 
             await iconCache.warmPinnedFirstPageFolderMiniatures(
-                firstPageFolderMiniatures, pixelSize: 64, maximumConcurrentLoads: 2)
+                firstPageFolderMiniatures, pixelSize: 64, maximumConcurrentLoads: 2
+            )
         }
     }
 
@@ -66,46 +75,63 @@ extension LaunchpadRootView {
     /// cache. Once phase 0 completes, the remaining pages fill opportunistically.
     func scheduleSessionHighQualityIconWarm(metrics: GridMetrics, scale: CGFloat) {
         guard presentationResourcesActive, !applications.isEmpty, !isLoadingApplications,
-            iconPrewarmTasks.presentation == nil
-        else { return }
+              iconPrewarmTasks.presentation == nil
+        else {
+            return
+        }
 
         let pages = ResolvedLaunchpadItemFactory.makePages(
-            document: layoutDocument, applications: applications, query: "", pageCapacity: metrics.itemsPerPage)
+            document: layoutDocument, applications: applications, query: "", pageCapacity: metrics.itemsPerPage
+        )
         let plan = IconWarmPlan.make(pages: pages.pages, applications: applications)
-        guard !plan.firstPageFolderContents.isEmpty || !plan.remaining.isEmpty else { return }
+        guard !plan.firstPageFolderContents.isEmpty || !plan.remaining.isEmpty else {
+            return
+        }
 
         iconPrewarmTasks.presentation = Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self else {
+                return
+            }
 
             // Let the pinned first-page render reach the compositor before doing
             // any extra decode work. This does not delay the opening animation.
             await Task.yield()
-            guard presentationResourcesActive, !Task.isCancelled else { return }
+            guard presentationResourcesActive, !Task.isCancelled else {
+                return
+            }
 
             // OPENLAUNCHPAD_FOLDER_OPEN_HEADROOM_V6
             // P0: every child of every first-page folder, full Retina size. Keep
             // four background workers so an actively opened folder can start its
             // own four priority loads without creating a decode storm.
             await iconCache.warm(
-                plan.firstPageFolderContents, pointSize: metrics.iconSize, scale: scale, maximumConcurrentLoads: 4)
-            guard presentationResourcesActive, !Task.isCancelled else { return }
+                plan.firstPageFolderContents, pointSize: metrics.iconSize, scale: scale, maximumConcurrentLoads: 4
+            )
+            guard presentationResourcesActive, !Task.isCancelled else {
+                return
+            }
 
             // P1+: all remaining apps in page order. Use only two opportunistic
             // workers after the first-page folders are warm; interaction wins over
             // background completion if the user opens a folder immediately.
             await iconCache.warm(plan.remaining, pointSize: metrics.iconSize, scale: scale, maximumConcurrentLoads: 2)
-            guard presentationResourcesActive, !Task.isCancelled else { return }
+            guard presentationResourcesActive, !Task.isCancelled else {
+                return
+            }
 
             // Rebind any surfaces that are currently staged. This is cosmetic:
             // folders opened after the warm already read the same cache directly.
-            for surface in pageSurfaces.values { refreshIcons(in: surface, pointSize: metrics.iconSize, scale: scale) }
+            for surface in pageSurfaces.values {
+                refreshIcons(in: surface, pointSize: metrics.iconSize, scale: scale)
+            }
 
             if openFolderID != nil {
                 CATransaction.begin()
                 CATransaction.setDisableActions(true)
                 for presentation in folderPresentation.folderPresentations {
                     presentation.iconLayer.contents = iconCache.cgImage(
-                        for: presentation.button.application, pointSize: metrics.iconSize, scale: scale)
+                        for: presentation.button.application, pointSize: metrics.iconSize, scale: scale
+                    )
                 }
                 CATransaction.commit()
             }
@@ -113,7 +139,9 @@ extension LaunchpadRootView {
     }
 
     func scheduleIconPrewarming(metrics: GridMetrics, scale: CGFloat) {
-        guard !applications.isEmpty, !isLoadingApplications, !isPageTransitionActive else { return }
+        guard !applications.isEmpty, !isLoadingApplications, !isPageTransitionActive else {
+            return
+        }
 
         let revision = contentRevision
         let currentSurface = pageSurfaces[currentPage]
@@ -122,7 +150,9 @@ extension LaunchpadRootView {
         iconPrewarmTasks.visiblePage?.cancel()
 
         iconPrewarmTasks.visiblePage = Task { @MainActor [weak self] in
-            guard let self else { return }
+            guard let self else {
+                return
+            }
 
             if let currentSurface {
                 guard await warmVisiblePage(currentSurface, metrics: metrics, scale: scale, revision: revision) else {
@@ -136,24 +166,34 @@ extension LaunchpadRootView {
             let (adjacentStandalone, adjacentFolderMiniatures) = adjacentIconWarmPlan(adjacentPageIndices)
 
             await iconCache.warm(
-                adjacentStandalone, pointSize: metrics.iconSize, scale: scale, maximumConcurrentLoads: 2)
+                adjacentStandalone, pointSize: metrics.iconSize, scale: scale, maximumConcurrentLoads: 2
+            )
 
-            guard !Task.isCancelled, revision == contentRevision, !isPageTransitionActive else { return }
+            guard !Task.isCancelled, revision == contentRevision, !isPageTransitionActive else {
+                return
+            }
 
             for pageIndex in adjacentPageIndices {
-                guard let surface = pageSurfaces[pageIndex] else { continue }
+                guard let surface = pageSurfaces[pageIndex] else {
+                    continue
+                }
                 refreshIcons(in: surface, pointSize: metrics.iconSize, scale: scale)
             }
 
             await iconCache.warm(
                 adjacentFolderMiniatures,
                 pointSize: AppTilePresentationFactory.folderMiniatureIconPointSize(forRootIconSize: metrics.iconSize),
-                scale: scale, maximumConcurrentLoads: 2)
+                scale: scale, maximumConcurrentLoads: 2
+            )
 
-            guard !Task.isCancelled, revision == contentRevision, !isPageTransitionActive else { return }
+            guard !Task.isCancelled, revision == contentRevision, !isPageTransitionActive else {
+                return
+            }
 
             for pageIndex in adjacentPageIndices {
-                guard let surface = pageSurfaces[pageIndex] else { continue }
+                guard let surface = pageSurfaces[pageIndex] else {
+                    continue
+                }
                 refreshIcons(in: surface, pointSize: metrics.iconSize, scale: scale)
             }
         }
@@ -166,7 +206,9 @@ extension LaunchpadRootView {
         var seenFolder: Set<ApplicationIdentity> = []
 
         for pageIndex in adjacentPageIndices {
-            guard let surface = pageSurfaces[pageIndex] else { continue }
+            guard let surface = pageSurfaces[pageIndex] else {
+                continue
+            }
 
             for application in standaloneApplications(in: surface)
                 where seenStandalone.insert(application.id).inserted {
@@ -185,9 +227,12 @@ extension LaunchpadRootView {
     ) async -> Bool {
         await iconCache.warm(
             standaloneApplications(in: currentSurface), pointSize: metrics.iconSize, scale: scale,
-            maximumConcurrentLoads: 2)
+            maximumConcurrentLoads: 2
+        )
 
-        guard !Task.isCancelled, revision == contentRevision, !isPageTransitionActive else { return false }
+        guard !Task.isCancelled, revision == contentRevision, !isPageTransitionActive else {
+            return false
+        }
 
         refreshIcons(in: currentSurface, pointSize: metrics.iconSize, scale: scale)
 
@@ -196,9 +241,12 @@ extension LaunchpadRootView {
         await iconCache.warm(
             folderMiniatureApplications(in: currentSurface),
             pointSize: AppTilePresentationFactory.folderMiniatureIconPointSize(forRootIconSize: metrics.iconSize),
-            scale: scale, maximumConcurrentLoads: 2)
+            scale: scale, maximumConcurrentLoads: 2
+        )
 
-        guard !Task.isCancelled, revision == contentRevision, !isPageTransitionActive else { return false }
+        guard !Task.isCancelled, revision == contentRevision, !isPageTransitionActive else {
+            return false
+        }
 
         refreshIcons(in: currentSurface, pointSize: metrics.iconSize, scale: scale)
         return true
@@ -207,7 +255,9 @@ extension LaunchpadRootView {
     func standaloneApplications(in surface: LaunchpadPageSurface) -> [ApplicationRecord] {
         var seen: Set<ApplicationIdentity> = []
         return surface.entries.compactMap { entry -> ApplicationRecord? in
-            guard case .application(let application) = entry.item else { return nil }
+            guard case let .application(application) = entry.item else {
+                return nil
+            }
             return seen.insert(application.id).inserted ? application : nil
         }
     }
@@ -216,9 +266,13 @@ extension LaunchpadRootView {
         var seen: Set<ApplicationIdentity> = []
         var result: [ApplicationRecord] = []
         for entry in surface.entries {
-            guard case .folder(let folder) = entry.item else { continue }
+            guard case let .folder(folder) = entry.item else {
+                continue
+            }
             for application in folder.applications.prefix(AppTilePresentationFactory.folderMaximumVisibleChildren)
-            where seen.insert(application.id).inserted { result.append(application) }
+                where seen.insert(application.id).inserted {
+                result.append(application)
+            }
         }
         return result
     }
@@ -228,18 +282,25 @@ extension LaunchpadRootView {
         CATransaction.setDisableActions(true)
         for entry in surface.entries {
             switch entry.presentation {
-            case .application(let presentation):
-                guard case .application(let application) = entry.item else { continue }
+            case let .application(presentation):
+                guard case let .application(application) = entry.item else {
+                    continue
+                }
                 presentation.iconLayer.contents = iconCache.cgImage(
-                    for: application, pointSize: pointSize, scale: scale)
-            case .folder(let presentation):
-                guard case .folder(let folder) = entry.item else { continue }
+                    for: application, pointSize: pointSize, scale: scale
+                )
+            case let .folder(presentation):
+                guard case let .folder(folder) = entry.item else {
+                    continue
+                }
                 let miniaturePointSize = AppTilePresentationFactory.folderMiniatureIconPointSize(
-                    forRootIconSize: pointSize)
+                    forRootIconSize: pointSize
+                )
                 let childIcons = folder.applications.prefix(AppTilePresentationFactory.folderMaximumVisibleChildren)
                     .compactMap { iconCache.cgImage(for: $0, pointSize: miniaturePointSize, scale: scale) }
                 AppTilePresentationFactory.updateFolderIcon(
-                    presentation, childIcons: childIcons, scale: scale, layoutDirection: userInterfaceLayoutDirection)
+                    presentation, childIcons: childIcons, scale: scale, layoutDirection: userInterfaceLayoutDirection
+                )
             }
         }
         CATransaction.commit()

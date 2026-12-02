@@ -15,8 +15,10 @@ extension LaunchpadRootView {
     ) {
         let previousLocation = session.previewLocation
         guard previousLocation != location,
-            let document = projectedDocument(session, location: location, metrics: metrics)
-        else { return }
+              let document = projectedDocument(session, location: location, metrics: metrics)
+        else {
+            return
+        }
         session.previewLocation = location
         session.projectedDocument = document
         let projection = pageProjection(metrics: metrics, document: document)
@@ -33,19 +35,15 @@ extension LaunchpadRootView {
         let previousRank =
             (previousLocation?.page ?? session.sourcePage) * metrics.itemsPerPage + (previousLocation?.index ?? 0)
         let transition = LaunchpadVisualStyle.dragReflowTransition(
-            movedForward: location.page * metrics.itemsPerPage + location.index > previousRank)
+            movedForward: location.page * metrics.itemsPerPage + location.index > previousRank
+        )
         let scale = window?.backingScaleFactor ?? 1
         let shouldAnimate = animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
 
-        let workingSurface: LaunchpadPageSurface = {
-            if session.usesInPlacePreview { return session.originalSurface }
+        let workingSurface = session.usesInPlacePreview
+            ? session.originalSurface : (session.previewSurface ?? session.originalSurface)
 
-            if let previewSurface = session.previewSurface { return previewSurface }
-
-            return session.originalSurface
-        }()
-
-        let workingIDs = Set(workingSurface.entries.map { $0.item.id })
+        let workingIDs = Set(workingSurface.entries.map(\.item.id))
 
         let targetIDs = Set(targetFrames.keys)
 
@@ -53,13 +51,16 @@ extension LaunchpadRootView {
         if workingIDs == targetIDs {
             reflowExistingDragSurface(
                 session, surface: workingSurface, targetFrames: targetFrames, targetIndices: targetIndices,
-                animation: animation)
+                animation: animation
+            )
             return
         }
         let newSurface = makePageSurface(
-            pageIndex: currentPage, items: items, metrics: metrics, scale: scale, projection: projection)
+            pageIndex: currentPage, items: items, metrics: metrics, scale: scale, projection: projection
+        )
         replaceDragPreviewSurface(
-            session, previousSurface: workingSurface, newSurface: newSurface, animation: animation)
+            session, previousSurface: workingSurface, newSurface: newSurface, animation: animation
+        )
     }
 
     func reflowExistingDragSurface(
@@ -129,7 +130,9 @@ extension LaunchpadRootView {
 
             entry.button.frame = targetFrame.icon
 
-            guard shouldAnimate, visiblePosition != targetFrame.cell.center else { continue }
+            guard shouldAnimate, visiblePosition != targetFrame.cell.center else {
+                continue
+            }
 
             let move = CABasicAnimation(keyPath: "position")
 
@@ -147,7 +150,6 @@ extension LaunchpadRootView {
         }
 
         CATransaction.commit()
-
     }
 
     func replaceDragPreviewSurface(
@@ -184,7 +186,9 @@ extension LaunchpadRootView {
                 continue
             }
 
-            guard animation.enabled else { continue }
+            guard animation.enabled else {
+                continue
+            }
 
             let startPosition: CGPoint
 
@@ -193,21 +197,12 @@ extension LaunchpadRootView {
             } else {
                 startPosition = CGPoint(x: targetPosition.x + transition.enteringItemOffset, y: targetPosition.y)
 
-                let fade = CABasicAnimation(keyPath: "opacity")
-
-                fade.fromValue = 0
-                fade.toValue = 1
-
-                fade.duration = transition.enteringItemFadeDuration
-
-                fade.timingFunction = transition.timingFunction
-
-                fade.beginTime = entry.tileLayer.convertTime(fallbackReflowBatchMediaTime, from: nil)
-
-                entry.tileLayer.add(fade, forKey: "dragReflowOpacity")
+                addDragPreviewFade(to: entry.tileLayer, transition: transition, startTime: fallbackReflowBatchMediaTime)
             }
 
-            guard startPosition != targetPosition else { continue }
+            guard startPosition != targetPosition else {
+                continue
+            }
 
             let move = CABasicAnimation(keyPath: "position")
 
@@ -273,6 +268,26 @@ extension LaunchpadRootView {
         _ proxy: CALayer, sourceEntry: LaunchpadPageEntry, hidesLabel: Bool = false
     ) {
         DragProxyPresentation.refreshDragProxyForRelease(
-            proxy, sourceEntry: sourceEntry, scale: max(1, window?.backingScaleFactor ?? 1), hidesLabel: hidesLabel)
+            proxy, sourceEntry: sourceEntry, scale: max(1, window?.backingScaleFactor ?? 1), hidesLabel: hidesLabel
+        )
+    }
+}
+
+extension LaunchpadRootView {
+    private func addDragPreviewFade(
+        to layer: CALayer, transition: LaunchpadVisualStyle.DragReflowTransition, startTime: CFTimeInterval
+    ) {
+        let fade = CABasicAnimation(keyPath: "opacity")
+
+        fade.fromValue = 0
+        fade.toValue = 1
+
+        fade.duration = transition.enteringItemFadeDuration
+
+        fade.timingFunction = transition.timingFunction
+
+        fade.beginTime = layer.convertTime(startTime, from: nil)
+
+        layer.add(fade, forKey: "dragReflowOpacity")
     }
 }

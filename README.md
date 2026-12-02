@@ -4,7 +4,7 @@
 
 **A fast, native Launchpad-style app launcher for modern macOS.**
 
-Current release: **OpenLaunchPad 1.2.4 (build 7)**.
+Current release: **OpenLaunchPad 1.2.5 (build 8)**.
 
 OpenLaunchPad gives Apple silicon Macs a familiar full-screen app grid with instant search, folders, drag-and-drop organization, and smooth paging. It is open source, local-first, and built with Swift, AppKit, and Core Animation.
 
@@ -157,9 +157,10 @@ swift test --filter FolderMergeGeometryTests
 swift test --filter LauncherLayoutStoreTests/testReconcileAndCommitAppendsNewApplicationsToExistingLayout
 ```
 
-The core suite currently contains 224 deterministic tests. AppKit runtime
-checks for window, wallpaper, search, paging, drag, and menu-bar animation
-behavior are documented in [Tests/Runtime/README.md](Tests/Runtime/README.md).
+The core suite currently contains 224 deterministic tests. For build/test
+workflows, see [Development](docs/DEVELOPMENT.md). AppKit checks for window,
+wallpaper, search, paging, drag, and menu-bar animation use the
+[runtime instructions and coverage index](Tests/Runtime/README.md).
 
 ## Local data and privacy
 
@@ -191,7 +192,10 @@ flowchart LR
 
 The visible app is a small launcher. The persistent UI lives in `OpenLaunchPadAgent`, which owns the full-screen window, icon rendering, search, paging, drag-and-drop, and accessibility behavior.
 
-For more detail, see [Architecture](docs/ARCHITECTURE.md), [Memory](docs/MEMORY.md), and [Paging performance](docs/PAGING_PERFORMANCE.md).
+Use the [documentation index](docs/README.md) to find the relevant workflow.
+[Architecture](docs/ARCHITECTURE.md) includes a source map;
+[Memory](docs/MEMORY.md) and [Paging performance](docs/PAGING_PERFORMANCE.md)
+explain ownership, historical measurements, and manual acceptance.
 
 ## Contributing
 

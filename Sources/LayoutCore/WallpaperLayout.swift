@@ -50,7 +50,10 @@ public struct FrostedWallpaperRasterLayout: Equatable, Sendable {
               nativeCanvas.origin.x.isFinite, nativeCanvas.origin.y.isFinite,
               nativeCanvas.width.isFinite, nativeCanvas.width > 0,
               nativeCanvas.height.isFinite, nativeCanvas.height > 0,
-              maximumLongEdge.isFinite, maximumLongEdge >= 1 else { return nil }
+              maximumLongEdge.isFinite, maximumLongEdge >= 1
+        else {
+            return nil
+        }
         let reduction = min(1, maximumLongEdge / max(nativeCanvas.width, nativeCanvas.height))
         let width = max(1, (nativeCanvas.width * reduction).rounded(.down))
         let height = max(1, (nativeCanvas.height * reduction).rounded(.down))
@@ -90,7 +93,9 @@ public struct WallpaperLayout: Equatable, Sendable {
             sourceExtent.height.isFinite, sourceExtent.height > 0,
             canvasSize.width.isFinite, canvasSize.width > 0,
             canvasSize.height.isFinite, canvasSize.height > 0
-        else { return nil }
+        else {
+            return nil
+        }
 
         canvasBounds = CGRect(origin: .zero, size: canvasSize)
         let widthScale = canvasSize.width / sourceExtent.width

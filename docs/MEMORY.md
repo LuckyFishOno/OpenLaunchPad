@@ -1,4 +1,10 @@
-# Agent memory
+# Runtime memory and image ownership
+
+[Documentation index](README.md) · [Runtime checks](../Tests/Runtime/README.md)
+
+This document concerns the macOS agent process. Measurements below are historical
+samples from the described setup; they are not a current checkout's test result
+or the LLM handoff state.
 
 The idle agent retains the application catalog, saved layout, and the small
 interaction model. Once dismissal finishes, it cancels presentation-only work,
@@ -85,10 +91,11 @@ wallpaper placement to verify refresh and cached reopening.
 For a delayed command-line measurement while the launcher stays visible:
 
 ```zsh
-zsh Tests/Runtime/SampleAgentMemory.zsh
+zsh scripts/sample-agent-memory.zsh
 ```
 
 OpenLaunchPad on 4K within eight seconds and leave it open. The read-only report
 is saved in `Builds`; the script does not launch, kill, or replace the agent.
 Use **Physical footprint**, including compressed memory, rather than only RSS.
-The offline runtime checks are documented in `Tests/Runtime/README.md`.
+The offscreen runtime checks are documented in the
+[runtime index](../Tests/Runtime/README.md#memory-measurement).

@@ -32,7 +32,8 @@ import QuartzCore
 
         let screenFrame = screen.frame
         let launcher = LaunchpadWindow(
-            contentRect: screenFrame, styleMask: [.borderless], backing: .buffered, defer: false)
+            contentRect: screenFrame, styleMask: [.borderless], backing: .buffered, defer: false
+        )
         launcher.animationBehavior = .none
         launcher.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
 
@@ -82,7 +83,8 @@ import QuartzCore
         check(launcher.isVisible, "launcher is ordered in by the production opening path")
         check(
             launcherLayer.opacity == 1 && backdropLayer.opacity == 1,
-            "launcher and complete menu-bar continuation share the final model opacity")
+            "launcher and complete menu-bar continuation share the final model opacity"
+        )
 
         let launcherFade = launcherLayer.animation(forKey: opacityAnimationKey) as? CAKeyframeAnimation
         let backdropFade = backdropLayer.animation(forKey: opacityAnimationKey) as? CAKeyframeAnimation
@@ -90,7 +92,8 @@ import QuartzCore
         if reduceMotion {
             check(
                 launcherFade == nil && backdropFade == nil,
-                "Reduce Motion resolves both synchronized surfaces without animation")
+                "Reduce Motion resolves both synchronized surfaces without animation"
+            )
         } else {
             check(launcherFade != nil, "launcher receives the production opening opacity animation")
             check(backdropFade != nil, "menu-bar continuation receives the opening opacity animation")
@@ -106,16 +109,20 @@ import QuartzCore
                 check(backdropTimes == launcherTimes, "menu-bar continuation uses the exact launcher opacity key times")
                 check(
                     abs(launcherFade.duration - expectedOpenDuration) < 0.000_001,
-                    "launcher retains the measured 13-frame opening duration")
+                    "launcher retains the measured 13-frame opening duration"
+                )
                 check(
                     abs(backdropFade.duration - launcherFade.duration) < 0.000_001,
-                    "menu-bar continuation and launcher have identical opening durations")
+                    "menu-bar continuation and launcher have identical opening durations"
+                )
                 check(
                     launcherFade.calculationMode == .linear && backdropFade.calculationMode == .linear,
-                    "both surfaces interpolate the measured samples identically")
+                    "both surfaces interpolate the measured samples identically"
+                )
                 check(
                     launcherFade.beginTime == backdropFade.beginTime,
-                    "both opacity animations enter the same Core Animation transaction timeline")
+                    "both opacity animations enter the same Core Animation transaction timeline"
+                )
             }
 
             check(
@@ -123,9 +130,9 @@ import QuartzCore
             )
             check(
                 backdropLayer.animation(forKey: spatialAnimationKey) == nil,
-                "menu-bar continuation fades without scaling away from the display edge")
+                "menu-bar continuation fades without scaling away from the display edge"
+            )
         }
-
     }
 
     private static func verifyCoverage(
@@ -135,23 +142,27 @@ import QuartzCore
         check(backdrop.isVisible, "menu-bar continuation is ordered in before the launcher opens")
         check(
             backdrop.contentView?.layer === backdropLayer,
-            "the complete menu-bar continuation is the synchronized transition layer")
+            "the complete menu-bar continuation is the synchronized transition layer"
+        )
         check(backdropLayer.opacity == 0, "a newly ordered menu-bar continuation starts transparent")
         check(
             backdrop.frame.minX == screen.frame.minX && backdrop.frame.width == screen.frame.width,
-            "menu-bar continuation spans the selected display")
+            "menu-bar continuation spans the selected display"
+        )
         check(
             abs(backdrop.frame.maxY - screen.frame.maxY) < 0.000_001,
-            "menu-bar continuation is anchored to the physical display top")
+            "menu-bar continuation is anchored to the physical display top"
+        )
         let requiredHeight = DesktopWallpaperProvider.menuBarHeight(on: screen)
         let backingPixel = 1 / screen.backingScaleFactor
         check(
             backdrop.frame.height >= requiredHeight && backdrop.frame.height - requiredHeight <= backingPixel,
-            "menu-bar continuation preserves the production overlap after backing-pixel alignment")
+            "menu-bar continuation preserves the production overlap after backing-pixel alignment"
+        )
         check(
             backdrop.frame.minY < screen.visibleFrame.maxY,
-            "menu-bar continuation overlaps the launcher canvas boundary")
-
+            "menu-bar continuation overlaps the launcher canvas boundary"
+        )
     }
 
     private static func verifyDismissal(
@@ -163,7 +174,8 @@ import QuartzCore
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.4))
         launcher.dismiss()
         check(
-            launcherLayer.opacity == 0 && backdropLayer.opacity == 0, "dismissal resolves both surfaces to transparent")
+            launcherLayer.opacity == 0 && backdropLayer.opacity == 0, "dismissal resolves both surfaces to transparent"
+        )
         if !reduceMotion {
             let closeFade = launcherLayer.animation(forKey: opacityAnimationKey) as? CAKeyframeAnimation
             let menuCloseFade = backdropLayer.animation(forKey: opacityAnimationKey) as? CAKeyframeAnimation
@@ -172,23 +184,26 @@ import QuartzCore
                 check(abs(closeFade.duration - 0.27) < 0.000_001, "dismissal retains its 0.27-second duration")
                 check(
                     floatValues(closeFade.values).first == 1 && floatValues(closeFade.values).last == 0,
-                    "dismissal runs from visible to transparent")
+                    "dismissal runs from visible to transparent"
+                )
                 check(
                     floatValues(closeFade.values) == floatValues(menuCloseFade.values)
                         && closeFade.keyTimes == menuCloseFade.keyTimes && closeFade.duration == menuCloseFade.duration,
-                    "menu continuation uses the exact dismissal timeline")
+                    "menu continuation uses the exact dismissal timeline"
+                )
             }
         }
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.4))
         check(!launcher.isVisible, "completed dismissal orders the launcher out")
-
     }
 
     private static func floatValues(_ values: [Any]?) -> [Float] {
         values?.compactMap { ($0 as? NSNumber)?.floatValue } ?? []
     }
 
-    private static func doubleValues(_ values: [NSNumber]?) -> [Double] { values?.map(\.doubleValue) ?? [] }
+    private static func doubleValues(_ values: [NSNumber]?) -> [Double] {
+        values?.map(\.doubleValue) ?? []
+    }
 
     private static func solidImage(size: CGSize, color: NSColor) -> NSImage {
         let image = NSImage(size: size)

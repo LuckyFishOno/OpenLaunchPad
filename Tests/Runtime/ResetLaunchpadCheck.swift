@@ -15,6 +15,7 @@ final class ResetLaunchpadCheckDelegate: NSObject, NSApplicationDelegate {
         }
         return root
     }
+
     private var layoutURL: URL {
         URL(fileURLWithPath: ProcessInfo.processInfo.environment["OPENLAUNCHPAD_LAYOUT_PATH"]!)
     }
@@ -25,7 +26,9 @@ final class ResetLaunchpadCheckDelegate: NSObject, NSApplicationDelegate {
 
     private func check(_ condition: Bool, _ message: String) {
         print("\(condition ? "PASS" : "FAIL") \(message)")
-        if !condition { failures += 1 }
+        if !condition {
+            failures += 1
+        }
     }
 
     private func pause(_ seconds: Double = 0.05) async {
@@ -35,7 +38,9 @@ final class ResetLaunchpadCheckDelegate: NSObject, NSApplicationDelegate {
     @discardableResult
     private func until(_ message: String, timeout: Double = 5, _ predicate: () -> Bool) async -> Bool {
         let deadline = ProcessInfo.processInfo.systemUptime + timeout
-        while !predicate(), ProcessInfo.processInfo.systemUptime < deadline { await pause() }
+        while !predicate(), ProcessInfo.processInfo.systemUptime < deadline {
+            await pause()
+        }
         let result = predicate()
         check(result, message)
         return result
@@ -46,7 +51,9 @@ final class ResetLaunchpadCheckDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func alertButton(titled title: String) -> NSButton? {
-        guard let sheet = controller.window?.attachedSheet, let content = sheet.contentView else { return nil }
+        guard let sheet = controller.window?.attachedSheet, let content = sheet.contentView else {
+            return nil
+        }
         return descendants(content).compactMap { $0 as? NSButton }.first { $0.title == title }
     }
 
@@ -78,23 +85,17 @@ final class ResetLaunchpadCheckDelegate: NSObject, NSApplicationDelegate {
         let search = descendants(root).compactMap { $0 as? LaunchpadSearchField }.first!
         let settings = descendants(search).compactMap { $0 as? NSButton }.first { $0.menu != nil }!
 
-        settings.menu!.performActionForItem(at: settings.menu!.indexOfItem(withTitle: "Reset Launchpad"))
-        if await until("confirmation sheet opens", { alertButton(titled: "Cancel") != nil }) {
-            alertButton(titled: "Cancel")?.performClick(nil)
-            await until("cancel closes confirmation") {
-                let isResetting = Mirror(reflecting: self.root).children
-                    .first { $0.label == "isResettingLayout" }?.value as? Bool
-                return controller.window?.attachedSheet == nil && isResetting == false
-            }
-            check(try storedDocument() == fixture, "cancel preserves the exact layout")
-        }
+        try await verifyCancelledReset(settings: settings, fixture: fixture)
 
         settings.menu!.performActionForItem(at: settings.menu!.indexOfItem(withTitle: "Reset Launchpad"))
         if await until("reset confirmation opens", { alertButton(titled: "Reset Launchpad") != nil }) {
             alertButton(titled: "Reset Launchpad")?.performClick(nil)
             await until("reset transaction finishes") {
                 guard controller.window?.attachedSheet == nil,
-                      let document = try? self.storedDocument() else { return false }
+                      let document = try? self.storedDocument()
+                else {
+                    return false
+                }
                 return document.revision == fixture.revision + 1
             }
             let document = try storedDocument()
@@ -128,11 +129,27 @@ final class ResetLaunchpadCheckDelegate: NSObject, NSApplicationDelegate {
 struct ResetLaunchpadCheck {
     @MainActor static func main() {
         precondition(
-            ProcessInfo.processInfo.environment["OPENLAUNCHPAD_LAYOUT_PATH"]?.hasPrefix("/private/tmp/") == true)
+            ProcessInfo.processInfo.environment["OPENLAUNCHPAD_LAYOUT_PATH"]?.hasPrefix("/private/tmp/") == true
+        )
         let app = NSApplication.shared
         let delegate = ResetLaunchpadCheckDelegate()
         app.setActivationPolicy(.accessory)
         app.delegate = delegate
         app.run()
+    }
+}
+
+extension ResetLaunchpadCheckDelegate {
+    private func verifyCancelledReset(settings: NSButton, fixture: LauncherLayoutDocument) async throws {
+        settings.menu!.performActionForItem(at: settings.menu!.indexOfItem(withTitle: "Reset Launchpad"))
+        if await until("confirmation sheet opens", { alertButton(titled: "Cancel") != nil }) {
+            alertButton(titled: "Cancel")?.performClick(nil)
+            await until("cancel closes confirmation") {
+                let isResetting = Mirror(reflecting: self.root).children
+                    .first { $0.label == "isResettingLayout" }?.value as? Bool
+                return controller.window?.attachedSheet == nil && isResetting == false
+            }
+            check(try storedDocument() == fixture, "cancel preserves the exact layout")
+        }
     }
 }

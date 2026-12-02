@@ -13,11 +13,16 @@ extension LaunchpadRootView {
 
         let request = PageTransitionAnimator.Request(
             outgoingLayer: outgoingLayer, incomingLayer: incomingLayer, direction: direction, style: style,
-            canvasBounds: bounds)
+            canvasBounds: bounds
+        )
         pageTransitionAnimator.start(request) { [weak self] queuedDirection in
-            guard let self else { return }
+            guard let self else {
+                return
+            }
 
-            if let activeSurface { attachButtons(to: activeSurface, hidden: false) }
+            if let activeSurface {
+                attachButtons(to: activeSurface, hidden: false)
+            }
             setPageHitTargetsEnabled(true)
 
             if queuedDirection != 0 {
@@ -55,19 +60,23 @@ extension LaunchpadRootView {
         // can exist at a time; presenting at most once per refresh prevents a
         // burst of trackpad events from turning into redundant CA commits.
         if let folderSwipe = folderPaging.swipe, folderSwipe.phase == .tracking,
-            folderSwipe.needsPresentationUpdate {
+           folderSwipe.needsPresentationUpdate {
             presentInteractiveFolderPageSwipe(folderSwipe)
             return
         }
 
         guard !link.isPaused, let swipe = interactivePageSwipe, swipe.phase == .tracking, swipe.needsPresentationUpdate
-        else { return }
+        else {
+            return
+        }
 
         presentInteractivePageSwipe(swipe)
     }
 
     func presentInteractivePageSwipe(_ swipe: InteractivePageSwipe) {
-        guard swipe.phase == .tracking else { return }
+        guard swipe.phase == .tracking else {
+            return
+        }
 
         swipe.needsPresentationUpdate = false
 
@@ -75,7 +84,8 @@ extension LaunchpadRootView {
 
         let incomingPosition = CGPoint(
             x: swipe.restingPosition.x + CGFloat(swipe.direction) * swipe.width + swipe.translation,
-            y: swipe.restingPosition.y)
+            y: swipe.restingPosition.y
+        )
 
         // One compositor transaction per physical display refresh.
         //
@@ -92,17 +102,22 @@ extension LaunchpadRootView {
     }
 
     func handleInteractivePageSwipe(_ event: NSEvent) -> Bool {
-        guard event.hasPreciseScrollingDeltas, !event.phase.isEmpty else { return false }
+        guard event.hasPreciseScrollingDeltas, !event.phase.isEmpty else {
+            return false
+        }
 
         let disposition = InteractivePageSwipeDecision.disposition(
             hasActiveSwipe: interactivePageSwipe != nil, phase: PageScrollPhase(event.phase),
             hasHorizontalMovement: event.scrollingDeltaX != 0,
             isHorizontalDominant: abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY),
-            reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+            reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        )
 
         switch disposition {
         case .useDiscretePaging:
-            if interactivePageSwipe != nil { cancelInteractivePageSwipeImmediately() }
+            if interactivePageSwipe != nil {
+                cancelInteractivePageSwipeImmediately()
+            }
             return false
         case .cancel:
             finishInteractivePageSwipe(commit: false)
@@ -113,8 +128,12 @@ extension LaunchpadRootView {
     }
 
     private func finishInteractivePageSwipeAfterRelease() -> Bool {
-        guard let swipe = interactivePageSwipe else { return false }
-        guard swipe.phase == .tracking else { return true }
+        guard let swipe = interactivePageSwipe else {
+            return false
+        }
+        guard swipe.phase == .tracking else {
+            return true
+        }
         let width = max(1, swipe.width)
 
         let progress = min(1, max(0, -swipe.translation * CGFloat(swipe.direction) / width))
@@ -135,18 +154,24 @@ extension LaunchpadRootView {
         // still protect against ordinary trackpad jitter.
         let commit =
             progress >= 0.025 || (progress >= 0.012 && projectedProgress >= 0.040)
-            || (progress >= 0.008 && normalizedForwardVelocity >= 0.25)
+                || (progress >= 0.008 && normalizedForwardVelocity >= 0.25)
 
         finishInteractivePageSwipe(commit: commit)
         return true
     }
 
     private func continueInteractivePageSwipe(_ event: NSEvent) -> Bool {
-        guard interactivePageSwipe?.phase != .settling else { return true }
+        guard interactivePageSwipe?.phase != .settling else {
+            return true
+        }
         // Native paging ignores inertial scrolling after the finger releases.
-        if !event.momentumPhase.isEmpty { return true }
+        if !event.momentumPhase.isEmpty {
+            return true
+        }
 
-        if event.phase.contains(.began) { cancelInteractivePageSwipeImmediately() }
+        if event.phase.contains(.began) {
+            cancelInteractivePageSwipeImmediately()
+        }
 
         if interactivePageSwipe == nil {
             let direction = event.scrollingDeltaX < 0 ? 1 : -1
@@ -168,12 +193,16 @@ extension LaunchpadRootView {
 
     @discardableResult private func beginInteractivePageSwipe(direction: Int, timestamp: TimeInterval) -> Bool {
         guard !pageTransitionAnimator.isAnimating, interactivePageSwipe == nil, let metrics = currentMetrics,
-            let outgoingSurface = activeSurface
-        else { return false }
+              let outgoingSurface = activeSurface
+        else {
+            return false
+        }
 
         let pageCount = pageProjection(metrics: metrics).pageCount
         let targetPage = currentPage + direction
-        guard (0..<pageCount).contains(targetPage), let incomingSurface = pageSurfaces[targetPage] else { return false }
+        guard (0 ..< pageCount).contains(targetPage), let incomingSurface = pageSurfaces[targetPage] else {
+            return false
+        }
 
         cancelIconPrewarming()
         setPageHitTargetsEnabled(false)
@@ -197,7 +226,8 @@ extension LaunchpadRootView {
         incomingSurface.layer.frame = bounds
         incomingSurface.layer.contentsScale = scale
         incomingSurface.layer.position = CGPoint(
-            x: restingPosition.x + CGFloat(direction) * width, y: restingPosition.y)
+            x: restingPosition.x + CGFloat(direction) * width, y: restingPosition.y
+        )
         incomingSurface.layer.opacity = 1
         incomingSurface.layer.isHidden = false
 
@@ -215,13 +245,17 @@ extension LaunchpadRootView {
         interactivePageGeneration &+= 1
         interactivePageSwipe = InteractivePageSwipe(
             outgoingSurface: outgoingSurface, incomingSurface: incomingSurface, targetPage: targetPage,
-            direction: direction, restingPosition: restingPosition, width: width, timestamp: timestamp)
+            direction: direction, restingPosition: restingPosition, width: width, timestamp: timestamp
+        )
         return true
     }
 
     private func updateInteractivePageSwipe(
-        _ swipe: InteractivePageSwipe, deltaX: CGFloat, timestamp: TimeInterval) {
-        guard swipe.phase == .tracking else { return }
+        _ swipe: InteractivePageSwipe, deltaX: CGFloat, timestamp: TimeInterval
+    ) {
+        guard swipe.phase == .tracking else {
+            return
+        }
         let rawElapsed = timestamp - swipe.lastTimestamp
         let elapsed = min(1.0 / 24.0, max(1.0 / 240.0, rawElapsed))
         swipe.lastTimestamp = timestamp

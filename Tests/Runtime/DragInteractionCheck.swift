@@ -22,37 +22,56 @@ import AppKit
         owner.preserve(button)
         owner.beginExtraction()
         owner.finish()
-        check(owner.state == .idle && owner.preservedButton === button,
-            "Finishing the model preserves the pointer handoff")
-        check(owner.suppressesDismissal(hasFolderDrag: false, hasFolderCommit: false),
-            "Pointer handoff shields dismissal")
+        check(
+            owner.state == .idle && owner.preservedButton === button,
+            "Finishing the model preserves the pointer handoff"
+        )
+        check(
+            owner.suppressesDismissal(hasFolderDrag: false, hasFolderCommit: false),
+            "Pointer handoff shields dismissal"
+        )
         owner.retireAfterPointerCallback(button)
         check(button.isHidden && !button.isEnabled, "Retirement immediately disables the old target")
-        check(button.superview === host && owner.preservedButton === button,
-            "Retirement waits for event dispatch to unwind")
-        for _ in 0..<100 where owner.preservedButton != nil {
+        check(
+            button.superview === host && owner.preservedButton === button,
+            "Retirement waits for event dispatch to unwind"
+        )
+        for _ in 0 ..< 100 where owner.preservedButton != nil {
             try? await Task.sleep(for: .milliseconds(2))
         }
-        check(button.superview == nil && owner.preservedButton == nil,
-            "Deferred retirement detaches and releases the target")
+        check(
+            button.superview == nil && owner.preservedButton == nil,
+            "Deferred retirement detaches and releases the target"
+        )
         check(!owner.isExtracting, "Retirement releases the extraction shield")
         check(!owner.suppressesDismissal(hasFolderDrag: false, hasFolderCommit: false), "Idle permits normal dismissal")
         check(owner.suppressesDismissal(hasFolderDrag: true, hasFolderCommit: false), "Folder drag shields dismissal")
         check(owner.suppressesDismissal(hasFolderDrag: false, hasFolderCommit: true), "Folder commit shields dismissal")
-        host.addSubview(button)
-        owner.preserve(button)
-        owner.beginExtraction()
-        owner.discardPointerForIdle()
-        check(owner.preservedButton == nil && button.superview == nil && !owner.isExtracting,
-            "Idle releases pointer resources")
-        owner.discardPointerForIdle()
-        check(owner.preservedButton == nil, "Idle cleanup is repeatable")
+        verifyIdleCleanup(owner, button: button, host: host, check: check)
         print("DRAG INTERACTION: \(assertions) assertions passed")
     }
 
     @MainActor private static func makeButton() -> AppTileButton {
         AppTileButton(application: ApplicationRecord(
             displayName: "Drag", bundleIdentifier: "test.drag.owner",
-            bundleURL: URL(fileURLWithPath: "/Applications/TestDrag.app")))
+            bundleURL: URL(fileURLWithPath: "/Applications/TestDrag.app")
+        ))
+    }
+}
+
+extension DragInteractionCheck {
+    @MainActor private static func verifyIdleCleanup(
+        _ owner: DragInteractionCoordinator, button: AppTileButton, host: NSView, check: (Bool, String) -> Void
+    ) {
+        host.addSubview(button)
+        owner.preserve(button)
+        owner.beginExtraction()
+        owner.discardPointerForIdle()
+        check(
+            owner.preservedButton == nil && button.superview == nil && !owner.isExtracting,
+            "Idle releases pointer resources"
+        )
+        owner.discardPointerForIdle()
+        check(owner.preservedButton == nil, "Idle cleanup is repeatable")
     }
 }

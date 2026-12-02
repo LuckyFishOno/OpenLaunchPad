@@ -18,11 +18,15 @@ import Foundation
             let context = NSObject()
             coordinator.begin(context)
             check(!coordinator.consumeIfReady(context), "A new transaction remains locked")
-            if visualsFirst { coordinator.markVisualsFinished(context) } else {
+            if visualsFirst {
+                coordinator.markVisualsFinished(context)
+            } else {
                 coordinator.markPersistenceFinished(context)
             }
             check(!coordinator.consumeIfReady(context), "One completion cannot unlock the interaction")
-            if visualsFirst { coordinator.markPersistenceFinished(context) } else {
+            if visualsFirst {
+                coordinator.markPersistenceFinished(context)
+            } else {
                 coordinator.markVisualsFinished(context)
             }
             check(coordinator.consumeIfReady(context), "Both completion orders finalize successfully")

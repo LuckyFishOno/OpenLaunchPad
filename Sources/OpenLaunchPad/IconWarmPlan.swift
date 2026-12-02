@@ -9,19 +9,23 @@ struct IconWarmPlan {
         var seen: Set<ApplicationIdentity> = []
         let firstPage = pages.first ?? []
         let folderChildren = firstPage.flatMap { item -> [ApplicationRecord] in
-            guard case .folder(let folder) = item else { return [] }
+            guard case let .folder(folder) = item else {
+                return []
+            }
             return folder.applications
         }
         let firstPageFolderContents = folderChildren.filter { seen.insert($0.id).inserted }
         let standalone = firstPage.compactMap { item -> ApplicationRecord? in
-            guard case .application(let application) = item else { return nil }
+            guard case let .application(application) = item else {
+                return nil
+            }
             return application
         }
         let laterPages = pages.dropFirst().flatMap { page in
             page.flatMap { item -> [ApplicationRecord] in
                 switch item {
-                case .application(let application): [application]
-                case .folder(let folder): folder.applications
+                case let .application(application): [application]
+                case let .folder(folder): folder.applications
                 }
             }
         }

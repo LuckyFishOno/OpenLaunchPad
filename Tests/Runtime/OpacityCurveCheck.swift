@@ -22,18 +22,22 @@ struct OpacityCurveCheck {
         let single = OpacityCurveSegment.make(curve: [1], startingAt: 0.4)
         check(single.values == [0.4, 1] && single.remainingTimeFraction == 1, "One sample keeps the full duration")
         for curve: [Float] in [[0, 0.25, 1], [1, 0.75, 0]] {
-            for step in 0...100 {
+            for step in 0 ... 100 {
                 let opacity = Float(step) / 100
                 let segment = OpacityCurveSegment.make(curve: curve, startingAt: opacity)
-                check(segment.values.first == opacity && segment.values.last == curve.last,
-                      "Every reversal keeps its exact endpoints")
+                check(
+                    segment.values.first == opacity && segment.values.last == curve.last,
+                    "Every reversal keeps its exact endpoints"
+                )
                 check(segment.values.count == segment.keyTimes.count, "Every value has a key time")
                 check(segment.keyTimes.first == 0 && segment.keyTimes.last == 1, "Time spans the full animation")
                 check(zip(segment.keyTimes, segment.keyTimes.dropFirst()).allSatisfy {
                     $0.doubleValue <= $1.doubleValue
                 }, "Time never runs backward")
-                check(segment.remainingTimeFraction > 0 && segment.remainingTimeFraction <= 1,
-                      "Remaining duration is positive and bounded")
+                check(
+                    segment.remainingTimeFraction > 0 && segment.remainingTimeFraction <= 1,
+                    "Remaining duration is positive and bounded"
+                )
             }
         }
         print("OPACITY CURVE: \(checks) assertions passed")

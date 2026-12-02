@@ -12,7 +12,8 @@ extension LaunchpadRootView {
         let document: LauncherLayoutDocument
         do {
             let reconciliation = try await layoutStore.reconcileAndCommit(
-                applications: discovery.applications, completeness: discovery.completeness)
+                applications: discovery.applications, completeness: discovery.completeness
+            )
             scheduleMissingApplicationReview(after: reconciliation.reviewDelay)
             document = reconciliation.document
         } catch {
@@ -48,7 +49,9 @@ extension LaunchpadRootView {
     }
 
     private func applyCatalog(applications: [ApplicationRecord], document: LauncherLayoutDocument) {
-        guard applications != self.applications || document != layoutDocument else { return }
+        guard applications != self.applications || document != layoutDocument else {
+            return
+        }
         self.applications = applications
         layoutDocument = document
 
@@ -67,12 +70,16 @@ extension LaunchpadRootView {
     }
 
     private func refreshWhenInteractionEnds() {
-        guard catalogRefreshTasks.deferred == nil else { return }
+        guard catalogRefreshTasks.deferred == nil else {
+            return
+        }
         catalogRefreshTasks.deferred = Task { @MainActor [weak self] in
             repeat {
                 try? await Task.sleep(for: .milliseconds(250))
             } while self?.isCatalogUpdateBlocked == true
-            guard let self else { return }
+            guard let self else {
+                return
+            }
             catalogRefreshTasks.deferred = nil
             await refreshApplicationsFromDisk()
         }
@@ -81,10 +88,14 @@ extension LaunchpadRootView {
     private func scheduleMissingApplicationReview(after delay: TimeInterval?) {
         catalogRefreshTasks.missingApplicationReview?.cancel()
         catalogRefreshTasks.missingApplicationReview = nil
-        guard let delay else { return }
+        guard let delay else {
+            return
+        }
         catalogRefreshTasks.missingApplicationReview = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(delay + 1))
-            guard !Task.isCancelled, let self else { return }
+            guard !Task.isCancelled, let self else {
+                return
+            }
             catalogRefreshTasks.missingApplicationReview = nil
             await refreshApplicationsFromDisk()
         }

@@ -1,9 +1,14 @@
 included:
   - Sources
   - Tests
+  - Package.swift
 
 excluded:
   - DerivedData
+  - Vendor
+  - .build
+  - Builds
+  - web
 
 disabled_rules:
   - trailing_comma

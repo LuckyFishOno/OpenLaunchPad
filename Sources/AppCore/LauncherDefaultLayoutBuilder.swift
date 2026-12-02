@@ -3,8 +3,24 @@ import Foundation
 /// Creates the layout used only when OpenLaunchPad has no persisted arrangement.
 public enum LauncherDefaultLayoutBuilder {
     public static let utilitiesFolderID = UUID(
-        uuid: (0x4F, 0x50, 0x45, 0x4E, 0x4C, 0x41, 0x55, 0x4E,
-               0x43, 0x48, 0x50, 0x41, 0x44, 0x55, 0x54, 0x49)
+        uuid: (
+            0x4F,
+            0x50,
+            0x45,
+            0x4E,
+            0x4C,
+            0x41,
+            0x55,
+            0x4E,
+            0x43,
+            0x48,
+            0x50,
+            0x41,
+            0x44,
+            0x55,
+            0x54,
+            0x49
+        )
     )
 
     private static let systemUtilitiesDirectory = URL(

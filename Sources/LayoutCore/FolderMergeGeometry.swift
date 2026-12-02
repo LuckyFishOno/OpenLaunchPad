@@ -57,14 +57,18 @@ public enum FolderMergeGeometry {
         retaining retainedID: ID?,
         tokens: Tokens = .standard
     ) -> ID? {
-        guard tokens.isValid, validIcon(draggedIcon) else { return nil }
+        guard tokens.isValid, validIcon(draggedIcon) else {
+            return nil
+        }
 
         var acquired: (id: ID, distance: CGFloat)?
         var retained: ID?
         for candidate in targets {
             guard let distance = normalizedDistance(draggedIcon: draggedIcon, targetIcon: candidate.iconFrame),
                   let overlap = overlapFraction(draggedIcon, candidate.iconFrame)
-            else { continue }
+            else {
+                continue
+            }
 
             if distance <= tokens.acquisitionRadius,
                overlap >= tokens.acquisitionOverlapFraction,
@@ -85,13 +89,17 @@ public enum FolderMergeGeometry {
         targets: [Target<ID>],
         tokens: Tokens = .standard
     ) -> Bool {
-        guard tokens.isValid, validIcon(draggedIcon) else { return false }
+        guard tokens.isValid, validIcon(draggedIcon) else {
+            return false
+        }
         let approachRadius = max(tokens.retentionRadius, tokens.acquisitionRadius + 0.18)
         let approachOverlap = max(0.12, tokens.acquisitionOverlapFraction * 0.5)
         return targets.contains { candidate in
             guard let distance = normalizedDistance(draggedIcon: draggedIcon, targetIcon: candidate.iconFrame),
                   let overlap = overlapFraction(draggedIcon, candidate.iconFrame)
-            else { return false }
+            else {
+                return false
+            }
             return distance <= approachRadius && overlap >= approachOverlap
         }
     }
@@ -103,17 +111,25 @@ public enum FolderMergeGeometry {
         draggedIcon: CGRect, previousDraggedIcon: CGRect?, targets: [Target<ID>], tokens: Tokens = .standard
     ) -> Bool {
         guard tokens.isValid, validIcon(draggedIcon), let previousDraggedIcon,
-            validIcon(previousDraggedIcon) else { return false }
+              validIcon(previousDraggedIcon)
+        else {
+            return false
+        }
         return targets.contains { target in
             guard validIcon(target.iconFrame),
-                target.cellFrame.contains(CGPoint(x: draggedIcon.midX, y: draggedIcon.midY)) else { return false }
+                  target.cellFrame.contains(CGPoint(x: draggedIcon.midX, y: draggedIcon.midY))
+            else {
+                return false
+            }
             let offsetX = (target.iconFrame.midX - draggedIcon.midX) / target.iconFrame.width
             let offsetY = (target.iconFrame.midY - draggedIcon.midY) / target.iconFrame.height
             let motionX = (draggedIcon.midX - previousDraggedIcon.midX) / target.iconFrame.width
             let motionY = (draggedIcon.midY - previousDraggedIcon.midY) / target.iconFrame.height
             let speedSquared = motionX * motionX + motionY * motionY
             let forward = offsetX * motionX + offsetY * motionY
-            guard speedSquared > 0, forward > 0 else { return false }
+            guard speedSquared > 0, forward > 0 else {
+                return false
+            }
             let cross = offsetX * motionY - offsetY * motionX
             let missDistanceSquared = cross * cross / speedSquared
             return missDistanceSquared <= tokens.acquisitionRadius * tokens.acquisitionRadius
@@ -123,11 +139,15 @@ public enum FolderMergeGeometry {
     /// Center distance in target-icon units, independent of screen origin, scale,
     /// and cursor grab offset. Invalid or degenerate rectangles return nil.
     public static func normalizedDistance(draggedIcon: CGRect, targetIcon: CGRect) -> CGFloat? {
-        guard validIcon(draggedIcon), validIcon(targetIcon) else { return nil }
+        guard validIcon(draggedIcon), validIcon(targetIcon) else {
+            return nil
+        }
         let dx = (draggedIcon.midX - targetIcon.midX) / targetIcon.width
         let dy = (draggedIcon.midY - targetIcon.midY) / targetIcon.height
         let squaredDistance = dx * dx + dy * dy
-        guard squaredDistance.isFinite else { return nil }
+        guard squaredDistance.isFinite else {
+            return nil
+        }
         return squaredDistance.squareRoot()
     }
 
@@ -142,7 +162,9 @@ public enum FolderMergeGeometry {
 
     private static func overlapFraction(_ first: CGRect, _ second: CGRect) -> CGFloat? {
         let intersection = first.intersection(second)
-        guard !intersection.isNull, intersection.width > 0, intersection.height > 0 else { return nil }
+        guard !intersection.isNull, intersection.width > 0, intersection.height > 0 else {
+            return nil
+        }
         let smallerArea = min(first.width * first.height, second.width * second.height)
         return intersection.width * intersection.height / smallerArea
     }

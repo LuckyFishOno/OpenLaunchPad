@@ -14,7 +14,9 @@ public struct PageTransitionState: Equatable, Sendable {
 
     @discardableResult
     public mutating func queueLatest(direction: Int) -> Bool {
-        guard isAnimating else { return false }
+        guard isAnimating else {
+            return false
+        }
         queuedDirection = direction.signum()
         return true
     }
@@ -114,7 +116,9 @@ public struct PageScrollGestureState: Equatable, Sendable {
             return nil
         }
 
-        guard input.delta != 0 else { return nil }
+        guard input.delta != 0 else {
+            return nil
+        }
 
         if !input.hasPreciseDeltas {
             return consumeDiscrete(input)
@@ -125,7 +129,9 @@ public struct PageScrollGestureState: Equatable, Sendable {
 
     private mutating func consumePrecise(_ input: PageScrollInput) -> Int? {
         if input.phase != .none {
-            guard !hasPagedDuringContinuousGesture else { return nil }
+            guard !hasPagedDuringContinuousGesture else {
+                return nil
+            }
             accumulatedPreciseDelta += input.delta
             guard abs(accumulatedPreciseDelta) >= configuration.preciseThreshold else {
                 return nil
@@ -141,7 +147,9 @@ public struct PageScrollGestureState: Equatable, Sendable {
             }
             lastPhaseLessEventTimestamp = input.timestamp
 
-            guard !hasPagedDuringContinuousGesture else { return nil }
+            guard !hasPagedDuringContinuousGesture else {
+                return nil
+            }
             accumulatedPreciseDelta += input.delta
             guard abs(accumulatedPreciseDelta) >= configuration.preciseThreshold else {
                 return nil
@@ -154,7 +162,9 @@ public struct PageScrollGestureState: Equatable, Sendable {
 
     private mutating func consumeDiscrete(_ input: PageScrollInput) -> Int? {
         if input.phase != .none {
-            guard !hasPagedDuringContinuousGesture else { return nil }
+            guard !hasPagedDuringContinuousGesture else {
+                return nil
+            }
             hasPagedDuringContinuousGesture = true
             return input.delta < 0 ? 1 : -1
         }
@@ -167,7 +177,9 @@ public struct PageScrollGestureState: Equatable, Sendable {
         } ?? true
         lastPhaseLessEventTimestamp = input.timestamp
 
-        guard isNewGesture else { return nil }
+        guard isNewGesture else {
+            return nil
+        }
         return input.delta < 0 ? 1 : -1
     }
 
@@ -193,7 +205,9 @@ public enum InteractivePageSwipeDecision {
         isHorizontalDominant: Bool,
         reduceMotion: Bool
     ) -> InteractivePageSwipeDisposition {
-        guard !reduceMotion else { return .useDiscretePaging }
+        guard !reduceMotion else {
+            return .useDiscretePaging
+        }
 
         if hasActiveSwipe {
             if phase == .cancelled {

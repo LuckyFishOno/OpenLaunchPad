@@ -9,11 +9,12 @@ extension LaunchpadRootView {
     ) {
         let proxy = session.proxyLayer
         if committed, session.target.isInsertion, let liveLayer = landing.revealLayer,
-            let liveSurface = landing.revealSurface {
+           let liveSurface = landing.revealSurface {
             let visibleProxyPosition = proxy.presentation()?.position ?? proxy.position
 
             let landingDistance = hypot(
-                visibleProxyPosition.x - landing.position.x, visibleProxyPosition.y - landing.position.y)
+                visibleProxyPosition.x - landing.position.x, visibleProxyPosition.y - landing.position.y
+            )
 
             // Less than one logical point is visually already landed.
             // Keeping the proxy around at this point only creates a stale frame.
@@ -24,7 +25,9 @@ extension LaunchpadRootView {
                 proxy.removeAllAnimations()
                 proxy.removeFromSuperlayer()
 
-                if liveLayer.superlayer == nil { liveSurface.layer.addSublayer(liveLayer) }
+                if liveLayer.superlayer == nil {
+                    liveSurface.layer.addSublayer(liveLayer)
+                }
 
                 liveLayer.opacity = 1
 
@@ -36,7 +39,6 @@ extension LaunchpadRootView {
                 landing.revealSurface = nil
             }
         }
-
     }
 
     func finishDragVisuals(
@@ -65,7 +67,8 @@ extension LaunchpadRootView {
         // transform. Otherwise the stale snapshot looks like an afterimage after
         // the user has already released the icon.
         refreshDragProxyForRelease(
-            proxy, sourceEntry: session.sourceEntry, hidesLabel: session.isSourceLabelHiddenForMerge)
+            proxy, sourceEntry: session.sourceEntry, hidesLabel: session.isSourceLabelHiddenForMerge
+        )
 
         let shouldAnimate = animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
 
@@ -116,7 +119,8 @@ extension LaunchpadRootView {
         }
 
         animateDragLanding(
-            session, committed: committed, landing: landing, animation: animation, completion: completion)
+            session, committed: committed, landing: landing, animation: animation, completion: completion
+        )
     }
 
     func animateDragLanding(
@@ -130,7 +134,6 @@ extension LaunchpadRootView {
         let revealLayer = landing.revealLayer
         let revealSurface = landing.revealSurface
         let finishPresentation: @MainActor () -> Void = { [weak proxy, weak revealLayer] in
-
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             proxy?.removeFromSuperlayer()
@@ -154,7 +157,8 @@ extension LaunchpadRootView {
 
         if !committed, let previewSurface {
             animateRollbackTiles(
-                from: previewSurface, to: originalSurface, excluding: sourceID, transition: animation.transition)
+                from: previewSurface, to: originalSurface, excluding: sourceID, transition: animation.transition
+            )
         }
 
         if animation.kind == .merge {
@@ -162,7 +166,8 @@ extension LaunchpadRootView {
 
             DragProxyPresentation.animateMergeProxyIntoFolder(
                 proxy, destination: landing.position, destinationScale: landing.scale, duration: animation.duration,
-                timingFunction: animation.transition.timingFunction)
+                timingFunction: animation.transition.timingFunction
+            )
         } else {
             proxy.position = landing.position
 

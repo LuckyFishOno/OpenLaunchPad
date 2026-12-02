@@ -15,6 +15,7 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
         }
         return root
     }
+
     private let folderID = UUID()
     private var fixture = LauncherLayoutDocument()
     private var references: [LauncherApplicationReference] = []
@@ -22,30 +23,42 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
         URL(fileURLWithPath: ProcessInfo.processInfo.environment["OPENLAUNCHPAD_LAYOUT_PATH"]!)
     }
 
-    private func value<T>(_ object: Any, _ key: String, as: T.Type = T.self) -> T? {
-        guard let raw = Mirror(reflecting: object).children.first(where: { $0.label == key })?.value else { return nil }
+    private func value<T>(_ object: Any, _ key: String, as _: T.Type = T.self) -> T? {
+        guard let raw = Mirror(reflecting: object).children.first(where: { $0.label == key })?.value else {
+            return nil
+        }
         let mirror = Mirror(reflecting: raw)
         if mirror.displayStyle == .optional {
-            guard let child = mirror.children.first else { return nil }
+            guard let child = mirror.children.first else {
+                return nil
+            }
             return child.value as? T
         }
         return raw as? T
     }
+
     private func check(_ condition: Bool, _ message: String) {
         print("\(condition ? "PASS" : "FAIL") \(message)")
-        if !condition { failures += 1 }
+        if !condition {
+            failures += 1
+        }
     }
+
     private func pause(_ seconds: Double = 0.05) async {
         try? await Task.sleep(for: .seconds(seconds))
     }
+
     @discardableResult
     private func until(_ message: String, _ predicate: () -> Bool) async -> Bool {
         let deadline = CACurrentMediaTime() + 5
-        while !predicate(), CACurrentMediaTime() < deadline { await pause(0.015) }
+        while !predicate(), CACurrentMediaTime() < deadline {
+            await pause(0.015)
+        }
         let result = predicate()
         check(result, message)
         return result
     }
+
     private func send(_ type: NSEvent.EventType, at point: CGPoint, window: NSWindow) {
         window.sendEvent(NSEvent.mouseEvent(
             with: type, location: point, modifierFlags: [],
@@ -54,12 +67,20 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
             eventNumber: 1, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1
         )!)
     }
+
     private func send(_ type: NSEvent.EventType, at point: CGPoint) {
         send(type, at: root.convert(point, to: nil), window: controller.window!)
     }
+}
+
+extension PointerOwnershipCheckDelegate {
     private func checkWindowDispatch() {
-        let window = LaunchpadWindow(contentRect: NSRect(x: 100, y: 100, width: 400, height: 400),
-                                     styleMask: [.borderless], backing: .buffered, defer: false)
+        let window = LaunchpadWindow(
+            contentRect: NSRect(x: 100, y: 100, width: 400, height: 400),
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
         window.isReleasedWhenClosed = false
         let button = PointerTrackingTileButton(accessibilityLabel: "Source", accessibilityHelp: "Test")
         button.frame = NSRect(x: 100, y: 100, width: 60, height: 60)
@@ -83,8 +104,10 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
             check(drags == before + 1, "hidden=\(hidden): original owner receives subsequent drag")
             let beforeRelease = releases
             send(.leftMouseUp, at: CGPoint(x: 450, y: 130), window: window)
-            check(releases == beforeRelease + 1 && !button.isTrackingPointer,
-                  "hidden=\(hidden): outside-window release arrives exactly once")
+            check(
+                releases == beforeRelease + 1 && !button.isTrackingPointer,
+                "hidden=\(hidden): outside-window release arrives exactly once"
+            )
             send(.leftMouseUp, at: CGPoint(x: 450, y: 130), window: window)
             check(releases == beforeRelease + 1, "duplicate release does not commit again")
             button.cancelPointerTracking()
@@ -95,10 +118,13 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
         button.removeFromSuperview()
         let before = releases
         send(.leftMouseUp, at: CGPoint(x: 240, y: 130), window: window)
-        check(cancellations >= 1 && releases == before && !button.isTrackingPointer,
-              "detached owner cancels instead of receiving a stale release")
+        check(
+            cancellations >= 1 && releases == before && !button.isTrackingPointer,
+            "detached owner cancels instead of receiving a stale release"
+        )
         window.orderOut(nil)
     }
+
     private func openFixture() async throws {
         if controller != nil {
             controller.restoreSystemPresentationForTermination()
@@ -119,6 +145,7 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
         await pause(0.5)
         check(value(root, "openFolderID", as: UUID.self) == folderID, "folder opens through window dispatch")
     }
+
     private func checkFolderDrop(
         crossPage: Bool, duringTransition: Bool = false, failPersistence: Bool = false
     ) async throws {
@@ -141,19 +168,16 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
         send(.leftMouseDragged, at: target)
         check(value(root, "folderItemDragSession", as: Any.self) != nil, "folder drag starts through window dispatch")
         if crossPage {
-            await until("folder edge turn reached requested phase") {
-                let context: Any? = value(root, "folderItemDragSession", as: Any.self)
-                let inFlight: Bool = context.flatMap { value($0, "isEdgePageTurnInFlight") } ?? false
-                let page: Int = root.folderPaging.page
-                return duringTransition ? inFlight : page == 1 && !inFlight
-            }
+            await waitForFolderEdgeTurn(duringTransition: duringTransition)
         }
         let folderChrome: CALayer? = value(root.folderPresentation, "folderContentAnimationLayer")
         let landingPresentations: [AppTilePresentation] = value(root.folderPresentation, "folderPresentations")!
         let beforeRelease = try Data(contentsOf: layoutURL)
         let beforeReleaseDocument = try JSONDecoder().decode(LauncherLayoutDocument.self, from: beforeRelease)
         check(beforeReleaseDocument == beforeDrag, "folder drag preview does not persist before release")
-        if failPersistence { try forcePersistenceFailure() }
+        if failPersistence {
+            try forcePersistenceFailure()
+        }
         defer {
             if failPersistence {
                 try? FileManager.default.removeItem(at: layoutURL)
@@ -167,12 +191,13 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
                 && root.dragInteraction.state == .idle
         }
         check(!source.button.isTrackingPointer, "source pointer tracking ended")
-        if settled && failPersistence {
+        if settled, failPersistence {
             verifyFailedFolderCommit(source: source, beforeDrag: beforeDrag)
         } else if settled {
             try await verifyFolderLanding(
                 source: source, beforeDrag: beforeDrag, folderChrome: folderChrome,
-                landingPresentations: landingPresentations, duringTransition: duringTransition)
+                landingPresentations: landingPresentations, duringTransition: duringTransition
+            )
         }
     }
 
@@ -184,10 +209,14 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
     private func verifyFailedFolderCommit(source: AppTilePresentation, beforeDrag: LauncherLayoutDocument) {
         check(root.layoutDocument == beforeDrag, "failed folder commit restores the exact transaction snapshot")
         let current = root.folderPresentation.folderPresentations
-        check(current.allSatisfy { !$0.button.isHidden && $0.button.isEnabled && $0.button.window != nil },
-              "failed folder commit restores usable hit targets")
-        check(current.filter { $0.button.application.id == source.button.application.id }.count == 1,
-              "failed folder commit restores exactly one source target")
+        check(
+            current.allSatisfy { !$0.button.isHidden && $0.button.isEnabled && $0.button.window != nil },
+            "failed folder commit restores usable hit targets"
+        )
+        check(
+            current.filter { $0.button.application.id == source.button.application.id }.count == 1,
+            "failed folder commit restores exactly one source target"
+        )
     }
 
     private func verifyFolderLanding(
@@ -195,21 +224,33 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
         landingPresentations: [AppTilePresentation], duringTransition: Bool
     ) async throws {
         let document = try JSONDecoder().decode(LauncherLayoutDocument.self, from: Data(contentsOf: layoutURL))
-        let folder = document.items.compactMap { if case let .folder(folder) = $0 { folder } else { nil } }.first!
-        check(document.revision == beforeDrag.revision + 1,
-              "folder reorder committed exactly once (before=\(beforeDrag.revision), after=\(document.revision))")
+        let folder = document.items.compactMap {
+            if case let .folder(folder) = $0 {
+                folder
+            } else {
+                nil
+            }
+        }.first!
+        check(
+            document.revision == beforeDrag.revision + 1,
+            "folder reorder committed exactly once (before=\(beforeDrag.revision), after=\(document.revision))"
+        )
         check(Set(folder.applications) == Set(references), "folder reorder preserves every app")
         check(folder.applications != references, "folder order changed")
         let current: [AppTilePresentation] = value(root.folderPresentation, "folderPresentations")!
-        check(value(root.folderPresentation, "folderContentAnimationLayer", as: CALayer.self) === folderChrome,
-              "drop keeps the existing folder panel instead of rebuilding it")
+        check(
+            value(root.folderPresentation, "folderContentAnimationLayer", as: CALayer.self) === folderChrome,
+            "drop keeps the existing folder panel instead of rebuilding it"
+        )
         if !duringTransition {
             check(current.allSatisfy { presentation in
                 landingPresentations.contains { $0 === presentation }
             }, "landing preserves the displayed icon layers and their full-resolution contents")
         }
-        check(current.allSatisfy { !$0.button.isHidden && $0.button.isEnabled && $0.button.window != nil },
-              "committed folder has usable hit targets")
+        check(
+            current.allSatisfy { !$0.button.isHidden && $0.button.isEnabled && $0.button.window != nil },
+            "committed folder has usable hit targets"
+        )
         // Start another drag immediately: merely seeing a landing is insufficient.
         let next = current.first { $0.button.application.id == source.button.application.id }!
         let point = root.convert(CGPoint(x: next.button.bounds.midX, y: next.button.bounds.midY), from: next.button)
@@ -217,9 +258,11 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
         send(.leftMouseDragged, at: CGPoint(x: point.x + 10, y: point.y))
         check(value(root, "folderItemDragSession", as: Any.self) != nil, "next drag starts without Escape")
         let nextContext: Any? = value(root, "folderItemDragSession", as: Any.self)
-        check(nextContext.flatMap { value($0, "sourceAbsoluteIndex", as: Int.self) }
+        check(
+            nextContext.flatMap { value($0, "sourceAbsoluteIndex", as: Int.self) }
                 == folder.applications.firstIndex { $0.identity == next.button.application.id },
-              "reused button starts from its committed index")
+            "reused button starts from its committed index"
+        )
         next.button.cancelOperation(nil)
         await pause(0.4)
     }
@@ -242,6 +285,7 @@ final class PointerOwnershipCheckDelegate: NSObject, NSApplicationDelegate {
         try await checkFolderDrop(crossPage: true, failPersistence: true)
         try await checkFolderSwipeHandoffs()
     }
+
     func applicationDidFinishLaunching(_: Notification) {
         Task { @MainActor in
             do { try await run() } catch { check(false, "unexpected error: \(error)") }
@@ -267,22 +311,28 @@ extension PointerOwnershipCheckDelegate {
             check(root.folderPaging.page == (commit ? 1 : 0), "Swipe adopts the expected page")
             check(root.folderPresentation.folderContentAnimationLayer === panel, "Swipe preserves folder panel")
             let current = root.folderPresentation.folderPresentations
-            check(current.allSatisfy { !$0.button.isHidden && $0.button.isEnabled && $0.button.window != nil },
-                  "Swipe restores usable hit targets")
+            check(
+                current.allSatisfy { !$0.button.isHidden && $0.button.isEnabled && $0.button.window != nil },
+                "Swipe restores usable hit targets"
+            )
         }
         check(root.beginInteractiveFolderPageSwipe(direction: -1, timestamp: 2), "Reverse folder swipe begins")
         root.finishInteractiveFolderPageSwipe(commit: true)
         root.closeFolder(animated: false)
         root.openFolder(folderID)
         await pause(0.5)
-        check(root.openFolderID == folderID && root.folderPaging.page == 0 && root.folderPaging.swipe == nil,
-              "Closing during settle rejects old completion after reopening")
+        check(
+            root.openFolderID == folderID && root.folderPaging.page == 0 && root.folderPaging.swipe == nil,
+            "Closing during settle rejects old completion after reopening"
+        )
         let reopened = root.folderPresentation.folderContentAnimationLayer
         root.closeFolder(animated: true)
         root.openFolder(folderID)
         await pause(0.5)
-        check(root.openFolderID == folderID && root.folderPresentation.folderContentAnimationLayer !== reopened,
-              "Close completion cannot clear a newer folder opening")
+        check(
+            root.openFolderID == folderID && root.folderPresentation.folderContentAnimationLayer !== reopened,
+            "Close completion cannot clear a newer folder opening"
+        )
         check(!root.folderPresentation.folderOverlayLayer.isHidden, "New folder remains visible")
     }
 }
@@ -290,11 +340,23 @@ extension PointerOwnershipCheckDelegate {
 @main struct PointerOwnershipCheck {
     @MainActor static func main() {
         precondition(
-            ProcessInfo.processInfo.environment["OPENLAUNCHPAD_LAYOUT_PATH"]?.hasPrefix("/private/tmp/") == true)
+            ProcessInfo.processInfo.environment["OPENLAUNCHPAD_LAYOUT_PATH"]?.hasPrefix("/private/tmp/") == true
+        )
         let app = NSApplication.shared
         let delegate = PointerOwnershipCheckDelegate()
         app.setActivationPolicy(.accessory)
         app.delegate = delegate
         app.run()
+    }
+}
+
+extension PointerOwnershipCheckDelegate {
+    private func waitForFolderEdgeTurn(duringTransition: Bool) async {
+        await until("folder edge turn reached requested phase") {
+            let context: Any? = value(root, "folderItemDragSession", as: Any.self)
+            let inFlight: Bool = context.flatMap { value($0, "isEdgePageTurnInFlight") } ?? false
+            let page: Int = root.folderPaging.page
+            return duringTransition ? inFlight : page == 1 && !inFlight
+        }
     }
 }

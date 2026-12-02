@@ -34,19 +34,19 @@ final class LaunchpadWindowController: NSWindowController {
             ?? DisplayContext(
                 displayID: 0,
                 frame:
-                    CGRect(
-                        x: 0,
-                        y: 0,
-                        width: 1080,
-                        height: 760
-                    ),
+                CGRect(
+                    x: 0,
+                    y: 0,
+                    width: 1080,
+                    height: 760
+                ),
                 visibleFrame:
-                    CGRect(
-                        x: 0,
-                        y: 0,
-                        width: 1080,
-                        height: 760
-                    ),
+                CGRect(
+                    x: 0,
+                    y: 0,
+                    width: 1080,
+                    height: 760
+                ),
                 backingScaleFactor: 1
             )
 
@@ -66,8 +66,10 @@ final class LaunchpadWindowController: NSWindowController {
             self?.closeAndCheckForUpdates()
         }
         AppUpdates.shared.onSessionFinished = { [weak self] in
-            guard let self, (self.window as? LaunchpadWindow)?.isPresentedOrPresenting != true else { return }
-            self.restorePreviousFrontmostApplicationIfNeeded()
+            guard let self, (self.window as? LaunchpadWindow)?.isPresentedOrPresenting != true else {
+                return
+            }
+            restorePreviousFrontmostApplicationIfNeeded()
         }
 
         observePresentationChanges()
@@ -96,12 +98,12 @@ final class LaunchpadWindowController: NSWindowController {
         NotificationCenter.default.addObserver(
             self,
             selector:
-                #selector(
-                    displayConfigurationDidChange
-                ),
+            #selector(
+                displayConfigurationDidChange
+            ),
             name:
-                NSApplication
-                    .didChangeScreenParametersNotification,
+            NSApplication
+                .didChangeScreenParametersNotification,
             object: nil
         )
         NotificationCenter.default.addObserver(
@@ -161,7 +163,7 @@ final class LaunchpadWindowController: NSWindowController {
     func togglePresentationFromLauncher() {
         guard
             let window =
-                window as? LaunchpadWindow
+            window as? LaunchpadWindow
         else {
             return
         }
@@ -174,7 +176,9 @@ final class LaunchpadWindowController: NSWindowController {
     }
 
     private func closeAndCheckForUpdates() {
-        guard let window = window as? LaunchpadWindow else { return }
+        guard let window = window as? LaunchpadWindow else {
+            return
+        }
         checksForUpdatesAfterHiding = true
         window.dismiss()
     }
@@ -191,7 +195,7 @@ final class LaunchpadWindowController: NSWindowController {
     private func presentFromLauncher(on requestedScreen: NSScreen? = nil) {
         guard
             let window =
-                window as? LaunchpadWindow
+            window as? LaunchpadWindow
         else {
             return
         }
@@ -212,7 +216,7 @@ final class LaunchpadWindowController: NSWindowController {
         if let frontmost =
             NSWorkspace.shared
                 .frontmostApplication,
-           frontmost.processIdentifier
+                frontmost.processIdentifier
                 != ownPID {
             previousFrontmostApplication =
                 frontmost
@@ -271,10 +275,14 @@ final class LaunchpadWindowController: NSWindowController {
         // Dock clicks / Command-Tab must give the destination application its
         // menu immediately. Never leave the top surface attached to another app.
         menuBarBackdrop.dismiss()
-        guard let window = window as? LaunchpadWindow, window.isPresentedOrPresenting else { return }
+        guard let window = window as? LaunchpadWindow, window.isPresentedOrPresenting else {
+            return
+        }
         window.dismiss()
     }
+}
 
+extension LaunchpadWindowController {
     private func restorePreviousFrontmostApplicationIfNeeded() {
         let ownPID =
             ProcessInfo.processInfo
@@ -296,7 +304,7 @@ final class LaunchpadWindowController: NSWindowController {
 
         if let previousFrontmostApplication,
            !previousFrontmostApplication
-                .isTerminated {
+           .isTerminated {
             _ =
                 previousFrontmostApplication
                     .activate(
@@ -315,7 +323,7 @@ final class LaunchpadWindowController: NSWindowController {
                 with: targetDisplayID
             )
             ?? DisplaySelector
-                .screenContainingMouse()
+            .screenContainingMouse()
 
         guard let targetScreen else {
             return
@@ -326,9 +334,9 @@ final class LaunchpadWindowController: NSWindowController {
         // next presentation resolves the mouse screen and display scale again.
         guard
             let launchpadWindow =
-                window as? LaunchpadWindow,
+            window as? LaunchpadWindow,
             launchpadWindow
-                .isPresentedOrPresenting
+            .isPresentedOrPresenting
         else {
             return
         }

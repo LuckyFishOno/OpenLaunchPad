@@ -2,6 +2,8 @@
 
 Thanks for helping improve OpenLaunchPad.
 
+[Documentation index](docs/README.md) · [Development workflow](docs/DEVELOPMENT.md)
+
 ## Before you start
 
 OpenLaunchPad is a native macOS application written in Swift 6 with AppKit and Core Animation. Changes should preserve the project's native architecture and documented-system-API approach.
@@ -41,6 +43,8 @@ xcodebuild \
 Before opening a pull request, run:
 
 ```bash
+swift test
+
 xcodebuild \
   -project OpenLaunchPad.xcodeproj \
   -scheme OpenLaunchPad \
@@ -49,6 +53,15 @@ xcodebuild \
 ```
 
 Please keep changes focused, explain user-visible behavior changes, and include regression coverage when fixing layout or state-machine bugs.
+
+For UI changes, also select the relevant [AppKit runtime checks](Tests/Runtime/README.md).
+They are separate from the Xcode test action. Match visual changes with manual
+verification on the relevant displays and Reduce Motion setting. Documentation-only
+changes need path/link and command verification rather than new behavior tests.
+
+When changing targets/settings, update `project.yml` and regenerate with
+`xcodegen generate`. Keep both READMEs and the relevant design/workflow documents
+consistent with user-visible changes.
 
 ## Pull requests
 

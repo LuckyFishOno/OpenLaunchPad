@@ -21,12 +21,16 @@ extension LaunchpadRootView {
 
     func mergedFolderEntry(in surface: LaunchpadPageSurface?, for target: LauncherDropTarget)
         -> LaunchpadPageEntry? {
-        guard let surface else { return nil }
+        guard let surface else {
+            return nil
+        }
         switch target {
-        case .folder(let folderID): return surface.entries.first { $0.item.id == .folder(folderID) }
-        case .application(let targetIdentity):
+        case let .folder(folderID): return surface.entries.first { $0.item.id == .folder(folderID) }
+        case let .application(targetIdentity):
             return surface.entries.first { entry in
-                guard case .folder(let folder) = entry.item else { return false }
+                guard case let .folder(folder) = entry.item else {
+                    return false
+                }
                 return folder.applications.contains { $0.id == targetIdentity }
             }
         case .insertion, .pageInsertion, .outside: return nil
@@ -34,7 +38,7 @@ extension LaunchpadRootView {
     }
 
     func mergeLandingScale(session: LaunchpadDragSession) -> CGFloat {
-        guard case .application(let sourceIdentity) = session.sourceEntry.item.id else {
+        guard case let .application(sourceIdentity) = session.sourceEntry.item.id else {
             let sourceIconSize = min(session.sourceEntry.frames.icon.width, session.sourceEntry.frames.icon.height)
             return AppTilePresentationFactory.folderMiniatureIconScale(forRootIconSize: sourceIconSize)
         }
@@ -42,19 +46,20 @@ extension LaunchpadRootView {
         let finalFolder: LauncherFolder?
 
         switch session.target {
-        case .folder(let folderID):
+        case let .folder(folderID):
             finalFolder =
-                session.draft.document.items.compactMap { (item: LauncherLayoutItem) -> LauncherFolder? in
-                    guard case .folder(let folder) = item, folder.id == folderID else { return nil }
-                    return folder
-                }.first
+                folderInDraft(session, id: folderID)
 
-        case .application(let targetIdentity):
+        case let .application(targetIdentity):
             finalFolder =
                 session.draft.document.items.compactMap { (item: LauncherLayoutItem) -> LauncherFolder? in
-                    guard case .folder(let folder) = item else { return nil }
+                    guard case let .folder(folder) = item else {
+                        return nil
+                    }
                     let identities = folder.applications.map(\.identity)
-                    guard identities.contains(sourceIdentity), identities.contains(targetIdentity) else { return nil }
+                    guard identities.contains(sourceIdentity), identities.contains(targetIdentity) else {
+                        return nil
+                    }
                     return folder
                 }.first
 
@@ -72,48 +77,59 @@ extension LaunchpadRootView {
 
     func mergeLandingDestination(in surface: LaunchpadPageSurface?, session: LaunchpadDragSession)
         -> CGPoint? {
-        guard let surface, case .application(let sourceIdentity) = session.sourceEntry.item.id else { return nil }
+        guard let surface, case let .application(sourceIdentity) = session.sourceEntry.item.id else {
+            return nil
+        }
 
         let visualEntry: LaunchpadPageEntry?
         let finalFolder: LauncherFolder?
 
         switch session.target {
-        case .folder(let folderID):
+        case let .folder(folderID):
             visualEntry = surface.entries.first { $0.item.id == .folder(folderID) }
             finalFolder =
                 session.draft.document.items.compactMap { (item: LauncherLayoutItem) -> LauncherFolder? in
-                    guard case .folder(let folder) = item, folder.id == folderID else { return nil }
+                    guard case let .folder(folder) = item, folder.id == folderID else {
+                        return nil
+                    }
                     return folder
                 }.first
 
-        case .application(let targetIdentity):
+        case let .application(targetIdentity):
             // A same-page committed preview already contains the new folder.
             // Cross-page / conservative paths may still be rendering the target
             // application, so accept either visual owner for the same location.
             visualEntry =
                 mergedFolderEntry(in: surface, for: session.target)
-                ?? surface.entries.first { $0.item.id == .application(targetIdentity) }
+                    ?? surface.entries.first { $0.item.id == .application(targetIdentity) }
             finalFolder =
                 session.draft.document.items.compactMap { (item: LauncherLayoutItem) -> LauncherFolder? in
-                    guard case .folder(let folder) = item else { return nil }
+                    guard case let .folder(folder) = item else {
+                        return nil
+                    }
                     let ids = folder.applications.map(\.identity)
-                    guard ids.contains(sourceIdentity), ids.contains(targetIdentity) else { return nil }
+                    guard ids.contains(sourceIdentity), ids.contains(targetIdentity) else {
+                        return nil
+                    }
                     return folder
                 }.first
 
         case .insertion, .pageInsertion, .outside: return nil
         }
 
-        guard let visualEntry else { return nil }
+        guard let visualEntry else {
+            return nil
+        }
 
         let landingScale = mergeLandingScale(session: session)
         let landingIconFrame = session.mergeLandingTargetIconFrame ?? visibleIconFrame(for: visualEntry)
         let targetCenter: CGPoint
 
         if let finalFolder,
-            let sourceIndex = finalFolder.applications.firstIndex(where: { $0.identity == sourceIdentity }),
-            let childCenter = AppTilePresentationFactory.folderChildCenter(
-                iconFrame: landingIconFrame, logicalIndex: sourceIndex, layoutDirection: userInterfaceLayoutDirection) {
+           let sourceIndex = finalFolder.applications.firstIndex(where: { $0.identity == sourceIdentity }),
+           let childCenter = AppTilePresentationFactory.folderChildCenter(
+               iconFrame: landingIconFrame, logicalIndex: sourceIndex, layoutDirection: userInterfaceLayoutDirection
+           ) {
             targetCenter = childCenter
         } else {
             // Closed folders expose only nine miniature slots. Once all nine
@@ -122,17 +138,7 @@ extension LaunchpadRootView {
             targetCenter = landingIconFrame.center
         }
 
-        // The drag proxy is cell-sized, while the visible app icon sits above
-        // the cell center. Compensate that offset after scaling so the visible
-        // icon itself — not the proxy's transparent cell — lands exactly on
-        // the miniature-slot / folder center.
-        let sourceIconOffset = CGPoint(
-            x: session.sourceEntry.frames.icon.midX - session.sourceEntry.frames.cell.midX,
-            y: session.sourceEntry.frames.icon.midY - session.sourceEntry.frames.cell.midY)
-
-        return CGPoint(
-            x: targetCenter.x - sourceIconOffset.x * landingScale, y: targetCenter.y - sourceIconOffset.y * landingScale
-        )
+        return mergeProxyLandingCenter(session, targetCenter: targetCenter, scale: landingScale)
     }
 
     func prepareDragLanding(_ session: LaunchpadDragSession, committed: Bool, shouldAnimate: Bool)
@@ -206,7 +212,8 @@ extension LaunchpadRootView {
 
         return DragLanding(
             position: destination, scale: destinationScale, opacity: destinationOpacity, revealLayer: revealLayer,
-            revealSurface: revealSurface)
+            revealSurface: revealSurface
+        )
     }
 
     func dragLandingAnimation(_ session: LaunchpadDragSession, committed: Bool, shouldAnimate: Bool)
@@ -228,7 +235,9 @@ extension LaunchpadRootView {
         let duration: CFTimeInterval = shouldAnimate ? completionTransition.duration : 0
 
         let visualCompletionDuration: CFTimeInterval = {
-            guard shouldAnimate, committed, previewSurface != nil else { return duration }
+            guard shouldAnimate, committed, previewSurface != nil else {
+                return duration
+            }
 
             switch session.target {
             case .application, .folder:
@@ -243,6 +252,35 @@ extension LaunchpadRootView {
 
         return DragLandingAnimation(
             kind: completionKind, transition: completionTransition, duration: duration,
-            visualDuration: visualCompletionDuration)
+            visualDuration: visualCompletionDuration
+        )
+    }
+}
+
+extension LaunchpadRootView {
+    private func folderInDraft(_ session: LaunchpadDragSession, id: UUID) -> LauncherFolder? {
+        session.draft.document.items.compactMap { item -> LauncherFolder? in
+            guard case let .folder(folder) = item, folder.id == id else {
+                return nil
+            }
+            return folder
+        }.first
+    }
+
+    private func mergeProxyLandingCenter(
+        _ session: LaunchpadDragSession, targetCenter: CGPoint, scale landingScale: CGFloat
+    ) -> CGPoint {
+        // The drag proxy is cell-sized, while the visible app icon sits above
+        // the cell center. Compensate that offset after scaling so the visible
+        // icon itself — not the proxy's transparent cell — lands exactly on
+        // the miniature-slot / folder center.
+        let sourceIconOffset = CGPoint(
+            x: session.sourceEntry.frames.icon.midX - session.sourceEntry.frames.cell.midX,
+            y: session.sourceEntry.frames.icon.midY - session.sourceEntry.frames.cell.midY
+        )
+
+        return CGPoint(
+            x: targetCenter.x - sourceIconOffset.x * landingScale, y: targetCenter.y - sourceIconOffset.y * landingScale
+        )
     }
 }

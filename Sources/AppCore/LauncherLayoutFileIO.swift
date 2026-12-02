@@ -15,7 +15,9 @@ public struct AtomicLauncherLayoutFileIO: LauncherLayoutFileIO {
     public init() {}
 
     public func readData(at url: URL) throws -> Data? {
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            return nil
+        }
         return try Data(contentsOf: url)
     }
 
@@ -30,7 +32,9 @@ public struct AtomicLauncherLayoutFileIO: LauncherLayoutFileIO {
     public func preservePreMigrationData(_ data: Data, at url: URL) throws {
         let backupURL = url.deletingPathExtension()
             .appendingPathExtension("pre-pages.backup.json")
-        guard !FileManager.default.fileExists(atPath: backupURL.path) else { return }
+        guard !FileManager.default.fileExists(atPath: backupURL.path) else {
+            return
+        }
         do {
             try data.write(to: backupURL, options: .withoutOverwriting)
         } catch let error as CocoaError where error.code == .fileWriteFileExists {

@@ -16,7 +16,9 @@ extension LaunchpadRootView {
         //
         // visibleCount remains an explicit guard so a sparse later page can
         // never accidentally expose unused slots from the full-folder lattice.
-        guard localIndex >= 0, localIndex < visibleCount, localIndex < metrics.itemsPerPage else { return nil }
+        guard localIndex >= 0, localIndex < visibleCount, localIndex < metrics.itemsPerPage else {
+            return nil
+        }
 
         return metrics.itemFrames(forItemAt: localIndex)
     }
@@ -40,7 +42,7 @@ extension LaunchpadRootView {
         guard startIndex < endIndex else {
             return FolderPageContents(layer: pageLayer, presentations: [], applications: [])
         }
-        let applications = Array(folder.applications[startIndex..<endIndex])
+        let applications = Array(folder.applications[startIndex ..< endIndex])
 
         var presentations: [AppTilePresentation] = []
         presentations.reserveCapacity(applications.count)
@@ -48,14 +50,19 @@ extension LaunchpadRootView {
         for (localIndex, application) in applications.enumerated() {
             guard
                 let frames = folderPageItemFrames(
-                    localIndex: localIndex, visibleCount: applications.count, metrics: metrics)
-            else { continue }
+                    localIndex: localIndex, visibleCount: applications.count, metrics: metrics
+                )
+            else {
+                continue
+            }
 
             let presentation = AppTilePresentationFactory.make(
                 AppTileRenderInput(
                     application: application, cellFrame: frames.cell, iconFrame: frames.icon, labelFrame: frames.label,
                     scale: scale, selected: startIndex + localIndex == folderPaging.selectedIndex,
-                    icon: iconCache.bestAvailableCGImage(for: application, pointSize: metrics.iconSize, scale: scale)))
+                    icon: iconCache.bestAvailableCGImage(for: application, pointSize: metrics.iconSize, scale: scale)
+                )
+            )
 
             // OPENLAUNCHPAD_FOLDER_PAGING_FRAME_PACED_V15
             // Folder pages use the same per-tile raster strategy as root pages.
@@ -72,49 +79,52 @@ extension LaunchpadRootView {
                 dragSession?.folderCreationPreview?.sourceLandingCenter = frames.cell.center
             }
 
-            presentation.button.onHoverChanged = { [weak iconLayer = presentation.iconLayer, weak self] isHovering in
-                self?.animateHover(on: iconLayer, isHovering: isHovering)
-            }
-            presentation.button.onPointerDown = { [weak self, weak presentation] event in
-                guard let self, let presentation else { return }
-                self.folderItemPointerDown(
-                    folderID: folder.id, absoluteIndex: startIndex + localIndex,
-                    frames: frames, presentation: presentation, event: event)
-            }
-            presentation.button.onPointerDragged = { [weak self] update in self?.folderItemPointerDragged(update) }
-            presentation.button.onPointerUp = { [weak self] release in self?.folderItemPointerUp(release) }
-            presentation.button.onPointerCancelled = { [weak self] in self?.folderItemPointerCancelled() }
+            configureFolderPageCallbacks(
+                presentation, folderID: folder.id, absoluteIndex: startIndex + localIndex, frames: frames
+            )
 
             // Staged pages own no NSView hit targets until they become current.
             presentations.append(presentation)
         }
 
-        return FolderPageContents(layer: pageLayer, presentations: presentations,
-                applications: applications)
+        return FolderPageContents(
+            layer: pageLayer,
+            presentations: presentations,
+            applications: applications
+        )
     }
 
     func updateFolderPageIndicator(pageCount: Int) {
-        guard let dots = folderPaging.indicatorLayer else { return }
-        dots.string = (0..<pageCount).map { $0 == folderPaging.page ? "●" : "○" }.joined(separator: "  ")
+        guard let dots = folderPaging.indicatorLayer else {
+            return
+        }
+        dots.string = (0 ..< pageCount).map { $0 == folderPaging.page ? "●" : "○" }.joined(separator: "  ")
     }
 
     func folderPageSurface(
         folder: ResolvedLaunchpadFolder, metrics: FolderGridMetrics, pageIndex: Int, scale: CGFloat
     ) -> FolderPageSurface? {
-        if let cached = folderPaging.surfaces[pageIndex] { return cached }
+        if let cached = folderPaging.surfaces[pageIndex] {
+            return cached
+        }
 
-        guard (0..<metrics.pageCount).contains(pageIndex) else { return nil }
+        guard (0 ..< metrics.pageCount).contains(pageIndex) else {
+            return nil
+        }
         let built = makeFolderPageLayer(folder: folder, metrics: metrics, pageIndex: pageIndex, scale: scale)
         let surface = FolderPageSurface(
             pageIndex: pageIndex, layer: built.layer, presentations: built.presentations,
-            applications: built.applications)
+            applications: built.applications
+        )
         folderPaging.surfaces[pageIndex] = surface
         return surface
     }
 
     func attachFolderButtons(to surface: FolderPageSurface, hidden: Bool) {
         for presentation in surface.presentations {
-            if presentation.button.superview == nil { addSubview(presentation.button) }
+            if presentation.button.superview == nil {
+                addSubview(presentation.button)
+            }
             let isDraggedSource = folderHiddenApplicationID == presentation.button.application.id
             presentation.button.isHidden = hidden || isDraggedSource
         }
@@ -129,13 +139,17 @@ extension LaunchpadRootView {
             // the view hierarchy until real mouseUp/cancel. Removing it here
             // synchronously triggers PointerTrackingTileButton.viewWillMove()
             // and corrupts the in-flight Folder -> root ownership handoff.
-            if presentation.button === dragInteraction.preservedButton { continue }
+            if presentation.button === dragInteraction.preservedButton {
+                continue
+            }
             presentation.button.removeFromSuperview()
         }
     }
 
     func enableFolderTileRasterCaches(_ presentations: [AppTilePresentation], scale: CGFloat) {
-        guard scale.isFinite, scale > 0 else { return }
+        guard scale.isFinite, scale > 0 else {
+            return
+        }
         for presentation in presentations {
             presentation.tileLayer.shouldRasterize = true
             presentation.tileLayer.rasterizationScale = scale
@@ -146,18 +160,22 @@ extension LaunchpadRootView {
         folder: ResolvedLaunchpadFolder, metrics: FolderGridMetrics, scale: CGFloat
     ) {
         guard folderPaging.swipe == nil, !folderPaging.animator.isAnimating,
-            let viewportLayer = folderPaging.viewportLayer
-        else { return }
+              let viewportLayer = folderPaging.viewportLayer
+        else {
+            return
+        }
 
         let lower = max(0, folderPaging.page - 1)
         let upper = min(max(0, metrics.pageCount - 1), folderPaging.page + 1)
-        let keep = Set(lower...upper)
+        let keep = Set(lower ... upper)
         let width = max(1, metrics.panelFrame.width)
         let resting = metrics.panelFrame.center
 
         let stalePageIndices = folderPaging.surfaces.keys.filter { !keep.contains($0) }
         for pageIndex in stalePageIndices {
-            guard let surface = folderPaging.surfaces.removeValue(forKey: pageIndex) else { continue }
+            guard let surface = folderPaging.surfaces.removeValue(forKey: pageIndex) else {
+                continue
+            }
             detachFolderButtons(from: surface)
             surface.layer.removeAllAnimations()
             surface.layer.removeFromSuperlayer()
@@ -165,13 +183,16 @@ extension LaunchpadRootView {
 
         for pageIndex in keep.sorted() {
             guard let surface = folderPageSurface(folder: folder, metrics: metrics, pageIndex: pageIndex, scale: scale)
-            else { continue }
+            else {
+                continue
+            }
 
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             surface.layer.removeAllAnimations()
             surface.layer.position = CGPoint(
-                x: resting.x + CGFloat(pageIndex - folderPaging.page) * width, y: resting.y)
+                x: resting.x + CGFloat(pageIndex - folderPaging.page) * width, y: resting.y
+            )
             surface.layer.opacity = 1
 
             // OPENLAUNCHPAD_FOLDER_PAGE_LOCAL_LAYOUT_V16
@@ -181,10 +202,36 @@ extension LaunchpadRootView {
             // from an off-page surface.
             surface.layer.isHidden = pageIndex != folderPaging.page
             surface.layer.contentsScale = scale
-            if surface.layer.superlayer == nil { viewportLayer.addSublayer(surface.layer) }
+            if surface.layer.superlayer == nil {
+                viewportLayer.addSublayer(surface.layer)
+            }
             CATransaction.commit()
 
-            if pageIndex != folderPaging.page { detachFolderButtons(from: surface) }
+            if pageIndex != folderPaging.page {
+                detachFolderButtons(from: surface)
+            }
         }
+    }
+}
+
+extension LaunchpadRootView {
+    private func configureFolderPageCallbacks(
+        _ presentation: AppTilePresentation, folderID: UUID, absoluteIndex: Int, frames: GridItemFrames
+    ) {
+        presentation.button.onHoverChanged = { [weak iconLayer = presentation.iconLayer, weak self] isHovering in
+            self?.animateHover(on: iconLayer, isHovering: isHovering)
+        }
+        presentation.button.onPointerDown = { [weak self, weak presentation] event in
+            guard let self, let presentation else {
+                return
+            }
+            folderItemPointerDown(
+                folderID: folderID, absoluteIndex: absoluteIndex,
+                frames: frames, presentation: presentation, event: event
+            )
+        }
+        presentation.button.onPointerDragged = { [weak self] update in self?.folderItemPointerDragged(update) }
+        presentation.button.onPointerUp = { [weak self] release in self?.folderItemPointerUp(release) }
+        presentation.button.onPointerCancelled = { [weak self] in self?.folderItemPointerCancelled() }
     }
 }

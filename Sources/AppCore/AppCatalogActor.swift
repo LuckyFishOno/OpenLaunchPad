@@ -41,7 +41,9 @@ public actor AppCatalogActor {
                         continue
                     }
 
-                    guard applicationsByIdentity[application.id] == nil else { continue }
+                    guard applicationsByIdentity[application.id] == nil else {
+                        continue
+                    }
                     applicationsByIdentity[application.id] = application
                 }
             } catch {

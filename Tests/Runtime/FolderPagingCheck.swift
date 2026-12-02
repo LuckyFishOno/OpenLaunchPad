@@ -50,28 +50,33 @@ import QuartzCore
                 paging.selectPage(1, selectedIndex: 5)
                 let outgoing = FolderPageSurface(pageIndex: 1, layer: CALayer(), presentations: [], applications: [])
                 let incoming = FolderPageSurface(
-                    pageIndex: 1 + direction, layer: CALayer(), presentations: [], applications: [])
+                    pageIndex: 1 + direction, layer: CALayer(), presentations: [], applications: []
+                )
                 let resting = CGPoint(x: 700, y: 450)
                 paging.swipe = InteractiveFolderPageSwipe(
                     outgoingSurface: outgoing, incomingSurface: incoming, targetPage: 1 + direction,
-                    direction: direction, restingPosition: resting, width: width, timestamp: 1)
+                    direction: direction, restingPosition: resting, width: width, timestamp: 1
+                )
                 outgoing.layer.position = CGPoint(x: resting.x + 20, y: resting.y)
                 incoming.layer.add(CABasicAnimation(keyPath: "position"), forKey: "settle")
                 let generation = paging.generation
                 paging.cancelInteractiveSwipe()
                 check(
-                    paging.generation == generation + 1 && paging.swipe == nil, "Cancel invalidates delayed completion")
+                    paging.generation == generation + 1 && paging.swipe == nil, "Cancel invalidates delayed completion"
+                )
                 check(paging.page == 1 && paging.selectedIndex == 5, "Cancel preserves page and selection")
                 check(outgoing.layer.position == resting && !outgoing.layer.isHidden, "Original page returns to rest")
                 check(
                     incoming.layer.position.x == resting.x + CGFloat(direction) * width && incoming.layer.isHidden,
-                    "Incoming page parks beyond the panel edge")
+                    "Incoming page parks beyond the panel edge"
+                )
                 check(incoming.layer.animationKeys()?.isEmpty != false, "Cancel removes settling animations")
                 paging.cancelInteractiveSwipe()
                 check(paging.generation == generation + 1, "Repeated cancellation is a no-op")
             }
         }
     }
+
     @MainActor private static func checkSwipeLifecycle(_ check: (Bool, String) -> Void) {
         for direction in [-1, 1] {
             let paging = FolderPagingController()
@@ -79,10 +84,12 @@ import QuartzCore
             let viewport = CALayer()
             let outgoing = FolderPageSurface(pageIndex: 1, layer: CALayer(), presentations: [], applications: [])
             let incoming = FolderPageSurface(
-                pageIndex: 1 + direction, layer: CALayer(), presentations: [], applications: [])
+                pageIndex: 1 + direction, layer: CALayer(), presentations: [], applications: []
+            )
             let swipe = InteractiveFolderPageSwipe(
                 outgoingSurface: outgoing, incomingSurface: incoming, targetPage: 1 + direction,
-                direction: direction, restingPosition: CGPoint(x: 500, y: 300), width: 800, timestamp: 1)
+                direction: direction, restingPosition: CGPoint(x: 500, y: 300), width: 800, timestamp: 1
+            )
             paging.beginSwipe(swipe, in: viewport)
             check(paging.swipe === swipe && incoming.layer.superlayer === viewport, "Owner stages incoming page")
             paging.updateSwipe(swipe, deltaX: -CGFloat(direction) * 100, timestamp: 1.01)
@@ -102,5 +109,4 @@ import QuartzCore
             check(!paging.completeSwipe(swipe, commit: true), "Cancelled completion cannot change page")
         }
     }
-
 }

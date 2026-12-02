@@ -9,10 +9,14 @@ extension LaunchpadRootView {
         excluding sourceID: LauncherLayoutItemIdentifier, transition: LaunchpadVisualStyle.DragCompletionTransition
     ) {
         var originalPositions: [LauncherLayoutItemIdentifier: CGPoint] = [:]
-        for entry in originalSurface.entries { originalPositions[entry.item.id] = entry.frames.cell.center }
+        for entry in originalSurface.entries {
+            originalPositions[entry.item.id] = entry.frames.cell.center
+        }
 
         for entry in previewSurface.entries where entry.item.id != sourceID {
-            guard let targetPosition = originalPositions[entry.item.id] else { continue }
+            guard let targetPosition = originalPositions[entry.item.id] else {
+                continue
+            }
 
             let visiblePosition = entry.tileLayer.presentation()?.position ?? entry.tileLayer.position
 
@@ -23,7 +27,9 @@ extension LaunchpadRootView {
             entry.tileLayer.position = targetPosition
             CATransaction.commit()
 
-            guard visiblePosition != targetPosition else { continue }
+            guard visiblePosition != targetPosition else {
+                continue
+            }
 
             let rollback = CABasicAnimation(keyPath: "position")
             rollback.fromValue = NSValue(point: visiblePosition)
@@ -56,10 +62,11 @@ extension LaunchpadRootView {
         }
         let scale = window?.backingScaleFactor ?? 1
         let configuration = PageSurfaceConfiguration(
-            bounds: bounds, scale: scale, contentRevision: contentRevision, metrics: metrics)
+            bounds: bounds, scale: scale, contentRevision: contentRevision, metrics: metrics
+        )
         rebuildPageSurfaces(items: resolvedItems, metrics: metrics, scale: scale, configuration: configuration)
         guard let restored = pageSurfaces[currentPage],
-            let source = restored.entries.first(where: { $0.item.id == session.sourceEntry.item.id })
+              let source = restored.entries.first(where: { $0.item.id == session.sourceEntry.item.id })
         else {
             session.proxyLayer.removeFromSuperlayer()
             completion()
@@ -71,7 +78,8 @@ extension LaunchpadRootView {
         source.tileLayer.removeFromSuperlayer()
         updatePageIndicator(pageCount: pageProjection(metrics: metrics).pageCount, metrics: metrics, scale: scale)
         animateCrossPageRollback(
-            session, source: source, restored: restored, animated: animated, completion: completion)
+            session, source: source, restored: restored, animated: animated, completion: completion
+        )
     }
 
     func animateCrossPageRollback(

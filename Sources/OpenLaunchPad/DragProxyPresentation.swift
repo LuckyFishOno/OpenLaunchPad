@@ -40,7 +40,7 @@ import QuartzCore
         proxy.minificationFilter = .linear
         proxy.magnificationFilter = .linear
         proxy.opacity = 1
-        proxy.zPosition = 10_000
+        proxy.zPosition = 10000
         proxy.shadowOpacity = 0
         proxy.shadowRadius = 0
         proxy.shadowOffset = .zero
@@ -115,7 +115,9 @@ import QuartzCore
     static func snapshotImage(of layer: CALayer, scale: CGFloat) -> CGImage? {
         let size = layer.bounds.size
 
-        guard size.width > 0, size.height > 0 else { return nil }
+        guard size.width > 0, size.height > 0 else {
+            return nil
+        }
 
         let pixelWidth = max(1, Int(ceil(size.width * scale)))
 
@@ -128,8 +130,11 @@ import QuartzCore
         guard
             let context = CGContext(
                 data: nil, width: pixelWidth, height: pixelHeight, bitsPerComponent: 8, bytesPerRow: pixelWidth * 4,
-                space: colorSpace, bitmapInfo: bitmapInfo)
-        else { return nil }
+                space: colorSpace, bitmapInfo: bitmapInfo
+            )
+        else {
+            return nil
+        }
 
         // CALayer 使用 point，
         // bitmap 使用 Retina pixel。
@@ -205,7 +210,7 @@ import QuartzCore
         opacity.values = [NSNumber(value: startOpacity), NSNumber(value: startOpacity), NSNumber(value: 0)]
         let fadeStartProgress =
             destinationScale <= FolderMergeVisualMetrics.fullFolderAbsorbScale
-            ? FolderMergeVisualMetrics.fullFolderFadeStartProgress : FolderMergeVisualMetrics.mergeFadeStartProgress
+                ? FolderMergeVisualMetrics.fullFolderFadeStartProgress : FolderMergeVisualMetrics.mergeFadeStartProgress
 
         opacity.keyTimes = [NSNumber(value: 0), NSNumber(value: fadeStartProgress), NSNumber(value: 1)]
         opacity.duration = duration

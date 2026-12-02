@@ -33,7 +33,9 @@ extension LaunchpadRootView {
         CATransaction.setDisableActions(true)
 
         for entry in surface.entries {
-            guard let originalFrame = session.originalFramesByIdentifier[entry.item.id] else { continue }
+            guard let originalFrame = session.originalFramesByIdentifier[entry.item.id] else {
+                continue
+            }
 
             let visiblePosition = entry.tileLayer.presentation()?.position ?? entry.tileLayer.position
 
@@ -59,7 +61,9 @@ extension LaunchpadRootView {
 
             entry.button.frame = originalFrame.icon
 
-            guard shouldAnimate, visiblePosition != originalFrame.cell.center else { continue }
+            guard shouldAnimate, visiblePosition != originalFrame.cell.center else {
+                continue
+            }
 
             let rollback = CABasicAnimation(keyPath: "position")
 
@@ -94,7 +98,7 @@ extension LaunchpadRootView {
             case .insertion, .pageInsertion:
                 destination =
                     surface.entries.first { $0.item.id == sourceID }?.frames.cell.center
-                    ?? session.sourceEntry.frames.cell.center
+                        ?? session.sourceEntry.frames.cell.center
 
                 destinationScale = 1
                 destinationOpacity = 1
@@ -122,12 +126,12 @@ extension LaunchpadRootView {
             destinationScale = 1
             destinationOpacity = 1
             shouldRevealSource = true
-
         }
 
         return InPlaceDragLanding(
             position: destination, scale: destinationScale, opacity: destinationOpacity,
-            revealsSource: shouldRevealSource)
+            revealsSource: shouldRevealSource
+        )
     }
 
     func finishInPlaceDragVisuals(
@@ -147,7 +151,9 @@ extension LaunchpadRootView {
 
         let landing = inPlaceDragLanding(session, committed: committed)
         let shouldRevealSource = landing.revealsSource
-        if !committed { restoreInPlaceDragTiles(session, shouldAnimate: shouldAnimate, animation: animation) }
+        if !committed {
+            restoreInPlaceDragTiles(session, shouldAnimate: shouldAnimate, animation: animation)
+        }
 
         // Live source tile 不保留 mouseDown 狀態。
         CATransaction.begin()
@@ -173,7 +179,6 @@ extension LaunchpadRootView {
         pageContentLayer = surface.layer
 
         let finalize: @MainActor () -> Void = { [weak proxy, weak sourceLayer = session.sourceEntry.tileLayer] in
-
             CATransaction.begin()
 
             CATransaction.setDisableActions(true)
@@ -210,7 +215,8 @@ extension LaunchpadRootView {
         }
 
         animateInPlaceLanding(
-            proxy, landing: landing, animation: animation, shouldAnimate: shouldAnimate, finalize: finalize)
+            proxy, landing: landing, animation: animation, shouldAnimate: shouldAnimate, finalize: finalize
+        )
     }
 
     func animateInPlaceLanding(
@@ -244,7 +250,8 @@ extension LaunchpadRootView {
         if completionKind == .merge {
             DragProxyPresentation.animateMergeProxyIntoFolder(
                 proxy, destination: destination, destinationScale: destinationScale, duration: duration,
-                timingFunction: completionTransition.timingFunction)
+                timingFunction: completionTransition.timingFunction
+            )
 
             dragVisuals.schedule(for: proxy, after: duration, completion: finalize)
             return

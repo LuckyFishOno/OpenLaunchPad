@@ -34,10 +34,14 @@ public struct ApplicationRecord: Identifiable, Codable, Hashable, Sendable {
     /// This intentionally rejects fuzzy/subsequence/token-bridging matches.
     public func searchScore(matching query: String) -> Int? {
         let normalizedQuery = Self.normalizedSearchText(query)
-        guard !normalizedQuery.isEmpty else { return 0 }
+        guard !normalizedQuery.isEmpty else {
+            return 0
+        }
 
         let normalizedName = Self.normalizedSearchText(displayName)
-        guard !normalizedName.isEmpty else { return nil }
+        guard !normalizedName.isEmpty else {
+            return nil
+        }
 
         let match = Self.longestCommonSubstring(
             normalizedQuery,
@@ -46,17 +50,19 @@ public struct ApplicationRecord: Identifiable, Codable, Hashable, Sendable {
 
         // OPENLAUNCHPAD_STRICT_LCSUBSTRING_SEARCH_V1
         // The whole query must be the common contiguous substring.
-        guard match.length == normalizedQuery.count else { return nil }
+        guard match.length == normalizedQuery.count else {
+            return nil
+        }
 
         // Ranking does not change matching semantics. It only gives stable,
         // intuitive ordering when multiple names contain the same query:
         // exact name > prefix > earlier occurrence > shorter name.
-        let exactBonus = normalizedName == normalizedQuery ? 30_000 : 0
-        let prefixBonus = match.startInRight == 0 ? 20_000 : 0
-        let positionBonus = max(0, 10_000 - match.startInRight * 100)
+        let exactBonus = normalizedName == normalizedQuery ? 30000 : 0
+        let prefixBonus = match.startInRight == 0 ? 20000 : 0
+        let positionBonus = max(0, 10000 - match.startInRight * 100)
         let compactnessBonus = max(
             0,
-            5_000 - max(0, normalizedName.count - normalizedQuery.count) * 10
+            5000 - max(0, normalizedName.count - normalizedQuery.count) * 10
         )
 
         return 100_000
@@ -110,7 +116,9 @@ public struct ApplicationRecord: Identifiable, Codable, Hashable, Sendable {
             )
 
             for (rightIndex, rightCharacter) in rightCharacters.enumerated() {
-                guard leftCharacter == rightCharacter else { continue }
+                guard leftCharacter == rightCharacter else {
+                    continue
+                }
 
                 let length = previous[rightIndex] + 1
                 current[rightIndex + 1] = length
@@ -133,5 +141,4 @@ public struct ApplicationRecord: Identifiable, Codable, Hashable, Sendable {
 
         return (bestLength, bestStartInRight)
     }
-
 }

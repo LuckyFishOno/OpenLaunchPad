@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.2.5 (build 8) — 2026-12-02
+
+The app behaves as in 1.2.4. This release tidies the code and documentation.
+
+### Changed
+
+- Formatted all Swift code with the repository's SwiftFormat and SwiftLint
+  settings, based on the Airbnb Swift Style Guide. Long functions and files were
+  split into focused helpers without changing behavior.
+- Added the website source with Airbnb JavaScript lint settings. Hosting notes
+  stay local.
+- Consolidated development documentation, source navigation, and runtime check
+  coverage into linked indexes.
+- Replaced repeated AppKit compilation instructions with one shared recipe and
+  documented temporary-fixture cleanup.
+- Removed the one-off README capture fixture; moved the read-only memory sampler
+  to `scripts/sample-agent-memory.zsh`. Core and runtime regression checks remain.
+
+### Validation
+
+- All 224 deterministic core tests passed.
+- All 22 runtime checks passed, including the on-screen drag, folder, menu bar,
+  multi-display accessibility, reset, search, and update checks.
+- SwiftFormat, strict SwiftLint, and the website's ESLint checks passed.
+- Apple silicon Release build and deep signature verification passed.
+
+### 繁體中文
+
+- App 的行為與 1.2.4 相同，這一版整理程式碼與文件。
+- Swift 程式碼依 Airbnb Swift 風格與專案設定統一格式；過長的函式與檔案拆成小的輔助函式，行為不變。
+- 加入網站原始碼與 Airbnb JavaScript lint 設定；主機相關紀錄只保留在本機。
+
 ## 1.2.4 (build 7) — 2026-11-26
 
 ### Changed

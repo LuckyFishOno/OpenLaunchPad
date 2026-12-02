@@ -10,7 +10,9 @@ public struct ApplicationContentStamp: Codable, Hashable, Sendable, CustomString
 
         init?(path: String) {
             var status = stat()
-            guard stat(path, &status) == 0 else { return nil }
+            guard stat(path, &status) == 0 else {
+                return nil
+            }
             inode = status.st_ino
             seconds = status.st_mtimespec.tv_sec
             nanoseconds = status.st_mtimespec.tv_nsec
@@ -22,7 +24,9 @@ public struct ApplicationContentStamp: Codable, Hashable, Sendable, CustomString
 
     /// Returns nil when the bundle is gone.
     public init?(bundleURL: URL) {
-        guard let bundle = FileStamp(path: bundleURL.path) else { return nil }
+        guard let bundle = FileStamp(path: bundleURL.path) else {
+            return nil
+        }
         self.bundle = bundle
         info = FileStamp(path: bundleURL.appendingPathComponent("Contents/Info.plist").path)
     }

@@ -4,10 +4,11 @@
 set -eu
 delay_seconds=${1:-8}
 if [[ "$delay_seconds" != <-> ]]; then
-  print -u2 'Usage: zsh Tests/Runtime/SampleAgentMemory.zsh [delay-seconds] [output-file]'
+  print -u2 'Usage: zsh scripts/sample-agent-memory.zsh [delay-seconds] [output-file]'
   exit 2
 fi
-output_path=${2:-"$PWD/Builds/agent-memory-$(date +%Y%m%d-%H%M%S).txt"}
+repo_dir=${0:A:h:h}
+output_path=${2:-"$repo_dir/Builds/agent-memory-$(date +%Y%m%d-%H%M%S).txt"}
 print "OpenLaunchPad on the target display; leave it visible. Capturing in ${delay_seconds}s."
 sleep "$delay_seconds"
 if ! agent_pid=$(pgrep -x OpenLaunchPadAgent); then

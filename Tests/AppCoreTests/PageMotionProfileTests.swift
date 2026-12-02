@@ -43,7 +43,7 @@ final class PageMotionProfileTests: XCTestCase {
 
     func testFastReleaseWithTinyResidualDoesNotClampVelocity() throws {
         let delta = -0.251
-        let velocity = -13_680.0
+        let velocity = -13680.0
         let profile = try XCTUnwrap(PageMotionProfile.settle(
             displayWidth: 1710,
             targetDelta: delta,
@@ -86,13 +86,13 @@ final class PageMotionProfileTests: XCTestCase {
     func testOversizedDistanceStillUsesBoundedDuration() throws {
         let profile = try XCTUnwrap(PageMotionProfile.settle(
             displayWidth: 800,
-            targetDelta: 10_000,
+            targetDelta: 10000,
             releaseVelocity: 700
         ))
 
         XCTAssertGreaterThanOrEqual(profile.duration, 0.18)
         XCTAssertLessThanOrEqual(profile.duration, 0.56)
-        XCTAssertEqual(initialVelocity(profile, targetDelta: 10_000), 700, accuracy: 1e-9)
+        XCTAssertEqual(initialVelocity(profile, targetDelta: 10000), 700, accuracy: 1e-9)
         assertMonotonic(profile)
     }
 
@@ -151,7 +151,7 @@ final class PageMotionProfileTests: XCTestCase {
         // Sample the actual parametric curve, not only its control-point bounds.
         var previousX = 0.0
         var previousY = 0.0
-        for step in 1...200 {
+        for step in 1 ... 200 {
             let progress = Double(step) / 200
             let remaining = 1 - progress
             let sampleX = 3 * remaining * remaining * progress * p1.time

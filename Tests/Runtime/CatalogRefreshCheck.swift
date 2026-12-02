@@ -12,7 +12,10 @@ final class CatalogRefreshCheck {
     private var failures = 0
     private let directory: URL
 
-    private var window: NSWindow { controller.window! }
+    private var window: NSWindow {
+        controller.window!
+    }
+
     private var root: LaunchpadRootView {
         guard let root = controller.window?.contentView as? LaunchpadRootView else {
             fatalError("Expected the launcher root view")
@@ -20,22 +23,32 @@ final class CatalogRefreshCheck {
         return root
     }
 
-    init(directory: URL) { self.directory = directory }
+    init(directory: URL) {
+        self.directory = directory
+    }
 
     private func check(_ condition: Bool, _ message: String) {
         print("\(condition ? "PASS" : "FAIL") \(message)")
-        if !condition { failures += 1 }
+        if !condition {
+            failures += 1
+        }
     }
 
-    private func pause(_ milliseconds: Int) async { try? await Task.sleep(for: .milliseconds(milliseconds)) }
+    private func pause(_ milliseconds: Int) async {
+        try? await Task.sleep(for: .milliseconds(milliseconds))
+    }
 
     private func until(_ message: String, timeout: Double = 5, _ predicate: () -> Bool) async {
         let deadline = CACurrentMediaTime() + timeout
-        while !predicate(), CACurrentMediaTime() < deadline { await pause(20) }
+        while !predicate(), CACurrentMediaTime() < deadline {
+            await pause(20)
+        }
         check(predicate(), message)
     }
 
-    private func storedRevision() async -> UInt64? { try? await root.layoutStore.load().revision }
+    private func storedRevision() async -> UInt64? {
+        try? await root.layoutStore.load().revision
+    }
 
     func run() async throws -> Int {
         await until("catalog loads") { !root.isLoadingApplications }
@@ -50,7 +63,9 @@ final class CatalogRefreshCheck {
         check(!window.isVisible, "window is never shown")
         return failures
     }
+}
 
+extension CatalogRefreshCheck {
     private func verifyHiddenRefresh() async {
         await pause(1000)
         root.iconPrewarmTasks.cancelIdleFirstPage()
@@ -61,7 +76,9 @@ final class CatalogRefreshCheck {
 
     private func openFirstFolder() -> UUID {
         let folderID = root.layoutDocument.items.compactMap { item -> UUID? in
-            if case .folder(let folder) = item { return folder.id }
+            if case let .folder(folder) = item {
+                return folder.id
+            }
             return nil
         }.first!
         root.openFolder(folderID, sourceFrame: CGRect(x: 200, y: 600, width: 100, height: 100))
@@ -92,7 +109,8 @@ final class CatalogRefreshCheck {
         NSEvent.mouseEvent(
             with: type, location: root.convert(point, to: nil), modifierFlags: [],
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-            eventNumber: 0, clickCount: 1, pressure: 1)!
+            eventNumber: 0, clickCount: 1, pressure: 1
+        )!
     }
 
     /// Drags the third application of the page to the gap after the ninth, and
@@ -101,14 +119,16 @@ final class CatalogRefreshCheck {
         root.needsLayout = true
         root.layoutSubtreeIfNeeded()
         let entries = root.activeSurface!.entries.filter { entry in
-            if case .application = entry.item { return true }
+            if case .application = entry.item {
+                return true
+            }
             return false
         }
         let source = entries[2]
         let start = CGPoint(x: source.frames.icon.midX, y: source.frames.icon.midY)
         let end = CGPoint(x: entries[8].frames.cell.maxX - 1, y: entries[8].frames.icon.midY)
         source.button.mouseDown(with: event(.leftMouseDown, start))
-        for step in 1...8 {
+        for step in 1 ... 8 {
             let fraction = CGFloat(step) / 8
             let point = CGPoint(x: start.x + (end.x - start.x) * fraction, y: start.y + (end.y - start.y) * fraction)
             source.button.mouseDragged(with: event(.leftMouseDragged, point))
@@ -119,14 +139,18 @@ final class CatalogRefreshCheck {
         try await whileDragging()
         let before = try await savedIndex(of: source)
         source.button.mouseUp(with: event(.leftMouseUp, end))
-        for _ in 0..<80 where root.isCommittingLayout || root.dragSession != nil { await pause(25) }
+        for _ in 0 ..< 80 where root.isCommittingLayout || root.dragSession != nil {
+            await pause(25)
+        }
         await pause(600)
         return try await savedIndex(of: source) != before
     }
 
     private func savedIndex(of entry: LaunchpadPageEntry) async throws -> Int? {
         try await root.layoutStore.load().items.firstIndex { item in
-            guard case .application(let reference) = item else { return false }
+            guard case let .application(reference) = item else {
+                return false
+            }
             return .application(reference.identity) == entry.item.id
         }
     }
@@ -147,7 +171,8 @@ final class CatalogRefreshCheck {
         // next one must not inherit the stale revision.
         let temporary = ApplicationRecord(
             displayName: "Temporary", bundleIdentifier: "test.catalog.temporary",
-            bundleURL: directory.appendingPathComponent("Temporary.app"))
+            bundleURL: directory.appendingPathComponent("Temporary.app")
+        )
         let conflicting = try await drag {
             _ = try await root.layoutStore.reconcileAndCommit(applications: root.applications + [temporary])
         }
@@ -166,7 +191,8 @@ final class CatalogRefreshCheck {
         root.applications = all.filter { !removed.contains($0.id) }
         check(
             root.resolvedFolder(id: folderID)?.applications.map(\.id) == [folder.applications[0].id],
-            "a folder keeps showing its remaining application")
+            "a folder keeps showing its remaining application"
+        )
         root.openFolder(folderID)
         check(root.openFolderID == folderID, "that folder opens")
         root.closeFolder(animated: false)
@@ -176,7 +202,9 @@ final class CatalogRefreshCheck {
     private func verifyIconUpdate() async throws {
         let bundle = directory.appendingPathComponent("IconProbe.app")
         try FileManager.default.createDirectory(at: bundle, withIntermediateDirectories: true)
-        func record() -> ApplicationRecord { AppMetadataResolver().resolve(bundleURL: bundle)! }
+        func record() -> ApplicationRecord {
+            AppMetadataResolver().resolve(bundleURL: bundle)!
+        }
         func setIcon(_ color: NSColor) {
             let image = NSImage(size: NSSize(width: 256, height: 256), flipped: false) { rect in
                 color.setFill()
@@ -188,9 +216,11 @@ final class CatalogRefreshCheck {
         let cache = AppIconCache()
         func isBlue(_ record: ApplicationRecord) -> Bool? {
             guard let image = cache.cgImage(for: record, pointSize: 96, scale: 2),
-                let color = NSBitmapImageRep(cgImage: image).colorAt(x: image.width / 2, y: image.height / 2)?
-                    .usingColorSpace(.sRGB)
-            else { return nil }
+                  let color = NSBitmapImageRep(cgImage: image).colorAt(x: image.width / 2, y: image.height / 2)?
+                  .usingColorSpace(.sRGB)
+            else {
+                return nil
+            }
             return color.blueComponent > color.redComponent
         }
         func warm() async {
@@ -204,7 +234,8 @@ final class CatalogRefreshCheck {
         let pinned = cache.cgImage(for: record(), pointSize: 96, scale: 2)
         await warm()
         check(
-            cache.cgImage(for: record(), pointSize: 96, scale: 2) === pinned, "an unchanged icon is not decoded again")
+            cache.cgImage(for: record(), pointSize: 96, scale: 2) === pinned, "an unchanged icon is not decoded again"
+        )
         setIcon(.blue)
         await pause(800)
         await warm()
@@ -217,7 +248,8 @@ final class CatalogRefreshCheck {
         let later = directory.appendingPathComponent("Later")
         try files.createDirectory(
             at: existing.appendingPathComponent("Utilities/Old.app/Contents/Resources"),
-            withIntermediateDirectories: true)
+            withIntermediateDirectories: true
+        )
         await pause(1500)
         var changes = 0
         let monitor = ApplicationDirectoryMonitor(roots: [existing, later]) { changes += 1 }
@@ -233,17 +265,20 @@ final class CatalogRefreshCheck {
         }
         try await expectChange("an application added in a subfolder is noticed") {
             try files.createDirectory(
-                at: existing.appendingPathComponent("Utilities/New.app/Contents"), withIntermediateDirectories: true)
+                at: existing.appendingPathComponent("Utilities/New.app/Contents"), withIntermediateDirectories: true
+            )
         }
         try await expectChange("a rewritten Info.plist is noticed") {
             try "x".write(
                 to: existing.appendingPathComponent("Utilities/Old.app/Contents/Info.plist"), atomically: true,
-                encoding: .utf8)
+                encoding: .utf8
+            )
         }
         try await expectChange("a removed application is noticed") {
             try files.moveItem(
                 at: existing.appendingPathComponent("Utilities/New.app"),
-                to: directory.appendingPathComponent("Moved.app"))
+                to: directory.appendingPathComponent("Moved.app")
+            )
         }
         try await expectChange("a folder created later is noticed") {
             try files.createDirectory(at: later.appendingPathComponent("Late.app"), withIntermediateDirectories: true)
@@ -251,7 +286,8 @@ final class CatalogRefreshCheck {
         let before = changes
         try "x".write(
             to: existing.appendingPathComponent("Utilities/Old.app/Contents/Resources/data"), atomically: false,
-            encoding: .utf8)
+            encoding: .utf8
+        )
         await pause(2200)
         check(changes == before, "files an application writes inside its bundle are ignored")
     }
@@ -261,8 +297,10 @@ final class CatalogRefreshCheck {
 struct CatalogRefreshCheckMain {
     @MainActor static func main() async throws {
         guard let path = ProcessInfo.processInfo.environment["OPENLAUNCHPAD_LAYOUT_PATH"],
-            path.hasPrefix("/private/tmp/")
-        else { fatalError("Set OPENLAUNCHPAD_LAYOUT_PATH inside /private/tmp") }
+              path.hasPrefix("/private/tmp/")
+        else {
+            fatalError("Set OPENLAUNCHPAD_LAYOUT_PATH inside /private/tmp")
+        }
         NSApplication.shared.setActivationPolicy(.prohibited)
         let directory = URL(fileURLWithPath: path).deletingLastPathComponent()
             .appendingPathComponent("catalog-\(UUID().uuidString)")

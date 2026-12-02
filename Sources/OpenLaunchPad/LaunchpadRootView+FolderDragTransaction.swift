@@ -7,11 +7,15 @@ import QuartzCore
 /// with the active drag; transaction completion uses the shared commit policy.
 extension LaunchpadRootView {
     func completeFolderItemReorder(_ context: FolderItemDragSession, at center: CGPoint) {
-        guard folderItemDragSession === context else { return }
+        guard folderItemDragSession === context else {
+            return
+        }
         updateFolderDropPreview(context, at: center)
 
-        guard context.destinationAbsoluteIndex != context.sourceAbsoluteIndex, let geometry = folderReorderGeometry(),
-            geometry.folder.id == context.folderID, case .application(let sourceApplication) = context.sourceEntry.item
+        guard context.destinationAbsoluteIndex != context.sourceAbsoluteIndex,
+              let geometry = folderReorderGeometry(),
+              geometry.folder.id == context.folderID,
+              case let .application(sourceApplication) = context.sourceEntry.item
         else {
             cancelFolderItemDragBeforeExit(animated: true)
             return
@@ -22,7 +26,8 @@ extension LaunchpadRootView {
             var candidate = try LauncherLayoutDraft(document: layoutDocument)
             try candidate.moveApplication(
                 sourceApplication.id, inFolder: context.folderID,
-                toIndex: savedFolderIndex(for: context, moving: sourceApplication.id, in: geometry.folder))
+                toIndex: savedFolderIndex(for: context, moving: sourceApplication.id, in: geometry.folder)
+            )
             guard candidate.hasChanges else {
                 cancelFolderItemDragBeforeExit(animated: true)
                 return
@@ -36,7 +41,8 @@ extension LaunchpadRootView {
 
         let destinationLocalIndexForState = max(0, context.destinationAbsoluteIndex - geometry.pageStartIndex)
         _ = dragInteraction.update(
-            target: .pageInsertion(page: folderPaging.page, index: destinationLocalIndexForState))
+            target: .pageInsertion(page: folderPaging.page, index: destinationLocalIndexForState)
+        )
         guard dragInteraction.beginCommit() else {
             cancelFolderItemDragBeforeExit(animated: true)
             return
@@ -50,19 +56,7 @@ extension LaunchpadRootView {
         context.trackingButton.isEnabled = false
         context.trackingButton.isHidden = true
 
-        let destinationLocalIndex = context.destinationAbsoluteIndex - geometry.pageStartIndex
-        let destinationCenter =
-            folderPageItemFrames(
-                localIndex: destinationLocalIndex, visibleCount: geometry.visibleCount, metrics: geometry.metrics)?.cell
-            .center ?? context.proxyLayer.position
-
-        let (landingStartMediaTime, landingDuration) = animateFolderReorderLanding(context, to: destinationCenter)
-
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            await persistFolderReorder(
-                context, draft: draft, landingStartMediaTime: landingStartMediaTime, landingDuration: landingDuration)
-        }
+        beginFolderReorderLanding(context, geometry: geometry, draft: draft)
     }
 
     /// A saved folder may hold references to applications that are not installed
@@ -72,15 +66,20 @@ extension LaunchpadRootView {
     ) -> Int {
         let slot = context.destinationAbsoluteIndex
         let saved = layoutDocument.items.lazy.compactMap { item -> LauncherFolder? in
-            guard case .folder(let candidate) = item, candidate.id == folder.id else { return nil }
+            guard case let .folder(candidate) = item, candidate.id == folder.id else {
+                return nil
+            }
             return candidate
         }.first
         guard let saved,
-            let index = ResolvedLaunchpadInsertionIndex.resolve(
-                visibleSlot: slot, pageIdentifiers: saved.applications.map { .application($0.identity) },
-                visibleIdentifiers: folder.applications.map { .application($0.id) },
-                sourceIdentifier: .application(source))
-        else { return slot }
+              let index = ResolvedLaunchpadInsertionIndex.resolve(
+                  visibleSlot: slot, pageIdentifiers: saved.applications.map { .application($0.identity) },
+                  visibleIdentifiers: folder.applications.map { .application($0.id) },
+                  sourceIdentifier: .application(source)
+              )
+        else {
+            return slot
+        }
         return index
     }
 
@@ -122,34 +121,21 @@ extension LaunchpadRootView {
             // the root-style landing animation has visibly completed.
             let elapsed = CACurrentMediaTime() - landingStartMediaTime
             let remaining = max(0, landingDuration - elapsed)
-            if remaining > 0 { try? await Task.sleep(for: .seconds(remaining)) }
+            if remaining > 0 {
+                try? await Task.sleep(for: .seconds(remaining))
+            }
 
             folderReorderCommit.markVisualsFinished(context)
-            guard folderReorderCommit.consumeIfReady(context) else { return }
-
-            CATransaction.begin()
-            CATransaction.setDisableActions(true)
-            layoutDocument = committedDocument
-            invalidatePageSurfaceCache()
-            if !adoptCommittedFolderReorder(context) {
-                context.sourceEntry.tileLayer.removeFromSuperlayer()
-                folderHiddenApplicationID = nil
-                if openFolderID == context.folderID {
-                    renderFolderOverlay(animated: false)
-                } else {
-                    needsLayout = true
-                    layoutSubtreeIfNeeded()
-                }
-                retireFolderTrackingButtonAfterPointerCallback(context.trackingButton)
+            guard folderReorderCommit.consumeIfReady(context) else {
+                return
             }
-            // The destination owns the full-resolution artwork before
-            // its proxy disappears, without implicit layer cross-fades.
-            context.proxyLayer.removeAllAnimations()
-            context.proxyLayer.removeFromSuperlayer()
-            CATransaction.commit()
+
+            presentCommittedFolderReorder(context, document: committedDocument)
         } catch {
             folderReorderCommit.finishImmediately(context)
-            guard folderReorderCommit.consumeIfReady(context) else { return }
+            guard folderReorderCommit.consumeIfReady(context) else {
+                return
+            }
             _ = dragInteraction.beginRollback()
             await restoreLayout(afterFailedSaveFrom: draft.snapshot)
             folderPaging.selectPage(context.sourcePage)
@@ -171,5 +157,51 @@ extension LaunchpadRootView {
         isCommittingLayout = false
         dragInteraction.finish()
     }
+}
 
+extension LaunchpadRootView {
+    private func beginFolderReorderLanding(
+        _ context: FolderItemDragSession, geometry: FolderReorderGeometry, draft: LauncherLayoutDraft
+    ) {
+        let destinationLocalIndex = context.destinationAbsoluteIndex - geometry.pageStartIndex
+        let destinationCenter =
+            folderPageItemFrames(
+                localIndex: destinationLocalIndex, visibleCount: geometry.visibleCount, metrics: geometry.metrics
+            )?.cell
+            .center ?? context.proxyLayer.position
+
+        let (landingStartMediaTime, landingDuration) = animateFolderReorderLanding(context, to: destinationCenter)
+
+        Task { @MainActor [weak self] in
+            guard let self else {
+                return
+            }
+            await persistFolderReorder(
+                context, draft: draft, landingStartMediaTime: landingStartMediaTime, landingDuration: landingDuration
+            )
+        }
+    }
+
+    private func presentCommittedFolderReorder(_ context: FolderItemDragSession, document: LauncherLayoutDocument) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layoutDocument = document
+        invalidatePageSurfaceCache()
+        if !adoptCommittedFolderReorder(context) {
+            context.sourceEntry.tileLayer.removeFromSuperlayer()
+            folderHiddenApplicationID = nil
+            if openFolderID == context.folderID {
+                renderFolderOverlay(animated: false)
+            } else {
+                needsLayout = true
+                layoutSubtreeIfNeeded()
+            }
+            retireFolderTrackingButtonAfterPointerCallback(context.trackingButton)
+        }
+        // The destination owns the full-resolution artwork before
+        // its proxy disappears, without implicit layer cross-fades.
+        context.proxyLayer.removeAllAnimations()
+        context.proxyLayer.removeFromSuperlayer()
+        CATransaction.commit()
+    }
 }

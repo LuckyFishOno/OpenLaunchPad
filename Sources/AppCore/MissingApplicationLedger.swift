@@ -9,12 +9,16 @@ struct MissingApplicationLedger: Sendable {
     private let grace: TimeInterval
     private var firstMissing: [ApplicationIdentity: TimeInterval] = [:]
 
-    init(grace: TimeInterval) { self.grace = grace }
+    init(grace: TimeInterval) {
+        self.grace = grace
+    }
 
     /// Records one complete scan. `now` must not go backwards.
     mutating func record(missing: Set<ApplicationIdentity>, at now: TimeInterval) {
         firstMissing = firstMissing.filter { missing.contains($0.key) }
-        for identity in missing where firstMissing[identity] == nil { firstMissing[identity] = now }
+        for identity in missing where firstMissing[identity] == nil {
+            firstMissing[identity] = now
+        }
     }
 
     /// Missing applications whose place in the layout is still reserved.

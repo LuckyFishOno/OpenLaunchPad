@@ -18,12 +18,15 @@ final class SearchReopenCheckDelegate: NSObject, NSApplicationDelegate {
         }
         return root
     }
+
     private var search: LaunchpadSearchField {
         descendants(root).compactMap { $0 as? LaunchpadSearchField }.first!
     }
+
     private var textField: NSTextField {
         descendants(search).compactMap { $0 as? NSTextField }.first { $0.isEditable }!
     }
+
     private var settingsButton: NSButton? {
         descendants(search).compactMap { $0 as? NSButton }.first { $0.menu != nil }
     }
@@ -34,7 +37,9 @@ final class SearchReopenCheckDelegate: NSObject, NSApplicationDelegate {
 
     private func check(_ condition: Bool, _ message: String) {
         print("\(condition ? "PASS" : "FAIL") \(message)")
-        if !condition { failures += 1 }
+        if !condition {
+            failures += 1
+        }
     }
 
     private func pause(_ seconds: Double = 0.5) async {
@@ -77,8 +82,10 @@ final class SearchReopenCheckDelegate: NSObject, NSApplicationDelegate {
         }?.layer
         check(abs(motionLayer?.sublayerTransform.m41 ?? 0) > 1, "\(scenario): magnifier/placeholder centered")
         check(motionLayer?.animationKeys()?.isEmpty ?? true, "\(scenario): old focus animation removed")
-        check(descendants(root).filter { $0 is AppTileButton }.count == initialTileCount,
-              "\(scenario): initial application grid restored")
+        check(
+            descendants(root).filter { $0 is AppTileButton }.count == initialTileCount,
+            "\(scenario): initial application grid restored"
+        )
     }
 
     private func verifyIMEReopen() async {
@@ -86,35 +93,29 @@ final class SearchReopenCheckDelegate: NSObject, NSApplicationDelegate {
         guard let editor = textField.currentEditor() as? NSTextView else {
             fatalError("Expected an active NSTextView field editor before testing unfinished IME input")
         }
-        editor.setMarkedText("ㄓ", selectedRange: NSRange(location: 1, length: 0),
-                             replacementRange: NSRange(location: NSNotFound, length: 0))
+        editor.setMarkedText(
+            "ㄓ",
+            selectedRange: NSRange(location: 1, length: 0),
+            replacementRange: NSRange(location: NSNotFound, length: 0)
+        )
         check(editor.hasMarkedText(), "unfinished IME input exists")
         clickOutside()
         open()
         await pause()
         checkIdle("IME reopen")
-
     }
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
+    func applicationDidFinishLaunching(_: Notification) {
         controller = LaunchpadWindowController()
         open()
         Task { @MainActor in
-            for _ in 0..<30 {
-                if !descendants(root).filter({ $0 is AppTileButton }).isEmpty { break }
-                await pause(0.1)
-            }
-            initialTileCount = descendants(root).filter { $0 is AppTileButton }.count
-            check(initialTileCount > 1, "application catalog loaded")
-            check(settingsButton != nil, "settings button exists")
-            check(abs((settingsButton?.frame.maxX ?? 0) - (search.bounds.maxX - 10)) <= 1,
-                  "settings button is at the search field's right edge")
-            check(settingsButton?.menu?.items.filter { !$0.isHidden }.map(\.title) == ["Reset Launchpad"],
-                  "settings menu has only Reset Launchpad without an updater")
+            await verifyInitialCatalogAndSettings()
             input("saf")
             check(search.stringValue == "saf", "partial search entered")
-            check(descendants(root).filter { $0 is AppTileButton }.count < initialTileCount,
-                  "search results are filtered")
+            check(
+                descendants(root).filter { $0 is AppTileButton }.count < initialTileCount,
+                "search results are filtered"
+            )
 
             // Display geometry changes are not a new opening; don't lose input.
             let display = ScreenDisplayContextResolver().resolve(controller.window!.screen!)
@@ -157,12 +158,36 @@ final class SearchReopenCheckDelegate: NSObject, NSApplicationDelegate {
 @main
 struct SearchReopenCheck {
     @MainActor static func main() {
-        precondition(ProcessInfo.processInfo.environment["OPENLAUNCHPAD_LAYOUT_PATH"] != nil,
-                     "Use an isolated layout path for this test")
+        precondition(
+            ProcessInfo.processInfo.environment["OPENLAUNCHPAD_LAYOUT_PATH"] != nil,
+            "Use an isolated layout path for this test"
+        )
         let app = NSApplication.shared
         let delegate = SearchReopenCheckDelegate()
         app.setActivationPolicy(.accessory)
         app.delegate = delegate
         app.run()
+    }
+}
+
+extension SearchReopenCheckDelegate {
+    private func verifyInitialCatalogAndSettings() async {
+        for _ in 0 ..< 30 {
+            if !descendants(root).filter({ $0 is AppTileButton }).isEmpty {
+                break
+            }
+            await pause(0.1)
+        }
+        initialTileCount = descendants(root).filter { $0 is AppTileButton }.count
+        check(initialTileCount > 1, "application catalog loaded")
+        check(settingsButton != nil, "settings button exists")
+        check(
+            abs((settingsButton?.frame.maxX ?? 0) - (search.bounds.maxX - 10)) <= 1,
+            "settings button is at the search field's right edge"
+        )
+        check(
+            settingsButton?.menu?.items.filter { !$0.isHidden }.map(\.title) == ["Reset Launchpad"],
+            "settings menu has only Reset Launchpad without an updater"
+        )
     }
 }

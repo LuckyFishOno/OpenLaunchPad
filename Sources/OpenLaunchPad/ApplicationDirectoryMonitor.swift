@@ -20,9 +20,13 @@ import Foundation
     deinit { debounceTask?.cancel() }
 
     func start() {
-        guard stream == nil else { return }
+        guard stream == nil else {
+            return
+        }
         stream = FileEventStream(paths: roots.map { $0.resolvingSymlinksInPath().path }) { [weak self] paths in
-            guard paths.contains(where: ApplicationDirectoryChange.affectsCatalog(path:)) else { return }
+            guard paths.contains(where: ApplicationDirectoryChange.affectsCatalog(path:)) else {
+                return
+            }
             self?.scheduleChange()
         }
     }
@@ -31,7 +35,9 @@ import Foundation
         debounceTask?.cancel()
         debounceTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 1_000_000_000)
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled else {
+                return
+            }
             self?.onChange()
         }
     }
@@ -41,7 +47,9 @@ import Foundation
 private final class FileEventStream {
     private final class Handler: Sendable {
         let onEvents: @MainActor @Sendable ([String]) -> Void
-        init(_ onEvents: @escaping @MainActor @Sendable ([String]) -> Void) { self.onEvents = onEvents }
+        init(_ onEvents: @escaping @MainActor @Sendable ([String]) -> Void) {
+            self.onEvents = onEvents
+        }
     }
 
     private static let latency: CFTimeInterval = 0.3
@@ -56,21 +64,29 @@ private final class FileEventStream {
                 info.map { UnsafeRawPointer(Unmanaged<Handler>.fromOpaque($0).retain().toOpaque()) }
             },
             release: { info in
-                if let info { Unmanaged<Handler>.fromOpaque(info).release() }
-            }, copyDescription: nil)
+                if let info {
+                    Unmanaged<Handler>.fromOpaque(info).release()
+                }
+            }, copyDescription: nil
+        )
         let flags = kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagWatchRoot
         let callback: FSEventStreamCallback = { _, info, _, paths, _, _ in
             guard let info,
-                let paths = Unmanaged<CFArray>.fromOpaque(paths).takeUnretainedValue() as? [String]
-            else { return }
+                  let paths = Unmanaged<CFArray>.fromOpaque(paths).takeUnretainedValue() as? [String]
+            else {
+                return
+            }
             let handler = Unmanaged<Handler>.fromOpaque(info).takeUnretainedValue()
             MainActor.assumeIsolated { handler.onEvents(paths) }
         }
         guard
             let stream = FSEventStreamCreate(
                 nil, callback, &context, paths as CFArray, FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
-                Self.latency, FSEventStreamCreateFlags(flags))
-        else { return nil }
+                Self.latency, FSEventStreamCreateFlags(flags)
+            )
+        else {
+            return nil
+        }
         self.stream = stream
         FSEventStreamSetDispatchQueue(stream, .main)
         FSEventStreamStart(stream)

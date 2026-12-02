@@ -32,36 +32,39 @@ extension FolderMergeCheckDelegate {
                 return
             }
             let destination = center(baseline.icon)
-            let start = CGPoint(
-                x: horizontal < 0 ? baseline.cell.minX - 6 : horizontal > 0 ? baseline.cell.maxX + 6 : destination.x,
-                y: vertical < 0 ? baseline.cell.minY - 6 : vertical > 0 ? baseline.cell.maxY + 6 : destination.y)
+            let start = approachStart(baseline: baseline, horizontal: horizontal, vertical: vertical)
             let button = press()
             drag(button, to: start)
             var targetStayedStill = unchanged(identifier, from: baseline)
             let steps = max(1, Int(ceil(hypot(start.x - destination.x, start.y - destination.y) / 5)))
-            for step in 1...steps {
+            for step in 1 ... steps {
                 let progress = CGFloat(step) / CGFloat(steps)
                 drag(
                     button,
                     to: CGPoint(
                         x: start.x + (destination.x - start.x) * progress,
-                        y: start.y + (destination.y - start.y) * progress))
+                        y: start.y + (destination.y - start.y) * progress
+                    )
+                )
                 await pause(0.006)
                 targetStayedStill = targetStayedStill && unchanged(identifier, from: baseline)
             }
             check(session != nil && button.isTrackingPointer, "\(name): real source button owns the drag")
             check(intent?.candidate == .application(targetID), "\(name): icon overlap acquires the target")
-            await pause(0.55)  // No additional mouseDragged event: stationary dwell must work.
+            await pause(0.55) // No additional mouseDragged event: stationary dwell must work.
             check(
                 intent?.isReady == true && intent?.candidate == .application(targetID),
-                "\(name): stationary overlap arms folder creation")
+                "\(name): stationary overlap arms folder creation"
+            )
             check(value(root, "openFolderID", as: UUID.self) == nil, "\(name): short dwell keeps the folder closed")
             check(
                 (selectionLayer(identifier)?.presentation()?.opacity ?? selectionLayer(identifier)?.opacity ?? 0) > 0.5,
-                "\(name): merge-ready target shows the white rounded frame")
+                "\(name): merge-ready target shows the white rounded frame"
+            )
             check(
                 targetStayedStill && unchanged(identifier, from: baseline),
-                "\(name): target never moves away during approach or dwell")
+                "\(name): target never moves away during approach or dwell"
+            )
             try await cancel(button)
         }
     }
@@ -78,13 +81,16 @@ extension FolderMergeCheckDelegate {
         await pause(0.55)
         check(
             intent?.isReady == true && unchanged(identifier, from: baseline),
-            "direct stationary overlap arms without moving the target")
+            "direct stationary overlap arms without moving the target"
+        )
         check(
             value(root, "openFolderID", as: UUID.self) == nil && button.isTrackingPointer,
-            "short merge dwell keeps the folder closed while the real drag remains active")
+            "short merge dwell keeps the folder closed while the real drag remains active"
+        )
         check(
             (selectionLayer(identifier)?.presentation()?.opacity ?? selectionLayer(identifier)?.opacity ?? 0) > 0.5,
-            "merge-ready state uses the white rounded target frame")
+            "merge-ready state uses the white rounded target frame"
+        )
 
         await release(button, at: destination)
         let document = try persisted()
@@ -94,11 +100,13 @@ extension FolderMergeCheckDelegate {
         if let folder = created.first {
             check(
                 folder.applications.map(\.identity) == [targetID, sourceID!],
-                "new folder orders the target first and dragged application second")
+                "new folder orders the target first and dragged application second"
+            )
             check(folder.customTitle == "Untitled", "new folder persists the native Untitled name")
             check(
                 entry(.folder(folder.id)).flatMap { value($0, "item", as: ResolvedLaunchpadItem.self) }?.displayName
-                    == "Untitled", "new folder displays Untitled")
+                    == "Untitled", "new folder displays Untitled"
+            )
         }
         verifyOneCommit(document)
         await pause(0.5)
@@ -120,7 +128,8 @@ extension FolderMergeCheckDelegate {
         let openedID: UUID? = value(root, "openFolderID", as: UUID.self)
         check(
             openedID != nil && button.isTrackingPointer,
-            "continuous two-second overlap spring-opens without ending the real drag")
+            "continuous two-second overlap spring-opens without ending the real drag"
+        )
 
         let panel: CGRect = value(root.folderPresentation, "folderPanelFrame")!
         let dropPoint = CGPoint(x: panel.midX, y: panel.midY)
@@ -131,7 +140,8 @@ extension FolderMergeCheckDelegate {
         check(created.count == 1, "spring-open drop persists exactly one folder")
         check(
             value(root, "openFolderID", as: UUID.self) == created.first?.id,
-            "spring-open folder remains open after dropping inside it")
+            "spring-open folder remains open after dropping inside it"
+        )
         verifyOneCommit(document)
         try await checkFolderTitleEditing()
     }
@@ -146,10 +156,13 @@ extension FolderMergeCheckDelegate {
         let originalTitle = editor.stringValue
         editor.stringValue = "Discard this name"
         let cancelled = root.control(
-            editor, textView: NSTextView(), doCommandBy: NSSelectorFromString("cancelOperation:"))
+            editor, textView: NSTextView(), doCommandBy: NSSelectorFromString("cancelOperation:")
+        )
         check(cancelled && root.folderPresentation.folderTitleEditor == nil, "Escape removes the folder title editor")
-        check(root.folderPresentation.folderTitleLayer?.string as? String == originalTitle,
-            "Escape restores the displayed title")
+        check(
+            root.folderPresentation.folderTitleLayer?.string as? String == originalTitle,
+            "Escape restores the displayed title"
+        )
         check(try persisted() == baseline, "Escape does not write the layout")
 
         root.startFolderTitleEditing()
@@ -159,17 +172,22 @@ extension FolderMergeCheckDelegate {
         }
         replacement.stringValue = "  Renamed Folder  "
         let committed = root.control(
-            replacement, textView: NSTextView(), doCommandBy: NSSelectorFromString("insertNewline:"))
-        check(committed && root.folderPresentation.folderTitleEditor == nil,
-            "Enter removes the editor before committing")
+            replacement, textView: NSTextView(), doCommandBy: NSSelectorFromString("insertNewline:")
+        )
+        check(
+            committed && root.folderPresentation.folderTitleEditor == nil,
+            "Enter removes the editor before committing"
+        )
         root.controlTextDidEndEditing(Notification(name: NSControl.textDidEndEditingNotification, object: replacement))
         await until("folder title persistence settles") { !root.isCommittingFolderTitle }
         let renamed = try persisted()
         check(folders(renamed).first?.customTitle == "Renamed Folder", "committed folder title is trimmed")
         check(renamed.revision == baseline.revision + 1, "duplicate editing notification commits only once")
         root.startFolderTitleEditing()
-        check(root.folderPresentation.folderTitleEditor?.stringValue == "Renamed Folder",
-            "reopened editor displays persisted title")
+        check(
+            root.folderPresentation.folderTitleEditor?.stringValue == "Renamed Folder",
+            "reopened editor displays persisted title"
+        )
         root.finishFolderTitleEditing(commit: false)
     }
 
@@ -185,7 +203,8 @@ extension FolderMergeCheckDelegate {
         await pause(0.55)
         check(
             intent?.candidate == nil && intent?.isReady == false,
-            "leaving before dwell clears candidate and cannot arm later")
+            "leaving before dwell clears candidate and cannot arm later"
+        )
         await release(button, at: outsideGrid)
         check(try persisted() == fixture, "release outside after leaving does not create a folder")
 
@@ -201,11 +220,13 @@ extension FolderMergeCheckDelegate {
         check(intent?.candidate == .application(nextID), "B to C switches the pending candidate")
         check(
             (intent?.deadline ?? 0) > previousDeadline && intent?.isReady == false,
-            "switching candidates resets readiness and starts a new deadline")
+            "switching candidates resets readiness and starts a new deadline"
+        )
         await pause(dwell + 0.1)
         check(
             intent?.candidate == .application(nextID) && intent?.isReady == true,
-            "C arms only after its own stationary dwell")
+            "C arms only after its own stationary dwell"
+        )
         try await cancel(switching)
 
         try await openFixture()
@@ -233,7 +254,8 @@ extension FolderMergeCheckDelegate {
         let originalFrames = Dictionary(
             uniqueKeysWithValues: references.compactMap { reference in
                 frames(.application(reference.identity)).map { (reference.identity, $0) }
-            })
+            }
+        )
         let passing = press()
         drag(passing, to: destination)
         await pause(0.06)
@@ -245,12 +267,14 @@ extension FolderMergeCheckDelegate {
         check(
             originalFrames.contains { identity, original in
                 identity != sourceID && frames(.application(identity)) != original
-            }, "stationary gutter moves a displaced neighbor in the reorder preview")
+            }, "stationary gutter moves a displaced neighbor in the reorder preview"
+        )
         await release(passing, at: gutter)
         let reordered = try persisted()
         check(
             folders(reordered).isEmpty && reordered.items != fixture.items,
-            "fast pass followed by gutter drop reorders without a folder")
+            "fast pass followed by gutter drop reorders without a folder"
+        )
         verifyOneCommit(reordered)
 
         try await openFixture()
@@ -262,7 +286,8 @@ extension FolderMergeCheckDelegate {
         await pause(0.55)
         check(
             intent?.candidate == .application(targetID) && intent?.isReady == true,
-            "off-center mouseDown uses dragged-icon geometry for folder intent")
+            "off-center mouseDown uses dragged-icon geometry for folder intent"
+        )
         check(unchanged(.application(targetID), from: baseline), "off-center grab does not displace its target")
         try await cancel(offsetButton)
     }
@@ -271,7 +296,8 @@ extension FolderMergeCheckDelegate {
         let originalFixture = fixture
         var items = references.map(LauncherLayoutItem.application)
         let folder = LauncherFolder(
-            customTitle: "Kept Name", applications: [references[targetIndex], references.last!])
+            customTitle: "Kept Name", applications: [references[targetIndex], references.last!]
+        )
         items[targetIndex] = .folder(folder)
         items.removeLast()
         try await openFixture(LauncherLayoutDocument(revision: 950, items: items))
@@ -285,22 +311,26 @@ extension FolderMergeCheckDelegate {
         await pause(0.55)
         check(
             intent?.candidate == .folder(folder.id) && intent?.isReady == true,
-            "existing folder arms as an add target after stationary dwell")
+            "existing folder arms as an add target after stationary dwell"
+        )
         check(unchanged(.folder(folder.id), from: baseline), "existing folder stays in place while armed")
         check(
             value(root, "openFolderID", as: UUID.self) == nil && button.isTrackingPointer,
-            "short dwell over an existing folder keeps it closed")
+            "short dwell over an existing folder keeps it closed"
+        )
         await release(button, at: destination)
         let document = try persisted()
         let result = folders(document)
         check(result.count == 1 && result.first?.id == folder.id, "add preserves the existing folder identity")
         check(
             result.first?.applications.map(\.identity) == folder.applications.map(\.identity) + [sourceID!],
-            "existing folder appends the dragged application exactly once")
+            "existing folder appends the dragged application exactly once"
+        )
         check(result.first?.customTitle == "Kept Name", "adding an application preserves a custom folder name")
         check(
             value(root, "openFolderID", as: UUID.self) == nil,
-            "adding to an existing folder by mouseUp leaves it closed")
+            "adding to an existing folder by mouseUp leaves it closed"
+        )
         verifyOneCommit(document)
         fixture = originalFixture
     }
@@ -330,5 +360,14 @@ extension FolderMergeCheckDelegate {
         check(live.filter { $0.application.id == sourceID }.count == 1, "rollback restores one source hit target")
         check(live.filter { $0.application.id == targetID }.count == 1, "rollback restores one destination hit target")
     }
+}
 
+extension FolderMergeCheckDelegate {
+    private func approachStart(baseline: GridItemFrames, horizontal: Int, vertical: Int) -> CGPoint {
+        let destination = center(baseline.icon)
+        return CGPoint(
+            x: horizontal < 0 ? baseline.cell.minX - 6 : horizontal > 0 ? baseline.cell.maxX + 6 : destination.x,
+            y: vertical < 0 ? baseline.cell.minY - 6 : vertical > 0 ? baseline.cell.maxY + 6 : destination.y
+        )
+    }
 }

@@ -136,7 +136,9 @@ enum AppTilePresentationFactory {
         _ layer: CALayer,
         scale: CGFloat
     ) {
-        guard scale.isFinite, scale > 0 else { return }
+        guard scale.isFinite, scale > 0 else {
+            return
+        }
 
         // Rasterizing at the backing scale preserves Retina sharpness.
         //
@@ -256,7 +258,6 @@ enum AppTilePresentationFactory {
             y: origin.y + CGFloat(row) * (miniIconSide + spacing) + miniIconSide / 2
         )
     }
-
 }
 
 // Folder artwork and shared layer construction.

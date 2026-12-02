@@ -5,7 +5,9 @@ import XCTest
     private final class FakeUpdater: AppUpdates.Updater {
         var canCheckForUpdates = true
         var checks = 0
-        func checkForUpdates() { checks += 1 }
+        func checkForUpdates() {
+            checks += 1
+        }
     }
 
     func testWithoutAnUpdaterNothingIsAvailable() {
@@ -46,9 +48,11 @@ import XCTest
 
     func testAgentOutsideAnApplicationHasNoHost() {
         XCTAssertNil(UpdateHost.applicationURL(
-            embedding: URL(fileURLWithPath: "/tmp/Builds/OpenLaunchPadAgent.app")))
+            embedding: URL(fileURLWithPath: "/tmp/Builds/OpenLaunchPadAgent.app")
+        ))
         XCTAssertNil(UpdateHost.applicationURL(
-            embedding: URL(fileURLWithPath: "/tmp/Folder/Contents/Library/LoginItems/OpenLaunchPadAgent.app")))
+            embedding: URL(fileURLWithPath: "/tmp/Folder/Contents/Library/LoginItems/OpenLaunchPadAgent.app")
+        ))
     }
 
     func testConfigurationNeedsAFeedAndA32ByteKey() {

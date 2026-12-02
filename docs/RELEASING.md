@@ -1,5 +1,7 @@
 # Releasing OpenLaunchPad
 
+[Documentation index](README.md) · [Development and verification](DEVELOPMENT.md)
+
 Installed copies update through Sparkle. **Check for Updates** in the search
 field's menu reads `appcast.xml` from the latest GitHub release and installs the
 DMG only if its EdDSA signature matches the public key in the app.
@@ -24,6 +26,12 @@ empty, the menu command is hidden and `release.sh` refuses to build.
 
 ## Steps
 
+The script requires a clean `main`, matching versions in `project.yml`, an unused
+tag, a build number above published releases, `gh` access, and the matching signing
+key. `build` runs `swift test`; graphical/runtime checks remain a separate step.
+Build outputs go to `Builds/release/VERSION-BUILD/`; the script shares one
+`Builds/release/DerivedData` directory between releases.
+
 1. Raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` on both apps in
    `project.yml`, run `xcodegen generate`, and update `CHANGELOG.md` and both
    READMEs. The build number rises by one for every release and is never reused.
@@ -32,6 +40,9 @@ empty, the menu command is hidden and `release.sh` refuses to build.
 4. Run `scripts/release.sh publish VERSION BUILD Builds/release/VERSION-BUILD/notes.md`.
 5. On a Mac with the previous release, choose **Check for Updates** and confirm
    that it offers, installs, and reopens the new version.
+
+Publishing creates a tag and a public GitHub release. Follow those steps only
+when a release is requested; documentation/build work alone does not publish.
 
 If `publish` stops on a GitHub server error, check the releases including drafts
 (`gh api repos/LuckyFishOno/OpenLaunchPad/releases`) before running it again. A

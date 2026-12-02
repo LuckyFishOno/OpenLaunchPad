@@ -20,18 +20,24 @@ import QuartzCore
         }
     }
 
-    private func value<T>(_ object: Any, _ key: String, as: T.Type = T.self) -> T? {
-        guard let raw = Mirror(reflecting: object).children.first(where: { $0.label == key })?.value else { return nil }
+    private func value<T>(_ object: Any, _ key: String, as _: T.Type = T.self) -> T? {
+        guard let raw = Mirror(reflecting: object).children.first(where: { $0.label == key })?.value else {
+            return nil
+        }
         let mirror = Mirror(reflecting: raw)
         if mirror.displayStyle == .optional {
-            guard let child = mirror.children.first else { return nil }
+            guard let child = mirror.children.first else {
+                return nil
+            }
             return child.value as? T
         }
         return raw as? T
     }
 
     private func image(in layer: CALayer?) -> CGImage? {
-        guard let contents = layer?.contents, CFGetTypeID(contents as CFTypeRef) == CGImage.typeID else { return nil }
+        guard let contents = layer?.contents, CFGetTypeID(contents as CFTypeRef) == CGImage.typeID else {
+            return nil
+        }
         // Swift cannot conditionally bridge a Core Foundation type. The type ID
         // check above validates the object before this required bridge.
         // swiftlint:disable:next force_cast
@@ -65,17 +71,20 @@ import QuartzCore
         check(root.window == nil, "\(label): root remains unattached to a window")
         check(
             value(root, "hasLoadedApplications", as: Bool.self) == false,
-            "\(label): creating/preparing a root does not begin discovery")
+            "\(label): creating/preparing a root does not begin discovery"
+        )
         check(
             value(root, "applications", as: [ApplicationRecord].self)?.isEmpty == true,
-            "\(label): application catalog remains empty")
+            "\(label): application catalog remains empty"
+        )
         check(
             value(root, "pagingDisplayLink", as: CADisplayLink.self) == nil,
-            "\(label): an unattached root has no running display link")
+            "\(label): an unattached root has no running display link"
+        )
 
         if let backdrop = root.desktopBackdropImage {
             guard let expected = backdrop.cgImage(forProposedRect: nil, context: nil, hints: nil),
-                let actual = image(in: background)
+                  let actual = image(in: background)
             else {
                 check(false, "\(label): cached wallpaper exposes CGImage pixels")
                 return
@@ -101,28 +110,35 @@ import QuartzCore
         let backgroundCenter = CGPoint(x: background.bounds.midX, y: background.bounds.midY)
         check(
             foreground.bounds.size == background.bounds.size,
-            "\(label): foreground and wallpaper share one transform canvas")
+            "\(label): foreground and wallpaper share one transform canvas"
+        )
         let foregroundAnchor = CGPoint(
             x: foreground.bounds.minX + foreground.bounds.width * foreground.anchorPoint.x,
-            y: foreground.bounds.minY + foreground.bounds.height * foreground.anchorPoint.y)
+            y: foreground.bounds.minY + foreground.bounds.height * foreground.anchorPoint.y
+        )
         let backgroundAnchor = CGPoint(
             x: background.bounds.minX + background.bounds.width * background.anchorPoint.x,
-            y: background.bounds.minY + background.bounds.height * background.anchorPoint.y)
+            y: background.bounds.minY + background.bounds.height * background.anchorPoint.y
+        )
         func apply(_ point: CGPoint, transform: CGAffineTransform, anchor: CGPoint) -> CGPoint {
             let local = CGPoint(x: point.x - anchor.x, y: point.y - anchor.y).applying(transform)
             return CGPoint(x: local.x + anchor.x, y: local.y + anchor.y)
         }
         for scale: CGFloat in [1, 1.04, 1.085] {
             let outward = CenteredPresentationTransform.make(
-                bounds: foreground.bounds, anchorPoint: foreground.anchorPoint, scale: scale)
+                bounds: foreground.bounds, anchorPoint: foreground.anchorPoint, scale: scale
+            )
             let inverse = CenteredPresentationTransform.make(
-                bounds: background.bounds, anchorPoint: background.anchorPoint, scale: 1 / scale)
+                bounds: background.bounds, anchorPoint: background.anchorPoint, scale: 1 / scale
+            )
             check(
                 close(apply(foregroundCenter, transform: outward, anchor: foregroundAnchor), foregroundCenter),
-                "\(label): foreground scale \(scale) fixes the display center")
+                "\(label): foreground scale \(scale) fixes the display center"
+            )
             check(
                 close(apply(backgroundCenter, transform: inverse, anchor: backgroundAnchor), backgroundCenter),
-                "\(label): wallpaper scale \(scale) fixes the same center")
+                "\(label): wallpaper scale \(scale) fixes the same center"
+            )
             for point in [
                 CGPoint.zero, backgroundCenter, CGPoint(x: background.bounds.maxX, y: background.bounds.maxY),
             ] {
@@ -131,7 +147,6 @@ import QuartzCore
                 check(close(final, point), "\(label): foreground/background compensation fixes \(point)")
             }
         }
-
     }
 
     private func verifyReversalLayout(_ root: LaunchpadRootView, background: CALayer, label: String) {
@@ -143,7 +158,9 @@ import QuartzCore
         let savedPosition = background.position
         let counterTransform = CATransform3DMakeAffineTransform(
             CenteredPresentationTransform.make(
-                bounds: savedBounds, anchorPoint: background.anchorPoint, scale: 1 / 1.085))
+                bounds: savedBounds, anchorPoint: background.anchorPoint, scale: 1 / 1.085
+            )
+        )
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         background.transform = counterTransform
@@ -153,7 +170,8 @@ import QuartzCore
         check(close(background.position, savedPosition), "\(label): relayout during reversal preserves canvas position")
         check(
             CATransform3DEqualToTransform(background.transform, counterTransform),
-            "\(label): relayout during reversal preserves the in-flight transform")
+            "\(label): relayout during reversal preserves the in-flight transform"
+        )
         background.transform = savedTransform
         background.bounds = savedBounds
         background.position = savedPosition
@@ -165,14 +183,17 @@ import QuartzCore
             let raster = FrostedWallpaperRasterLayout(
                 nativeCanvas: CGRect(
                     x: 0, y: 0, width: (native.frame.width * native.backingScaleFactor).rounded(),
-                    height: (native.frame.height * native.backingScaleFactor).rounded()))!
+                    height: (native.frame.height * native.backingScaleFactor).rounded()
+                )
+            )!
             check(
                 pixels.width == Int(raster.canvasBounds.width), "\(label): wallpaper follows the bounded material width"
             )
             check(
                 pixels.height == Int(raster.canvasBounds.height),
-                "\(label): wallpaper follows the bounded material height")
-            for iteration in 0..<3 {
+                "\(label): wallpaper follows the bounded material height"
+            )
+            for iteration in 0 ..< 3 {
                 root.prepareForPresentation(displayContext: native)
                 root.needsLayout = true
                 root.layoutSubtreeIfNeeded()
@@ -180,17 +201,18 @@ import QuartzCore
                 root.displayIfNeeded()
                 check(
                     image(in: root.presentationBackgroundLayer) === pixels,
-                    "\(label): preparation/layout/redraw \(iteration) reuses exact image")
+                    "\(label): preparation/layout/redraw \(iteration) reuses exact image"
+                )
             }
         } else {
             print("NOTE \(label): current desktop image unavailable; fallback checked")
         }
-
     }
 
     func run() throws {
         let isolationDirectory = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "openlaunchpad-wallpaper-canvas-\(UUID().uuidString)", isDirectory: true)
+            "openlaunchpad-wallpaper-canvas-\(UUID().uuidString)", isDirectory: true
+        )
         let layoutURL = isolationDirectory.appendingPathComponent("layout.json")
         setenv("OPENLAUNCHPAD_LAYOUT_PATH", layoutURL.path, 1)
         // There is deliberately no directory to read or write. A production
@@ -207,7 +229,8 @@ import QuartzCore
             let root = LaunchpadRootView(frame: native.localFrameBounds, displayContext: native)
             check(
                 root.presentationBackgroundLayer?.contents == nil,
-                "idle root does not load wallpaper before presentation")
+                "idle root does not load wallpaper before presentation"
+            )
             root.prepareForPresentation(displayContext: native)
             root.needsLayout = true
             root.layoutSubtreeIfNeeded()
@@ -221,10 +244,12 @@ import QuartzCore
             for scale: CGFloat in [1, 2] {
                 let frame = CGRect(
                     x: -native.frame.width * 0.7, y: native.frame.height * 0.2, width: native.frame.width * 0.73,
-                    height: native.frame.height * 1.13)
+                    height: native.frame.height * 1.13
+                )
                 let synthetic = DisplayContext(
                     displayID: native.displayID, frame: frame, visibleFrame: frame.insetBy(dx: 12, dy: 30),
-                    backingScaleFactor: scale)
+                    backingScaleFactor: scale
+                )
                 root.prepareForPresentation(displayContext: synthetic)
                 root.needsLayout = true
                 root.layoutSubtreeIfNeeded()
@@ -236,7 +261,8 @@ import QuartzCore
         check(application.windows.count == initialWindows, "no window was created")
         check(
             !FileManager.default.fileExists(atPath: isolationDirectory.path),
-            "no application discovery or layout persistence wrote to the isolated path")
+            "no application discovery or layout persistence wrote to the isolated path"
+        )
     }
 }
 

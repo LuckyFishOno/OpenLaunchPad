@@ -16,10 +16,12 @@ import Sparkle
 
     static func connect() {
         guard current == nil,
-            let hostURL = UpdateHost.applicationURL(embedding: Bundle.main.bundleURL),
-            let hostBundle = Bundle(url: hostURL),
-            UpdateHost.isConfigured(infoDictionary: hostBundle.infoDictionary ?? [:])
-        else { return }
+              let hostURL = UpdateHost.applicationURL(embedding: Bundle.main.bundleURL),
+              let hostBundle = Bundle(url: hostURL),
+              UpdateHost.isConfigured(infoDictionary: hostBundle.infoDictionary ?? [:])
+        else {
+            return
+        }
         let updates = SparkleUpdates(hostBundle: hostBundle)
         current = updates
         AppUpdates.shared.connect(updates)
@@ -30,7 +32,9 @@ import Sparkle
         super.init()
     }
 
-    var canCheckForUpdates: Bool { updater?.canCheckForUpdates ?? true }
+    var canCheckForUpdates: Bool {
+        updater?.canCheckForUpdates ?? true
+    }
 
     func checkForUpdates() {
         do {
@@ -46,10 +50,13 @@ import Sparkle
     }
 
     private func startedUpdater() throws -> SPUUpdater {
-        if let updater { return updater }
+        if let updater {
+            return updater
+        }
         let userDriver = SPUStandardUserDriver(hostBundle: hostBundle, delegate: self)
         let updater = SPUUpdater(
-            hostBundle: hostBundle, applicationBundle: .main, userDriver: userDriver, delegate: nil)
+            hostBundle: hostBundle, applicationBundle: .main, userDriver: userDriver, delegate: nil
+        )
         try updater.start()
         self.userDriver = userDriver
         self.updater = updater

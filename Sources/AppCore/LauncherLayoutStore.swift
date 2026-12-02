@@ -141,7 +141,9 @@ public actor LauncherLayoutStore {
 
     nonisolated static func resolveDefaultFileURL(applicationSupport: URL) throws -> URL {
         let currentURL = currentFileURL(applicationSupport: applicationSupport)
-        guard !FileManager.default.fileExists(atPath: currentURL.path) else { return currentURL }
+        guard !FileManager.default.fileExists(atPath: currentURL.path) else {
+            return currentURL
+        }
         if let legacyURL = legacyFileURLs(applicationSupport: applicationSupport).first(where: {
             FileManager.default.fileExists(atPath: $0.path)
         }) {
@@ -312,7 +314,9 @@ public actor LauncherLayoutStore {
             completeness: completeness
         )
         // A partial scan keeps every reference and says nothing about absence.
-        guard completeness == .complete else { return reconciliation }
+        guard completeness == .complete else {
+            return reconciliation
+        }
         missingApplications.record(missing: Set(reconciliation.report.removedApplications), at: now)
         let reserved = missingApplications.reserved(at: now)
         let result = reserved.isEmpty ? reconciliation : LauncherLayoutReconciler.reconcile(
@@ -326,7 +330,8 @@ public actor LauncherLayoutStore {
         var shown = result.document
         shown.pages = splitFolders.apply(to: shown.pages, available: Set(applications.map(\.id)), at: now)
         return LauncherLayoutReconciliationResult(
-            document: shown, report: result.report, reviewDelay: result.reviewDelay)
+            document: shown, report: result.report, reviewDelay: result.reviewDelay
+        )
     }
 
     /// Replaces every customized page/folder with the canonical default layout.
@@ -345,7 +350,9 @@ public actor LauncherLayoutStore {
             applications: applications,
             revision: currentDocument.revision
         )
-        guard candidate.pages != currentDocument.pages else { return currentDocument }
+        guard candidate.pages != currentDocument.pages else {
+            return currentDocument
+        }
         return try commit(candidate, replacing: currentDocument)
     }
 

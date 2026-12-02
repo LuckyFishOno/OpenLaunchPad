@@ -13,7 +13,8 @@ extension LaunchpadRootView {
 
                 if let previewSurface = committingSession.previewSurface {
                     refreshCommittedPageCacheForCrossPageMergeIfNeeded(
-                        committingSession, keeping: previewSurface, metrics: metrics)
+                        committingSession, keeping: previewSurface, metrics: metrics
+                    )
                 }
             }
             if adoptCommittedPreviewIfPossible(committingSession) {
@@ -25,7 +26,9 @@ extension LaunchpadRootView {
             dragCommit.markPersistenceFinished(commitContext)
         } catch {
             _ = dragInteraction.beginRollback()
-            if committingSession.folderCreationPreview != nil { closeFolder(animated: false) }
+            if committingSession.folderCreationPreview != nil {
+                closeFolder(animated: false)
+            }
             committingSession.draft.rollback()
             await restoreLayout(afterFailedSaveFrom: committingSession.draft.snapshot)
             restoreSnapshotUI(afterFailedCommit: committingSession)
@@ -39,7 +42,9 @@ extension LaunchpadRootView {
     }
 
     func finishDragCommitIfReady(_ context: LaunchpadDragCommitContext) {
-        guard dragCommit.consumeIfReady(context) else { return }
+        guard dragCommit.consumeIfReady(context) else {
+            return
+        }
 
         // Keep isCommittingLayout=true until visual ownership AND AppKit hit
         // targets are ready. Unlocking here used to expose a visible tile with no
@@ -134,7 +139,9 @@ extension LaunchpadRootView {
             CATransaction.setDisableActions(true)
 
             for entry in session.originalSurface.entries {
-                guard let originalFrame = session.originalFramesByIdentifier[entry.item.id] else { continue }
+                guard let originalFrame = session.originalFramesByIdentifier[entry.item.id] else {
+                    continue
+                }
 
                 entry.tileLayer.removeAllAnimations()
 
@@ -178,7 +185,9 @@ extension LaunchpadRootView {
         }
         session.sourceEntry.tileLayer.opacity = 1
         session.sourceEntry.iconLayer.opacity = 1
-        if session.sourceOrigin.folderID != nil { session.sourceEntry.button.removeFromSuperview() }
+        if session.sourceOrigin.folderID != nil {
+            session.sourceEntry.button.removeFromSuperview()
+        }
         if session.originalSurface.layer.superlayer == nil {
             rootLayer.insertSublayer(session.originalSurface.layer, below: fixedOverlayLayer)
         }

@@ -21,7 +21,8 @@ struct AgentMemoryCheck {
         let start = ContinuousClock.now
         let controller = LaunchpadWindowController()
         guard let window = controller.window,
-              let root = window.contentView as? LaunchpadRootView else {
+              let root = window.contentView as? LaunchpadRootView
+        else {
             fatalError("Missing launcher root")
         }
         print("Hidden window construction: \(start.duration(to: .now))")
@@ -38,7 +39,7 @@ struct AgentMemoryCheck {
             let resolver = ScreenDisplayContextResolver()
             // Repeat the route to catch caches retaining another bitmap on
             // each 1x/2x round trip, without ever showing or activating a window.
-            for pass in 1...2 {
+            for pass in 1 ... 2 {
                 for screen in NSScreen.screens {
                     let display = resolver.resolve(screen)
                     window.setFrame(display.frame, display: false)
@@ -54,9 +55,11 @@ struct AgentMemoryCheck {
 
     @MainActor
     private static func settle(_ root: LaunchpadRootView) async throws {
-        for _ in 0..<150 {
+        for _ in 0 ..< 150 {
             root.layoutSubtreeIfNeeded()
-            if field(root, "isLoadingApplications", as: Bool.self) == false { break }
+            if field(root, "isLoadingApplications", as: Bool.self) == false {
+                break
+            }
             try await Task.sleep(for: .milliseconds(200))
         }
         precondition(field(root, "isLoadingApplications", as: Bool.self) == false, "Catalog refresh timed out")
@@ -69,7 +72,7 @@ struct AgentMemoryCheck {
         try await Task.sleep(for: .milliseconds(500))
     }
 
-    private static func field<T>(_ object: Any, _ name: String, as: T.Type) -> T? {
+    private static func field<T>(_ object: Any, _ name: String, as _: T.Type) -> T? {
         guard let value = Mirror(reflecting: object).children.first(where: { $0.label == name })?.value else {
             return nil
         }

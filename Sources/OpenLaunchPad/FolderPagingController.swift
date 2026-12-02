@@ -25,7 +25,9 @@ import QuartzCore
     /// A drag page handoff preserves selection unless the caller supplies one.
     func selectPage(_ page: Int, selectedIndex: Int? = nil) {
         self.page = page
-        if let selectedIndex { self.selectedIndex = selectedIndex }
+        if let selectedIndex {
+            self.selectedIndex = selectedIndex
+        }
     }
 
     func selectItem(_ index: Int) {
@@ -41,7 +43,8 @@ import QuartzCore
     ) {
         contentLayer = layer
         surfaces = [page: FolderPageSurface(
-            pageIndex: page, layer: layer, presentations: presentations, applications: applications)]
+            pageIndex: page, layer: layer, presentations: presentations, applications: applications
+        )]
     }
 
     func removeAllSurfaces(preserving pointerOwner: AppTileButton?) {
@@ -60,7 +63,9 @@ import QuartzCore
     }
 
     func resetTransition() {
-        guard let contentLayer else { return }
+        guard let contentLayer else {
+            return
+        }
         animator.reset(contentLayer: contentLayer, canvasBounds: viewportLayer?.bounds ?? contentLayer.bounds)
     }
 
@@ -71,7 +76,9 @@ import QuartzCore
     }
 
     func cancelInteractiveSwipe() {
-        guard let swipe else { return }
+        guard let swipe else {
+            return
+        }
         invalidateSwipe()
         swipe.outgoingSurface.layer.removeAllAnimations()
         swipe.incomingSurface.layer.removeAllAnimations()
@@ -80,7 +87,8 @@ import QuartzCore
         CATransaction.setDisableActions(true)
         swipe.outgoingSurface.layer.position = swipe.restingPosition
         swipe.incomingSurface.layer.position = CGPoint(
-            x: swipe.restingPosition.x + CGFloat(swipe.direction) * swipe.width, y: swipe.restingPosition.y)
+            x: swipe.restingPosition.x + CGFloat(swipe.direction) * swipe.width, y: swipe.restingPosition.y
+        )
         swipe.outgoingSurface.layer.isHidden = false
         swipe.incomingSurface.layer.isHidden = true
         CATransaction.commit()
