@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.2.6 (build 9) — 2026-12-03
+
+### Fixed
+
+- Arrow keys: the first press now selects the first app on the page instead of
+  skipping it, and pressing Left on a later page no longer jumps back a page.
+- Up and Down follow the rows you see. On a page that is not full, Down no
+  longer jumps to another page in a different column; it stops at the last app
+  in a short row. Crossing to the next or previous page keeps the column and
+  skips empty pages.
+- At the top row of the first page or the bottom row of the last page, Up and
+  Down leave the selection where it is. This also applies inside folders.
+- An empty page or an empty search clears the selection instead of keeping a
+  stale one. Saved pages are never changed by keyboard navigation.
+
+### Validation
+
+- All 234 deterministic core tests passed, including 10 new navigation cases.
+- All 23 runtime checks passed, including the new offscreen keyboard
+  navigation check at three widths, 1×/2× scales, and LTR/RTL.
+- SwiftFormat, strict SwiftLint, and the website's ESLint checks passed.
+- Apple silicon Release build and deep signature verification passed.
+
+### 繁體中文
+
+- 方向鍵：第一次按會選中這一頁的第一個 App，不再跳過；在第二頁以後按左鍵也不會跳回上一頁。
+- 上下鍵照畫面上的行移動。頁面沒排滿時，往下不會跳到別頁的另一欄，而是停在較短那一列的最後一個 App；跨頁時保留同一欄，並跳過空白頁。
+- 在第一頁最上排按上鍵、或最後一頁最下排按下鍵時，選取停在原地；資料夾內也一樣。
+- 空白頁或沒有搜尋結果時會清除選取。用鍵盤移動不會改動存好的頁面。
+
 ## 1.2.5 (build 8) — 2026-12-02
 
 The app behaves as in 1.2.4. This release tidies the code and documentation.

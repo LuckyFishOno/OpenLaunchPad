@@ -4,7 +4,7 @@
 
 **為現代 macOS 打造，快速、原生的 Launchpad 風格應用程式啟動器。**
 
-目前版本：**OpenLaunchPad 1.2.5（build 8）**。
+目前版本：**OpenLaunchPad 1.2.6（build 9）**。
 
 OpenLaunchPad 為 Apple silicon Mac 帶來熟悉的全螢幕應用程式網格，支援即時搜尋、資料夾、拖放整理與流暢翻頁。專案開源，以本機運作為優先，使用 Swift、AppKit 與 Core Animation 開發。
 
@@ -154,7 +154,7 @@ swift test --filter FolderMergeGeometryTests
 swift test --filter LauncherLayoutStoreTests/testReconcileAndCommitAppendsNewApplicationsToExistingLayout
 ```
 
-核心測試套件目前包含 224 項確定性測試。建置與驗證流程請參閱[開發文件](docs/DEVELOPMENT.md)；視窗、桌布、搜尋、翻頁、拖曳與選單列動畫則使用[runtime 共用編譯指令與涵蓋範圍索引](Tests/Runtime/README.md)。
+核心測試套件目前包含 234 項確定性測試。建置與驗證流程請參閱[開發文件](docs/DEVELOPMENT.md)；視窗、桌布、搜尋、翻頁、拖曳與選單列動畫則使用[runtime 共用編譯指令與涵蓋範圍索引](Tests/Runtime/README.md)。
 
 ## 本機資料與隱私
 

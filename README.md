@@ -4,7 +4,7 @@
 
 **A fast, native Launchpad-style app launcher for modern macOS.**
 
-Current release: **OpenLaunchPad 1.2.5 (build 8)**.
+Current release: **OpenLaunchPad 1.2.6 (build 9)**.
 
 OpenLaunchPad gives Apple silicon Macs a familiar full-screen app grid with instant search, folders, drag-and-drop organization, and smooth paging. It is open source, local-first, and built with Swift, AppKit, and Core Animation.
 
@@ -157,7 +157,7 @@ swift test --filter FolderMergeGeometryTests
 swift test --filter LauncherLayoutStoreTests/testReconcileAndCommitAppendsNewApplicationsToExistingLayout
 ```
 
-The core suite currently contains 224 deterministic tests. For build/test
+The core suite currently contains 234 deterministic tests. For build/test
 workflows, see [Development](docs/DEVELOPMENT.md). AppKit checks for window,
 wallpaper, search, paging, drag, and menu-bar animation use the
 [runtime instructions and coverage index](Tests/Runtime/README.md).

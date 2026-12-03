@@ -128,6 +128,14 @@ representation from which persistent page boundaries may be reconstructed.
 `ResolvedLaunchpadPages` maps those boundaries to flat selection indices using
 explicit page ranges instead of `index / itemsPerPage`.
 
+Keyboard navigation uses the same explicit ranges. The first arrow selects the
+first visible item without taking an extra step; an empty visible page stays
+unselected. Horizontal movement follows item order (mirrored in RTL), while
+vertical movement uses page-local rows and preserves the column across page
+boundaries, clamping to the last available item in a short row. Crossing from a
+selected item skips pages with no visible items without changing saved pages.
+With no populated page in that direction, the selection stays where it is.
+
 `normalizedForPageCapacity(_:)` only pushes excess items forward, placing an
 overflow suffix at the front of the following page and creating pages as
 needed. It never draws items backward to fill a vacancy, even when a larger

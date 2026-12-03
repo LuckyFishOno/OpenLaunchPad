@@ -967,32 +967,31 @@ extension LaunchpadRootView {
         guard !isPageTransitionActive, let metrics = currentMetrics else {
             return
         }
-        let items = resolvedItems
-        let currentSelection =
-            items.indices.contains(selectedIndex)
-                ? selectedIndex : pageProjection(metrics: metrics).range(forPage: currentPage).first
+        let projection = pageProjection(metrics: metrics)
         guard
             let index = GridSelectionNavigator.nextIndex(
-                from: currentSelection, movement: movement,
+                from: selectedIndex, movement: movement,
                 context: GridNavigationContext(
                     currentPage: currentPage, itemsPerPage: metrics.itemsPerPage, columns: metrics.columns,
-                    itemCount: items.count, isRightToLeft: metrics.isRightToLeft
+                    itemCount: projection.items.count, isRightToLeft: metrics.isRightToLeft,
+                    pageRanges: projection.ranges
                 )
             )
         else {
+            selectedIndex = -1
+            updateSelectionAppearance()
             return
         }
-        select(index: index, itemsPerPage: metrics.itemsPerPage)
+        select(index: index, projection: projection)
     }
 
-    private func select(index: Int, itemsPerPage _: Int) {
-        let items = resolvedItems
-        guard !items.isEmpty else {
+    private func select(index: Int, projection: ResolvedLaunchpadPages) {
+        guard let page = projection.pageIndex(containing: index) else {
             return
         }
         let previousPage = currentPage
-        selectedIndex = min(max(index, 0), items.count - 1)
-        currentPage = currentMetrics.flatMap { pageProjection(metrics: $0).pageIndex(containing: selectedIndex) } ?? 0
+        selectedIndex = index
+        currentPage = page
         pendingPageDirection = currentPage == previousPage ? 0 : currentPage - previousPage
         updateSelectionAppearance()
         needsLayout = true

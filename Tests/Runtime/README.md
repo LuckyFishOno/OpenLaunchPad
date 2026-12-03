@@ -63,6 +63,7 @@ A nonzero failure count, crash, or interrupted run is not a pass.
 | [DragVisualCoordinatorCheck](DragVisualCoordinatorCheck.swift) | Proxy-identity/token handoffs, replacement, late callbacks, idle retirement |
 | [FolderPagingCheck](FolderPagingCheck.swift) | Selection/page ownership, cache replacement, layer release, swipe tracking/settling, cancellation, exactly-once adoption |
 | [FolderPresentationCheck](FolderPresentationCheck.swift) | Animation identity, stale completions, icon cancellation, layer/editor cleanup, preserving the active pointer owner |
+| [GridKeyboardNavigationCheck](GridKeyboardNavigationCheck.swift) | Root key routing, initial/off-page selection, short/empty saved pages, page-local rows, stopping at the first/last page, LTR/RTL, packed search, unchanged persistence |
 | [IconCacheScaleCheck](IconCacheScaleCheck.swift) | Original P3 image identity/bit depth, scale upgrades, late smaller loads, invalidation |
 | [IconPrewarmCheck](IconPrewarmCheck.swift) | Folder-child priority, deduplication, catalog fallback, independent task cancellation |
 | [OpacityCurveCheck](OpacityCurveCheck.swift) | Curve slicing, reversal, endpoints, normalized key times, every 1% opacity boundary |
