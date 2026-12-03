@@ -1,6 +1,6 @@
 # OpenLaunchPad
 
-[English](README.md) · [繁體中文](README.zh-TW.md)
+[English](README.md) · [繁體中文](README.zh-TW.md) · [Website](https://openlaunchpad.gloamkit.net/)
 
 **A fast, native Launchpad-style app launcher for modern macOS.**
 

@@ -1,6 +1,6 @@
 # OpenLaunchPad
 
-[English](README.md) · [繁體中文](README.zh-TW.md)
+[English](README.md) · [繁體中文](README.zh-TW.md) · [官方網站](https://openlaunchpad.gloamkit.net/zh/)
 
 **為現代 macOS 打造，快速、原生的 Launchpad 風格應用程式啟動器。**
 
